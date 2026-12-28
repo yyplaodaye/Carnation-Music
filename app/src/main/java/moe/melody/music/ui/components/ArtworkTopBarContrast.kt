@@ -156,7 +156,7 @@ internal class ArtworkTopBarContrast(
         return ArtworkButtonAppearance(lightIcons = luminance / 49f <= 0.179f)
     }
 
-    // The leading slot has a fixed position in miuix's collapsed row even when
+    // The leading slot has a fixed position in the top bar's collapsed row even when
     // its outer container is expanding or the large title is collapsing.
     fun navigationButtonAppearance(
         topInset: Float,

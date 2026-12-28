@@ -26,7 +26,6 @@ coui-blur = { group = "io.github.suqi8.coui.kmp", name = "coui-blur-android", ve
 coui-icons = { group = "io.github.suqi8.coui.kmp", name = "coui-icons-android", version.ref = "coui" }
 coui-squircle = { group = "io.github.suqi8.coui.kmp", name = "coui-squircle-android", version.ref = "coui" }
 coui-shader = { group = "io.github.suqi8.coui.kmp", name = "coui-shader-android", version.ref = "coui" }
-coui-nav = { group = "io.github.suqi8.coui.kmp", name = "coui-nav-android", version.ref = "coui" }
 navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "navigationevent" }
 okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 reorderable = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderable" }

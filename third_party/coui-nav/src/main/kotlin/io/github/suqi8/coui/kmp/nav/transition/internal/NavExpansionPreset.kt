@@ -62,8 +62,8 @@ private class NavExpansionTransition(
     // The upper page also governs the covered layer: resolve against its owner, not the
     // scope's entryKey, which belongs to whichever layer is currently being transformed.
     private val activeTransition by derivedStateOf(referentialEqualityPolicy()) {
-        val source = anchor?.value ?: return@derivedStateOf NavTransitions.MiuixDefault
-        if (navExpansionContainerColor(containerColor(), source.containerColor).isSpecified) delegate else NavTransitions.MiuixDefault
+        val source = anchor?.value ?: return@derivedStateOf NavTransitions.CouiDefault
+        if (navExpansionContainerColor(containerColor(), source.containerColor).isSpecified) delegate else NavTransitions.CouiDefault
     }
 
     override fun Modifier.transformEntry(scope: NavTransitionScope): Modifier = with(activeTransition) { transformEntry(scope) }

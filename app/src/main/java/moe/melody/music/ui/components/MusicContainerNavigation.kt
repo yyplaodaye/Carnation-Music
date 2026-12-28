@@ -120,7 +120,7 @@ private fun rememberMusicContainerSurface(cover: String?, fallback: Color): Colo
     return surface ?: if (url != null) Color(0xFF2B2930) else fallback
 }
 
-/** Record only the visible card surface; Miuix owns its capture, expansion, return and cleanup. */
+/** Record only the visible card surface; Navigation container owns capture, expansion, return and cleanup. */
 @Composable
 internal fun Modifier.musicContainerSource(
     destination: MusicContainerDestination,
@@ -145,7 +145,7 @@ internal fun Modifier.musicContainerSource(
         shape = outline, sourceKey = sourceKey).graphicsLayer {
         this.shape = outline
         clip = true
-        // Confine backdrop/blur child layers to the card before Miuix retains its drawing.
+        // Confine backdrop/blur child layers to the card before the container transition retains its drawing.
         compositingStrategy = CompositingStrategy.Offscreen
     }
 }

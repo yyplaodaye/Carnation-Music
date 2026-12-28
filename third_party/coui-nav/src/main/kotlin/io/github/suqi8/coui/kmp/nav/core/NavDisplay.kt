@@ -1112,7 +1112,7 @@ fun NavDisplay(
     backStack: NavBackStack,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { backStack.removeLastOrNull() },
-    transition: NavTransition = NavTransitions.MiuixDefault,
+    transition: NavTransition = NavTransitions.CouiDefault,
     effects: NavDisplayEffects = NavDisplayEffects(),
     content: NavEntryBuilder.() -> Unit,
 ) {
@@ -1145,7 +1145,7 @@ fun NavDisplay(
     navController: NavController,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { navController.pop() },
-    transition: NavTransition = NavTransitions.MiuixDefault,
+    transition: NavTransition = NavTransitions.CouiDefault,
     effects: NavDisplayEffects = NavDisplayEffects(),
     content: NavEntryBuilder.() -> Unit,
 ) {
@@ -1178,7 +1178,7 @@ internal fun NavDisplay(
     entryProvider: (NavKey) -> NavEntry<*>,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { backStack.removeLastOrNull() },
-    transition: NavTransition = NavTransitions.MiuixDefault,
+    transition: NavTransition = NavTransitions.CouiDefault,
     effects: NavDisplayEffects = NavDisplayEffects(),
     sourceTransition: ((NavKey, NavTransition) -> NavTransition?)? = null,
 ) {

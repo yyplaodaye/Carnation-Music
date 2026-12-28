@@ -192,18 +192,9 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                         item {
                             ArrowPreference(
                                 title = "COUI",
-                                summary = "ColorOS 17 风格界面组件库（本次移植）",
+                                summary = "ColorOS 17 风格界面组件库（全量组件）",
                                 onClick = {
                                     openUrl(context, "https://github.com/suqi8/coui")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "Compose Miuix",
-                                summary = "原界面基础框架（分阶段替换中）",
-                                onClick = {
-                                    openUrl(context, "https://compose-miuix-ui.github.io/miuix/")
                                 },
                             )
                         }

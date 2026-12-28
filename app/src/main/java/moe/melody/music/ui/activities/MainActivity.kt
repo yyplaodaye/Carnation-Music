@@ -1436,7 +1436,7 @@ fun MelodyApp() {
             onBack = {
                 if (selectionActive) exitSelection() else popRoute()
             },
-            transition = NavTransitions.MiuixDefault,
+            transition = NavTransitions.CouiDefault,
             effects = NavDisplayEffects(
                 enableCornerClip = !albumShelfOpen,
 

@@ -73,7 +73,7 @@ internal fun CouiSettingsSection(
 }
 
 /**
- * COUI dropdown rendered in a platform window so it works inside the current Miuix DetailPage /
+ * COUI dropdown rendered in a platform window so it works inside the current DetailPage /
  * main-shell containers without requiring a COUI Scaffold ancestor.
  */
 @Composable

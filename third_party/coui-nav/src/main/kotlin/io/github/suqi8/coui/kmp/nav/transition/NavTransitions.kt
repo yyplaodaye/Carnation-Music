@@ -35,10 +35,10 @@ object NavTransitions {
     val Expansion: NavTransition = expansion()
 
     /**
-     * Component expansion with the same motion as [MiuixDefault]. Bind a destination route using
+     * Component expansion with the same motion as [CouiDefault]. Bind a destination route using
      * `Modifier.navTransitionSource(route)` and navigate normally. The opaque container color comes
      * from [containerColor], the host's backdrop, or the source, in that order. Without a live source
-     * or an opaque color, pages use [MiuixDefault]. The host's corner-clip radius supplies the final
+     * or an opaque color, pages use [CouiDefault]. The host's corner-clip radius supplies the final
      * moving-frame radius. Settled pages have no transition clip.
      * On return, an unavailable or fully clipped source uses a centered shrink and fade.
      */
@@ -92,7 +92,7 @@ object NavTransitions {
      * Keeping it out here lets the clip radius follow the platform screen corner instead of a fixed
      * value, and avoids double-clipping when both a transition and the effect are in play.
      */
-    val MiuixDefault: NavTransition = navGraphicsTransition(opaqueDepth = 1f) { scope ->
+    val CouiDefault: NavTransition = navGraphicsTransition(opaqueDepth = 1f) { scope ->
         val width = scope.layoutSize.width.toFloat()
         val d = scope.relativeDepth
         val rtl = scope.layoutDirection == LayoutDirection.Rtl

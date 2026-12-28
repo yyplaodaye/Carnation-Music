@@ -57,7 +57,7 @@ fun SettingsScreen(
     bottomInset: Dp? = null,
     contentStartInset: Dp = 0.dp,
     contentEndInset: Dp = 0.dp,
-    // Bridge only: the outer GlassTopAppBar is still Miuix until the app shell is migrated.
+    // Top app bar is rendered through the COUI top bar bridge.
     scrollBehavior: io.github.suqi8.coui.kmp.basic.ScrollBehavior? = null,
     onOpenWallpaper: () -> Unit = {},
     onOpenPlayerSettings: () -> Unit = {},
