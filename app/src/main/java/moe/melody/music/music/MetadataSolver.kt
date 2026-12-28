@@ -769,10 +769,11 @@ internal object SourceAlbum {
         albumName: String,
         artistName: String,
     ): List<Song> {
-        val keywords = if (artistName.isBlank()) listOf(albumName) else listOf("$albumName $artistName", albumName)
+        val keywords = if (artistName.isBlank()) listOf(albumName) else listOf(albumName, "$albumName $artistName").distinct()
         for (keyword in keywords) {
-            val hits = runCatching { SourceApi.search(plugin, keyword, "music", 1) }
-                .getOrDefault(emptyList())
+            val hits = runCatching {
+                withTimeoutOrNull(8_000L) { SourceApi.search(plugin, keyword, "music", 1) }
+            }.getOrNull().orEmpty()
             val out = hits.mapNotNull { item ->
                 if (!SongText.sameTitle(SourceApi.textOf(item, "album"), albumName)) return@mapNotNull null
                 SourceApi.songFrom(item, plugin)
@@ -790,7 +791,8 @@ internal object SourceAlbum {
         artistName: String = "",
     ): StreamApi.AlbumInfo? = withContext(Dispatchers.IO) {
         val target = StreamApi.resolvePlugin(pluginId) ?: return@withContext null
-        val platform = MusicFreePlatforms.normalize(target.name)
+        val basePlatform = MusicFreePlatforms.normalize(target.name)
+        val platform = if (MetadataApi.supports(basePlatform)) basePlatform else StreamApi.pluginMetadataPlatform(target)
         var id = albumId
         var mid = albumMid
         var meta = cachedMetaFor(target.id, id, mid)
@@ -822,8 +824,9 @@ internal object SourceAlbum {
         if (id.isNotBlank() || mid.isNotBlank()) {
             val payload = payload(meta, id, mid, platform)
             for (page in 1..8) {
-                val root = runCatching { SourceApi.call(target, "getAlbumInfo", payload, page) }
-                    .getOrNull() ?: break
+                val root = runCatching {
+                    withTimeoutOrNull(6_000L) { SourceApi.call(target, "getAlbumInfo", payload, page) }
+                }.getOrNull() ?: break
                 if (official == null) {
                     val albumItem = root.optJSONObject("albumItem")
                     if (isUsableOfficialAlbum(albumItem)) official = albumItem
@@ -881,7 +884,8 @@ internal object SourceAlbum {
         StreamApi.AlbumInfo(
             id = rawId.ifBlank { rawMid },
             name = textOf(official, "title", "name", "albumName")
-                .ifBlank { textOf(meta, "title", "name", "albumName") },
+                .ifBlank { textOf(meta, "title", "name", "albumName") }
+                .ifBlank { albumName },
             cover = cover,
             artist = textOf(official, "artist", "singer", "author")
                 .ifBlank { textOf(meta, "artist", "singer", "author") }

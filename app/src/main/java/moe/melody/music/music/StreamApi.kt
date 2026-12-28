@@ -461,10 +461,72 @@ object StreamApi {
         return emptyList()
     }
 
+    private const val NETEASE_PLAYLIST_PREFIX = "netease_pl:"
+
+    private fun neteaseHttpJson(url: String): JSONObject? {
+        val raw = HttpClient.text(
+            url, 5_000, 8_000,
+            mapOf(
+                "Referer" to "https://music.163.com/",
+                "User-Agent" to "Mozilla/5.0 (Linux; Android 14)",
+                "Accept" to "application/json",
+            ),
+        ) ?: return null
+        return runCatching { JSONObject(raw) }.getOrNull()
+    }
+
+    private suspend fun fallbackNeteaseAlbums(target: MusicFreePlugin, keyword: String, limit: Int): List<SearchAlbum> =
+        withContext(Dispatchers.IO) {
+            val url = "https://music.163.com/api/search/get?s=" +
+                java.net.URLEncoder.encode(keyword, "UTF-8") +
+                "&type=10&limit=${limit.coerceIn(1, 50)}&offset=0"
+            val root = neteaseHttpJson(url) ?: return@withContext emptyList()
+            val arr = root.optJSONObject("result")?.optJSONArray("albums") ?: return@withContext emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                val item = arr.optJSONObject(i) ?: return@mapNotNull null
+                val id = textOfJson(item, "id")
+                val name = textOfJson(item, "name")
+                if (id.isBlank() || name.isBlank()) return@mapNotNull null
+                val artistObj = item.optJSONObject("artist")
+                val artist = textOfJson(artistObj, "name").ifBlank { textOfJson(item, "artistName") }
+                val coverRaw = textOfJson(item, "picUrl")
+                val size = item.optInt("size", 0)
+                val meta = JSONObject()
+                    .put("id", id)
+                    .put("title", name)
+                    .put("name", name)
+                    .put("artist", artist)
+                    .put("artwork", coverRaw)
+                SourceAlbum.rememberItem(target.id, id, meta)
+                SearchAlbum(
+                    id = id,
+                    name = name,
+                    artist = artist,
+                    cover = CoverUrls.fromSource(coverRaw),
+                    size = size,
+                    mid = "",
+                )
+            }
+        }
+
+    private fun textOfJson(obj: JSONObject?, key: String): String {
+        if (obj == null) return ""
+        return when (val v = obj.opt(key)) {
+            is String -> v.trim()
+            is Number -> v.toString()
+            else -> ""
+        }
+    }
+
     suspend fun searchAlbums(keyword: String, limit: Int = 20): List<SearchAlbum> {
         val target = selectedSearchPlugin() ?: return emptyList()
-        val platform = MusicFreePlatforms.normalize(target.name)
-        val items = SourceApi.search(target, keyword, "album", 1).take(limit)
+        val platform = pluginMetadataPlatform(target)
+        val items = withTimeoutOrNull(5_000L) {
+            runCatching { SourceApi.search(target, keyword, "album", 1) }.getOrDefault(emptyList())
+        }.orEmpty().take(limit)
+        if (items.isEmpty()) {
+            return fallbackNeteaseAlbums(target, keyword, limit)
+        }
         val qqCounts = if (platform == MusicFreePlatforms.QQ) {
             MetadataApi.qqAlbumCounts(keyword, limit)
         } else {
@@ -472,7 +534,7 @@ object StreamApi {
         }
         return items.mapNotNull { item ->
             val id = SourceApi.textOf(item, "id")
-            val name = SourceApi.textOf(item, "title", "name")
+            val name = SourceApi.textOf(item, "name", "title")
             if (id.isBlank() || name.isBlank()) return@mapNotNull null
             SourceAlbum.rememberItem(target.id, id, item)
             val mid = SourceApi.textOf(item, "albumMID", "albumMid", "albummid")
@@ -566,6 +628,90 @@ object StreamApi {
     suspend fun platformOfPlugin(pluginId: String): String =
         resolvePlugin(pluginId)?.let { MusicFreePlatforms.normalize(it.name) }.orEmpty()
 
+    private suspend fun fallbackNeteasePlaylists(keyword: String, limit: Int, offset: Int): List<SearchPlaylist> =
+        withContext(Dispatchers.IO) {
+            val lim = limit.coerceIn(1, 50)
+            val url = "https://music.163.com/api/search/get?s=" +
+                java.net.URLEncoder.encode(keyword, "UTF-8") +
+                "&type=1000&limit=$lim&offset=$offset"
+            val root = neteaseHttpJson(url) ?: return@withContext emptyList()
+            val arr = root.optJSONObject("result")?.optJSONArray("playlists") ?: return@withContext emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                val item = arr.optJSONObject(i) ?: return@mapNotNull null
+                val id = textOfJson(item, "id")
+                val name = textOfJson(item, "name")
+                if (id.isBlank() || name.isBlank()) return@mapNotNull null
+                SearchPlaylist(
+                    id = NETEASE_PLAYLIST_PREFIX + id,
+                    name = name,
+                    creator = textOfJson(item.optJSONObject("creator"), "nickname"),
+                    trackCount = item.optInt("trackCount", 0),
+                    cover = CoverUrls.fromSource(textOfJson(item, "coverImgUrl")),
+                )
+            }
+        }
+
+    private suspend fun neteasePlaylistInfo(nid: String): OnlinePlaylistInfo = withContext(Dispatchers.IO) {
+        val detailUrl = "https://music.163.com/api/v6/playlist/detail?id=$nid&n=20&s=20"
+        val root = neteaseHttpJson(detailUrl) ?: return@withContext OnlinePlaylistInfo("", "", emptyList())
+        val pl = root.optJSONObject("playlist") ?: return@withContext OnlinePlaylistInfo("", "", emptyList())
+        val name = textOfJson(pl, "name")
+        val cover = textOfJson(pl, "coverImgUrl")
+        val trackIdsArr = pl.optJSONArray("trackIds") ?: JSONArray()
+        val orderedIds = ArrayList<String>()
+        val limitN = minOf(trackIdsArr.length(), 80)
+        for (i in 0 until limitN) {
+            val obj = trackIdsArr.optJSONObject(i)
+            val tid = textOfJson(obj, "id").ifBlank { trackIdsArr.optString(i, "") }
+            if (tid.isNotBlank() && !orderedIds.contains(tid)) orderedIds.add(tid)
+        }
+        val byId = HashMap<String, JSONObject>()
+        for (batch in orderedIds.chunked(40)) {
+            val idsJson = "[" + batch.joinToString(",") + "]"
+            val songRoot = neteaseHttpJson("https://music.163.com/api/song/detail?ids=" + java.net.URLEncoder.encode(idsJson, "UTF-8"))
+            val songsArr = songRoot?.optJSONArray("songs") ?: continue
+            for (k in 0 until songsArr.length()) {
+                val so = songsArr.optJSONObject(k) ?: continue
+                val sid = textOfJson(so, "id")
+                if (sid.isNotBlank()) byId[sid] = so
+            }
+        }
+        val target = selectedSearchPlugin() ?: primaryPlugin()
+        val out = ArrayList<Song>()
+        if (target != null) {
+            for (tid in orderedIds) {
+                val so = byId[tid] ?: continue
+                val arArr = so.optJSONArray("ar") ?: so.optJSONArray("artists")
+                val arNames = StringBuilder()
+                if (arArr != null) {
+                    for (k in 0 until arArr.length()) {
+                        val an = textOfJson(arArr.optJSONObject(k), "name")
+                        if (an.isNotBlank()) {
+                            if (arNames.isNotEmpty()) arNames.append("/")
+                            arNames.append(an)
+                        }
+                    }
+                }
+                val alObj = so.optJSONObject("al") ?: so.optJSONObject("album")
+                val mfItem = JSONObject()
+                    .put("id", tid)
+                    .put("title", textOfJson(so, "name"))
+                    .put("artist", arNames.toString())
+                    .put("album", textOfJson(alObj, "name"))
+                    .put("artwork", textOfJson(alObj, "picUrl"))
+                    .put("duration", (so.optLong("dt", so.optLong("duration", 0L)) / 1000L).coerceAtLeast(1L))
+                    .put("albumId", textOfJson(alObj, "id"))
+                    .put("platform", MusicFreePlatforms.NETEASE)
+                SourceApi.songFrom(mfItem, target)?.let { out.add(it) }
+            }
+        }
+        OnlinePlaylistInfo(
+            name = name,
+            cover = CoverUrls.fromSource(cover).ifBlank { out.firstOrNull()?.cover.orEmpty() },
+            songs = out.distinctBy { it.id },
+        )
+    }
+
     suspend fun searchPlaylists(
         keyword: String,
         limit: Int = 30,
@@ -573,9 +719,15 @@ object StreamApi {
     ): List<SearchPlaylist> {
         val target = selectedSearchPlugin() ?: return emptyList()
         val page = offset / limit.coerceAtLeast(1) + 1
-        return SourceApi.search(target, keyword, "sheet", page, requireResult = true).take(limit).mapNotNull { item ->
+        val items = withTimeoutOrNull(5_000L) {
+            runCatching { SourceApi.search(target, keyword, "sheet", page, requireResult = true) }.getOrDefault(emptyList())
+        }.orEmpty().take(limit)
+        if (items.isEmpty()) {
+            return fallbackNeteasePlaylists(keyword, limit, offset)
+        }
+        return items.mapNotNull { item ->
             val id = SourceApi.textOf(item, "id")
-            val name = SourceApi.textOf(item, "title", "name")
+            val name = SourceApi.textOf(item, "name", "title")
             if (id.isBlank() || name.isBlank()) return@mapNotNull null
             SearchPlaylist(
                 id = id,
@@ -934,6 +1086,9 @@ object StreamApi {
     }
 
     suspend fun playlistTracks(id: String): OnlinePlaylistInfo = withContext(Dispatchers.IO) {
+        if (id.startsWith(NETEASE_PLAYLIST_PREFIX)) {
+            return@withContext neteasePlaylistInfo(id.removePrefix(NETEASE_PLAYLIST_PREFIX))
+        }
         val target = primaryPlugin() ?: return@withContext OnlinePlaylistInfo("", "", emptyList())
         if (id.startsWith(TOP_PREFIX)) {
             return@withContext topListInfo(target, id.removePrefix(TOP_PREFIX), 6)
