@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/melody_logo"
+    android:drawable="@drawable/carnation_ic_fg"
     android:insetLeft="16.666667%"
     android:insetTop="16.666667%"
     android:insetRight="16.666667%"
