@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import moe.melody.music.MelodyApp
 import org.json.JSONArray
 import org.json.JSONObject
@@ -1001,6 +1002,9 @@ object StreamApi {
     private val misses = LruCacheMap<String, Boolean>(2048)
     private val actualPlatforms = androidx.compose.runtime.mutableStateMapOf<String, String>()
     private val streamPlugins = ConcurrentHashMap<String, String>()
+    private val mediaFailUntil = ConcurrentHashMap<String, Long>()
+    private const val MF_DIRECT_MEDIA_TIMEOUT_MS = 6_000L
+    private const val MF_MEDIA_FAIL_COOLDOWN_MS = 10 * 60_000L
     private val streamItemIds = ConcurrentHashMap<String, String>()
     private val sourceOverrides = ConcurrentHashMap<String, SourceOverride>()
 
@@ -1252,9 +1256,33 @@ object StreamApi {
         val target = SourceApi.enabled(pluginId) ?: return@withContext null
         val itemId = override?.matched?.id ?: id
         val item = SourceApi.itemFor(itemId, target, title, artist)
-        val media = SourceApi.media(target, item, br) ?: return@withContext null
-        rememberResolved(id, br, source, media)
-        media.url
+        val nowMs = System.currentTimeMillis()
+        val skipDirect = target.protocol != "lx" && (mediaFailUntil[pluginId] ?: 0L) > nowMs
+        val media = if (skipDirect) null else {
+            val direct = if (target.protocol == "lx") SourceApi.media(target, item, br)
+                else withTimeoutOrNull(MF_DIRECT_MEDIA_TIMEOUT_MS) { SourceApi.media(target, item, br) }
+            if (direct == null && target.protocol != "lx") {
+                mediaFailUntil[pluginId] = System.currentTimeMillis() + MF_MEDIA_FAIL_COOLDOWN_MS
+            }
+            direct
+        }
+        if (media != null) {
+            rememberResolved(id, br, source, media)
+            return@withContext media.url
+        }
+        if (target.protocol == "lx") return@withContext null
+        // MusicFree 插件自身取链失败（或超时）时，回退到其他已启用源（含洛雪取链源）获取可播放地址。
+        val baseSong = SourceApi.songFrom(item, target) ?: return@withContext null
+        val excluded = setOf(target.id, pluginId)
+        fallbackPlaybackSource(baseSong, br, excludedPlugins = excluded) ?: return@withContext null
+        cachedStreamUrl(id, br, source) ?: run {
+            val ov = sourceOverrides[id] ?: return@run null
+            val fbTarget = SourceApi.enabled(ov.pluginId) ?: return@run null
+            val fbItem = SourceApi.itemFor(ov.matched.id, fbTarget, title, artist)
+            val fbMedia = SourceApi.media(fbTarget, fbItem, br) ?: return@run null
+            rememberResolved(id, br, source, fbMedia)
+            fbMedia.url
+        }
     }
 
     suspend fun resolveStream(song: Song, br: Int, force: Boolean = false): StreamInfo? {

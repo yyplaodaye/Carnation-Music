@@ -351,11 +351,12 @@ fun GlassDropdownPopup(
     backdrop: Backdrop? = null,
     sizing: GlassPopupSizing = GlassPopupSizing(),
     modifier: Modifier = Modifier,
+    preferAbove: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
-    val provider = remember(density, anchorBounds) {
-        anchorPositionProvider({ anchorBounds }, density)
+    val provider = remember(density, anchorBounds, preferAbove) {
+        anchorPositionProvider({ anchorBounds }, density, preferAbove = preferAbove)
     }
     WindowListPopup(
         show = show,

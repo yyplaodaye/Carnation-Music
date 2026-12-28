@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.melody.music.music.MusicFreePluginStore
@@ -70,13 +69,11 @@ internal fun BoxScope.SearchSourceMenu(
     if (enabled.isEmpty()) return
     val currentId = settings.searchPluginId.takeIf { id -> enabled.any { it.id == id } }.orEmpty()
 
-    val upwardAnchor = anchorBounds.copy(
-        top = anchorBounds.bottom + with(LocalDensity.current) { 800.dp.toPx() },
-    )
     GlassDropdownPopup(
         show = show,
         onDismissRequest = onDismiss,
-        anchorBounds = upwardAnchor,
+        anchorBounds = anchorBounds,
+        preferAbove = true,
         backdrop = backdrop,
         sizing = GlassPopupSizing(
             maxHeight = GlassPopupDefaults.ItemMinHeight * 5 +
