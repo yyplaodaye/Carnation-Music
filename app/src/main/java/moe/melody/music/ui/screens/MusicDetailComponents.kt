@@ -225,7 +225,7 @@ internal fun MusicHeroHeader(
                     } })
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                     0f to Color.Transparent, 0.44f to Color.Transparent,
-                    0.78f to scheme.surface.copy(alpha = 0.70f), 1f to scheme.surface,
+                    0.78f to scheme.backgroundWithCard.copy(alpha = 0.70f), 1f to scheme.backgroundWithCard,
                 )))
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = MusicDetailHeroInset, vertical = 10.dp),
@@ -235,16 +235,16 @@ internal fun MusicHeroHeader(
                     Text(title, modifier = Modifier.onGloballyPositioned { coordinates ->
                         titleState?.titleBottomY = coordinates.positionInRoot().y + coordinates.size.height
                     }, color = scheme.labelPrimary, fontSize = if (artistMode) 38.sp else 28.sp,
-                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                        fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (subtitle.isNotBlank()) Text(subtitle, color = scheme.labelSecondary,
+                    if (subtitle.isNotBlank()) Text(subtitle, color = scheme.labelPrimaryVariant,
                         fontSize = 16.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Crossfade(targetState = loading, animationSpec = tween(260), label = "detailSummary",
                         modifier = Modifier.fillMaxWidth().height(20.dp)) { pending ->
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             if (pending) SkeletonBlock(Modifier.width(116.dp).height(18.dp), rememberSkeletonAlpha())
-                            else if (summary.isNotBlank()) Text(summary, color = scheme.labelSecondaryVariant,
+                            else if (summary.isNotBlank()) Text(summary, color = scheme.labelSecondary,
                                 fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -268,9 +268,9 @@ internal fun MusicHeroHeader(
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(ImageVector.vectorResource(R.drawable.ic_player_play), contentDescription = "播放全部",
-                    modifier = Modifier.size(24.dp), tint = scheme.surface)
+                    modifier = Modifier.size(24.dp), tint = scheme.backgroundWithCard)
                 if (!artistMode) Text("播放", modifier = Modifier.padding(start = 8.dp),
-                    color = scheme.surface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    color = scheme.backgroundWithCard, fontSize = 16.sp, fontWeight = FontWeight(550))
             }
             MusicDetailCircle(actionIcon, actionDescription, onAction,
                 modifier = actionModifier, iconModifier = actionIconModifier, selected = selected, enabled = actionEnabled,
@@ -326,7 +326,7 @@ private fun MusicDescriptionPreview(description: String, onMore: (() -> Unit)?) 
     val measurer = rememberTextMeasurer()
     val preview = remember(description) { description.trim().replace(Regex("\\s+"), " ") }
     val style = MiuixTheme.textStyles.bodyM.copy(
-        color = scheme.labelSecondary, fontSize = 14.sp, lineHeight = 21.sp,
+        color = scheme.labelPrimaryVariant, fontSize = 14.sp, lineHeight = 21.sp,
     )
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = MusicDetailContentInset)) {
         val textConstraints = Constraints(maxWidth = constraints.maxWidth)

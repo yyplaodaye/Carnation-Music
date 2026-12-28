@@ -133,7 +133,7 @@ internal fun filterSources(
 private fun sourceHealthColor(health: SourceHealth): Color = when (health) {
     SourceHealth.AVAILABLE -> MiuixTheme.colorScheme.primary
     SourceHealth.ISSUE -> MiuixTheme.colorScheme.error
-    SourceHealth.UNTESTED -> MiuixTheme.colorScheme.labelSecondaryVariant
+    SourceHealth.UNTESTED -> MiuixTheme.colorScheme.labelSecondary
 }
 
 private val SourceRowPadding = 12.dp
@@ -165,7 +165,7 @@ internal fun SourceListControls(
         )
         Row(modifier = Modifier.fillMaxWidth().padding(start = titleStart, end = SourceRowPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(summary, modifier = Modifier.weight(1f), fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                color = MiuixTheme.colorScheme.labelSecondary)
             if (!selecting) {
                 IconButton(
                     onClick = { showFilters = true },
@@ -259,7 +259,7 @@ internal fun SourcePluginRow(
                 )
             } else {
                 Text(priority.toString().padStart(2, '0'), modifier = Modifier.width(SourceRankWidth),
-                    color = if (preferred) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelSecondaryVariant,
+                    color = if (preferred) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelSecondary,
                     fontSize = 12.sp)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -270,7 +270,7 @@ internal fun SourcePluginRow(
                 }
                 Text(listOf(plugin.author.takeIf { it.isNotBlank() }, "v${plugin.version}",
                     "已停用".takeUnless { plugin.enabled }).filterNotNull().joinToString(" · "),
-                    fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                    fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val result = plugin.lastTest
                 Text(
@@ -281,7 +281,7 @@ internal fun SourcePluginRow(
             }
             if (selecting) {
                 Text(if (plugin.enabled) "启用" else "停用", fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                    color = MiuixTheme.colorScheme.labelSecondary)
             } else {
                 Switch(checked = plugin.enabled, onCheckedChange = { onToggle() }, enabled = !busy)
                 TopBarSlotGlassButton(
@@ -324,7 +324,7 @@ internal fun SourceTestStatus(progress: SourceTestProgress) {
             fontSize = 14.sp, fontWeight = FontWeight.Medium,
         )
         Text("${progress.available} 个可用 · ${progress.issues} 个异常 · ${progress.incomplete} 个未完成检测",
-            fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant,
+            fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary,
             modifier = Modifier.padding(top = 4.dp))
         if (progress.activeNames.isNotEmpty()) Text(progress.activeNames.joinToString("、"),
             fontSize = 12.sp, color = MiuixTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
@@ -380,12 +380,12 @@ internal fun SourceDetailsDialog(plugin: MusicFreePlugin?, backdrop: Backdrop?, 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("来源：${sourceHost(plugin)}", fontSize = 14.sp)
                 Text("更新于 ${formatSourceTestTime(plugin.updatedAt)}", fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                    color = MiuixTheme.colorScheme.labelSecondary)
                 Text(result?.summary ?: "尚未测试", fontSize = 14.sp,
                     color = sourceHealthColor(result?.health ?: SourceHealth.UNTESTED))
                 if (result != null) {
                     Text("搜索：${checkLabel(result.search)}\n播放地址：${checkLabel(result.playback)}\n检测时间：${formatSourceTestTime(result.checkedAt)}\n检测耗时：${result.durationMs} ms",
-                        fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                        fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {

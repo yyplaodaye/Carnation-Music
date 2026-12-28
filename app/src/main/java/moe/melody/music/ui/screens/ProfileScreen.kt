@@ -139,7 +139,7 @@ fun ProfileScreen(topInset: Dp, bottomInset: Dp, contentStartInset: Dp, contentE
     val lists = List(tabs.size) { rememberLazyListState() }
     val advanced = LocalAdvancedMaterialEnabled.current
     // Only the scrolling pages are captured. The floating tabs never sample themselves.
-    val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
+    val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.backgroundWithCard)
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(active, today) { if (active) ListeningStatsStore.refresh() }
     Box(Modifier.fillMaxSize()) {

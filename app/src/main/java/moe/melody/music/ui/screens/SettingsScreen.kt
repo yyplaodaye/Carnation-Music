@@ -327,7 +327,7 @@ internal fun SettingsSection(
                     .padding(start = 12.dp, end = 12.dp, top = 12.dp),
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
-                color = MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.7f),
+                color = MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.7f),
             )
         }
     }

@@ -334,7 +334,7 @@ fun DataSettingsScreen(
                             Text(
                                 text = formatCacheSize(cloudCacheBytes),
                                 fontSize = MiuixTheme.textStyles.bodyM.fontSize,
-                                color = MiuixTheme.colorScheme.labelTertiary,
+                                color = MiuixTheme.colorScheme.labelSecondary,
                             )
                         },
                         onClick = {
@@ -349,7 +349,7 @@ fun DataSettingsScreen(
                             Text(
                                 text = formatCacheSize(matchedDataBytes),
                                 fontSize = MiuixTheme.textStyles.bodyM.fontSize,
-                                color = MiuixTheme.colorScheme.labelTertiary,
+                                color = MiuixTheme.colorScheme.labelSecondary,
                             )
                         },
                         onClick = {
@@ -364,7 +364,7 @@ fun DataSettingsScreen(
                             Text(
                                 text = formatCacheSize(cacheBytes),
                                 fontSize = MiuixTheme.textStyles.bodyM.fontSize,
-                                color = MiuixTheme.colorScheme.labelTertiary,
+                                color = MiuixTheme.colorScheme.labelSecondary,
                             )
                         },
                         onClick = {
@@ -551,7 +551,7 @@ private fun BackupEntry(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = backup.name,
-                color = MiuixTheme.colorScheme.labelSecondary,
+                color = MiuixTheme.colorScheme.labelPrimaryVariant,
                 fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -751,7 +751,7 @@ private fun WebDavConfigDialog(
 private fun FieldLabel(text: String) {
     Text(
         text = text,
-        color = MiuixTheme.colorScheme.labelSecondaryVariant,
+        color = MiuixTheme.colorScheme.labelSecondary,
         style = MiuixTheme.textStyles.bodyS,
         modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
     )

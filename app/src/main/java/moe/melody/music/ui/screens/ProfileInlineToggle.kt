@@ -28,8 +28,8 @@ import io.github.suqi8.coui.kmp.icon.extended.Sort
 internal fun ProfileInlineToggle(label: String, onClickLabel: String, description: String,
     enabled: Boolean = true, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    val color = if (enabled) MiuixTheme.colorScheme.labelTertiary
-        else MiuixTheme.colorScheme.labelSecondaryVariant
+    val color = if (enabled) MiuixTheme.colorScheme.labelSecondary
+        else MiuixTheme.colorScheme.labelSecondary
     Box(Modifier.height(44.dp).clickable(interactionSource = interaction, indication = null,
         enabled = enabled, role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
         .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {

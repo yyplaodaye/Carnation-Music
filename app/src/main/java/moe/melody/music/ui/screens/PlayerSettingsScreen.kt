@@ -316,7 +316,7 @@ private fun ThemeModePreview(
             text = if (dark) "深色模式" else "浅色模式",
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             color = if (isSelected) MiuixTheme.colorScheme.primary
-            else MiuixTheme.colorScheme.labelSecondary,
+            else MiuixTheme.colorScheme.labelPrimaryVariant,
             style = MiuixTheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,

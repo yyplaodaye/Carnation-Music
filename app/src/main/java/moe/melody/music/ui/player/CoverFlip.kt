@@ -263,7 +263,7 @@ private fun CoverPlaceholderFace(
             imageVector = COUIIcons.Album,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(iconFraction),
-            tint = MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
+            tint = MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.6f),
         )
     }
 }

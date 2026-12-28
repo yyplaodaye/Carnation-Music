@@ -506,7 +506,7 @@ fun TrackMoreSheet(
                         tint = if (cloudReady) {
                             scheme.labelPrimary
                         } else {
-                            scheme.labelSecondary.copy(alpha = 0.4f)
+                            scheme.labelPrimaryVariant.copy(alpha = 0.4f)
                         },
                         enabled = cloudReady,
                     ) {
@@ -623,7 +623,7 @@ private fun TrackSummaryHeader(
                     Text(
                         text = target.subtitle,
                         modifier = Modifier.weight(1f),
-                        color = scheme.labelSecondaryVariant,
+                        color = scheme.labelSecondary,
                         style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -733,7 +733,7 @@ internal fun AppEntry(
     onClick: () -> Unit,
 ) {
     val tint = when {
-        !enabled -> MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
+        !enabled -> MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.4f)
         selected -> MiuixTheme.colorScheme.primary
         else -> MiuixTheme.colorScheme.labelPrimary
     }
@@ -776,7 +776,7 @@ internal fun AppEntryContent(
             text = text,
             modifier = Modifier.weight(1f),
             color = when {
-                !enabled -> MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
+                !enabled -> MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.4f)
                 selected -> MiuixTheme.colorScheme.primary
                 else -> MiuixTheme.colorScheme.labelPrimary
             },
@@ -826,12 +826,12 @@ private fun TrackInfoTile(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                colorFilter = ColorFilter.tint(scheme.labelSecondary.copy(alpha = contentAlpha)),
+                colorFilter = ColorFilter.tint(scheme.labelPrimaryVariant.copy(alpha = contentAlpha)),
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
-                color = scheme.labelSecondary.copy(alpha = contentAlpha),
+                color = scheme.labelPrimaryVariant.copy(alpha = contentAlpha),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -1164,7 +1164,7 @@ fun PlaylistPickerSheet(
                                 )
                                 Text(
                                     text = "${playlist.songs.size} 首歌曲",
-                                    color = scheme.labelSecondaryVariant,
+                                    color = scheme.labelSecondary,
                                     fontSize = 13.sp,
                                     maxLines = 1,
                                 )

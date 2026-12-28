@@ -420,7 +420,7 @@ private fun LazyListScope.infoContent(brief: String) {
     item(key = "artist-info-brief") {
         Text(
             text = brief,
-            color = MiuixTheme.colorScheme.labelSecondary,
+            color = MiuixTheme.colorScheme.labelPrimaryVariant,
             fontSize = 14.sp,
             lineHeight = 22.sp,
             modifier = Modifier
@@ -475,7 +475,7 @@ internal fun AlbumGridCell(
             Text(
                 text = "${album.size}首",
                 modifier = Modifier.padding(top = 2.dp),
-                color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                color = MiuixTheme.colorScheme.labelSecondary,
                 style = MiuixTheme.textStyles.bodyS.copy(fontSize = 12.sp),
                 maxLines = 1,
             )

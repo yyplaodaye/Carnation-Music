@@ -258,7 +258,7 @@ private fun TimerSeparator() {
             .height(NumberPickerDefaults.ItemHeight),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = ":", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(text = ":", fontSize = 20.sp, fontWeight = FontWeight(550))
     }
 }
 

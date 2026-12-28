@@ -115,7 +115,7 @@ internal fun ProfileDayRecap(activity: ListeningDayActivity, active: Boolean) {
     val timeFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
     val line = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.13f)
     val accent = MiuixTheme.colorScheme.primary
-    val muted = MiuixTheme.colorScheme.labelSecondaryVariant
+    val muted = MiuixTheme.colorScheme.labelSecondary
     val text = rememberTextMeasurer()
     val axisStyle = TextStyle(fontSize = 12.sp, color = muted)
     Column(Modifier.fillMaxWidth()) {
@@ -292,7 +292,7 @@ internal fun ProfileDayRecap(activity: ListeningDayActivity, active: Boolean) {
 
 @Composable
 internal fun ProfileDaySongRow(track: ListeningTrack, active: Boolean, onClick: () -> Unit) {
-    val muted = MiuixTheme.colorScheme.labelSecondaryVariant
+    val muted = MiuixTheme.colorScheme.labelSecondary
     Row(Modifier.fillMaxWidth().clickable(enabled = active, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         NetCover(StreamApi.coverUrl(track.song, CoverSize.SMALL.request).ifBlank { null }, Modifier.size(48.dp),

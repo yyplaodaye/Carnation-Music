@@ -148,7 +148,7 @@ private fun SelectionBarButton(
     val displayTint = if (enabled) {
         tint.copy(alpha = 0.92f)
     } else {
-        MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.38f)
+        MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.38f)
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()

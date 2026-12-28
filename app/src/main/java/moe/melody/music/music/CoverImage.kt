@@ -399,7 +399,7 @@ fun NetCover(
                 modifier = Modifier
                     .fillMaxSize(0.46f)
                     .graphicsLayer { alpha = if (visibleImage == null) 1f else 1f - coverAlpha.value },
-                tint = MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
+                tint = MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.6f),
             )
         }
         visibleImage?.let {

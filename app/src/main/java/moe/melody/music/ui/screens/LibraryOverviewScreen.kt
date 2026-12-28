@@ -261,7 +261,7 @@ fun LibraryOverviewScreen(
                                     Icon(painter = painterResource(R.drawable.ic_album_shelf_expand),
                                         contentDescription = "横屏展示专辑", modifier = Modifier.size(20.dp)
                                             .offset(y = (SectionHeadingTopPadding - SectionHeadingBottomPadding) / 2),
-                                        tint = MiuixTheme.colorScheme.labelSecondary)
+                                        tint = MiuixTheme.colorScheme.labelPrimaryVariant)
                                 }
                             }
                             if (shelfAlbums.isEmpty()) {
@@ -587,7 +587,7 @@ internal fun ProfilePlaylistsHeading(
             text = title,
             color = MiuixTheme.colorScheme.labelPrimary,
             fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight(550),
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.size(trailingSlotSize), contentAlignment = Alignment.Center) {
@@ -595,7 +595,7 @@ internal fun ProfilePlaylistsHeading(
                 imageVector = COUIIcons.ChevronForward,
                 contentDescription = "查看$title",
                 modifier = Modifier.size(18.dp),
-                tint = MiuixTheme.colorScheme.labelTertiary,
+                tint = MiuixTheme.colorScheme.labelSecondary,
             )
         }
     }
@@ -658,7 +658,7 @@ fun RecentSongsScreen(onBack: () -> Unit, backdrop: LayerBackdrop,
     DetailPage(title = "最近播放", onBack = onBack, backdrop = backdrop, header = {}) {
         if (songs.isEmpty()) item {
             Text("还没有播放记录", modifier = Modifier.fillMaxWidth().padding(24.dp),
-                color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                color = MiuixTheme.colorScheme.labelSecondary)
         }
         items(songs, key = { it.id }) { song ->
             TrackRow(song = song, modifier = Modifier.padding(horizontal = 12.dp),

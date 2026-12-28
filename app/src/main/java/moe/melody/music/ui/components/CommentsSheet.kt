@@ -199,12 +199,12 @@ fun CommentsContent(song: Song) {
                                     if (endReached) {
                                         Text(
                                             text = "没有更多评论",
-                                            color = scheme.labelSecondaryVariant,
+                                            color = scheme.labelSecondary,
                                             style = MiuixTheme.textStyles.bodyS,
                                         )
                                     } else {
                                         InfiniteProgressIndicator(
-                                            color = scheme.labelSecondary,
+                                            color = scheme.labelPrimaryVariant,
                                             size = 20.dp,
                                         )
                                     }
@@ -238,7 +238,7 @@ private fun CommentRow(comment: SongComment) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = comment.userName,
-                color = scheme.labelSecondaryVariant,
+                color = scheme.labelSecondary,
                 style = MiuixTheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -248,7 +248,7 @@ private fun CommentRow(comment: SongComment) {
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = comment.location,
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     style = MiuixTheme.textStyles.bodyS,
                     maxLines = 1,
                 )
@@ -257,7 +257,7 @@ private fun CommentRow(comment: SongComment) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = comment.dateText,
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     style = MiuixTheme.textStyles.bodyS,
                 )
             }

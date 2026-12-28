@@ -259,7 +259,7 @@ internal fun rememberArtworkTopBarContrast(
     val currentPixels = rememberUpdatedState(pixels)
     val currentCanConfirm = rememberUpdatedState(canConfirm)
     val placeholder = rememberUpdatedState(MiuixTheme.colorScheme.secondaryContainer)
-    val surface = rememberUpdatedState(MiuixTheme.colorScheme.surface)
+    val surface = rememberUpdatedState(MiuixTheme.colorScheme.backgroundWithCard)
     return remember(backdrop, imageDim) {
         ArtworkTopBarContrast(backdrop, currentPixels, placeholder, imageDim, currentCanConfirm, surface)
     }
@@ -271,7 +271,7 @@ internal fun rememberArtworkStatusBarStyle(contrast: ArtworkTopBarContrast, heig
     val candidate = if (state.confirmed == null) contrast.statusBarStyle(height) else null
     SideEffect { state.confirm(candidate) }
     return state.confirmed ?: candidate
-        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
+        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
 }
 
 @Composable

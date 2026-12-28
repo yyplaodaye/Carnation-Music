@@ -309,7 +309,7 @@ internal fun DetailPage(
         rememberArtworkTopBarContrast(backgroundArtwork, imageDim = wallpaperState.dim, canConfirm = navigationIdle)
     } else null
     val surfaceAppearance = if (adaptTopBarToBackground && (hideWallpaper || !wallpaperState.showing)) {
-        ArtworkButtonAppearance(topBarContentColor(MiuixTheme.colorScheme.surface) == Color.White)
+        ArtworkButtonAppearance(topBarContentColor(MiuixTheme.colorScheme.backgroundWithCard) == Color.White)
     } else null
     val backgroundStatusBarHeight = if (LocalSystemBarsHidden.current) 0f
         else WindowInsets.statusBarsIgnoringVisibility.getTop(density).toFloat()
@@ -580,7 +580,7 @@ internal fun DetailPage(
         ) {
             Color.Transparent
         } else {
-            MiuixTheme.colorScheme.surface
+            MiuixTheme.colorScheme.backgroundWithCard
         },
         topBar = {
             CompositionLocalProvider(LocalTopBarContentColor provides (scrollingAppearance?.iconColor ?: navigationTint),
@@ -687,7 +687,7 @@ internal fun DetailPage(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .background(MiuixTheme.colorScheme.surface),
+                            .background(MiuixTheme.colorScheme.backgroundWithCard),
                     )
                     if (!hideWallpaper && wallpaperState.showing && fixedWallpaperBackdrop != null) {
                         Box(
@@ -1348,14 +1348,14 @@ fun FolderSongsScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "${songs.size} 首歌曲",
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     style = MiuixTheme.textStyles.bodyS,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = folderPath,
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     style = MiuixTheme.textStyles.bodyXS,
                     maxLines = 1,
                     textAlign = TextAlign.Center,
@@ -1938,7 +1938,7 @@ internal fun AlbumWikiSheet(
                 ) {
                     Text(
                         text = text,
-                        color = scheme.labelSecondary,
+                        color = scheme.labelPrimaryVariant,
                         fontSize = 15.sp,
                         lineHeight = 24.sp,
                     )
@@ -1969,7 +1969,7 @@ internal fun EmptyCoverCard(
                 contentDescription = null,
                 modifier = Modifier.size(46.dp),
                 colorFilter = ColorFilter.tint(
-                    MiuixTheme.colorScheme.labelSecondary.copy(alpha = iconAlpha)
+                    MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = iconAlpha)
                 ),
             )
         }

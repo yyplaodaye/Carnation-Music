@@ -457,11 +457,11 @@ fun ExploreScreen(
             fun colorAt(index: Int): Color = recommendCovers[recommendSongs[index].trackKey]
                 ?.let { recommendColors[it] } ?: recommendFallback
             val color = lerp(colorAt(from), colorAt(to), position - from)
-            val strength = if (scheme.surface.luminance() > 0.5f) 0.48f else 0.34f
+            val strength = if (scheme.backgroundWithCard.luminance() > 0.5f) 0.48f else 0.34f
             Brush.verticalGradient(
-                0f to lerp(scheme.surface, color, strength),
-                0.6f to lerp(scheme.surface, color, strength * 0.78f),
-                1f to lerp(scheme.surface, color, strength * 0.35f),
+                0f to lerp(scheme.backgroundWithCard, color, strength),
+                0.6f to lerp(scheme.backgroundWithCard, color, strength * 0.78f),
+                1f to lerp(scheme.backgroundWithCard, color, strength * 0.35f),
             )
         }
     }
@@ -1029,7 +1029,7 @@ internal fun ArtistResultRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "${artist.songCount} 首歌曲",
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1088,7 +1088,7 @@ internal fun AlbumResultRow(album: SearchAlbum, onClick: () -> Unit) {
                     append(album.artist.ifBlank { "未知艺人" })
                     if (album.size > 0) append(" · ${album.size} 首歌曲")
                 },
-                color = scheme.labelSecondaryVariant,
+                color = scheme.labelSecondary,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1152,7 +1152,7 @@ internal fun PlaylistResultRow(
                     append(playlist.creator.ifBlank { "网易云音乐" })
                     if (playlist.trackCount > 0) append(" · ${playlist.trackCount} 首")
                 },
-                color = scheme.labelSecondaryVariant,
+                color = scheme.labelSecondary,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1328,7 +1328,7 @@ private fun RecommendCard(
                 color = foreground,
                 fontSize = 20.sp,
                 lineHeight = 26.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight(550),
                 minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1406,7 +1406,7 @@ internal fun PlaylistCard(
     modifier: Modifier = Modifier,
     active: Boolean = true,
     titleSize: TextUnit = 20.sp,
-    titleWeight: FontWeight = FontWeight.Bold,
+    titleWeight: FontWeight = FontWeight(550),
     titleLines: Int = 1,
     onClick: () -> Unit,
 ) {
@@ -1591,7 +1591,7 @@ internal fun SearchHistorySection(
                 text = "搜索历史",
                 color = headerColor,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight(550),
             )
             Spacer(Modifier.weight(1f))
             val clearInteraction = remember { MutableInteractionSource() }

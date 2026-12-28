@@ -241,7 +241,7 @@ private fun WelcomeNavigation(
             onBack = {},
             effects = NavDisplayEffects(
                 cornerClipRadius = rememberNavSystemCornerRadius(),
-                backdropColor = MiuixTheme.colorScheme.surface,
+                backdropColor = MiuixTheme.colorScheme.backgroundWithCard,
             ),
         ) {
             entry<LaunchRoute.Welcome> {
@@ -396,7 +396,7 @@ private fun OobeWelcomeScreen(
                             } ?: Modifier,
                         ),
                     color = scheme.labelPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight(550),
                     fontSize = 35.sp,
                     textAlign = TextAlign.Center,
                 )

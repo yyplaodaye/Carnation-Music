@@ -710,7 +710,7 @@ private fun QueueRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = song.artistText,
-                color = scheme.labelSecondaryVariant,
+                color = scheme.labelSecondary,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

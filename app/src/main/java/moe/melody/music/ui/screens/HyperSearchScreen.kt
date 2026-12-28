@@ -473,7 +473,7 @@ fun ColumnScope.HyperSearchScreen(
                             Box(
                                 modifier = Modifier
                                     .matchParentSize()
-                                    .background(MiuixTheme.colorScheme.surface),
+                                    .background(MiuixTheme.colorScheme.backgroundWithCard),
                             )
                         }
                     }

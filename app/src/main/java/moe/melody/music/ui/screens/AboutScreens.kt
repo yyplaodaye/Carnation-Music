@@ -152,7 +152,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                 Text(
                     text = "版本 $versionName",
                     fontSize = 14.sp,
-                    color = scheme.labelSecondaryVariant,
+                    color = scheme.labelSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -299,7 +299,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
 
 @Composable
 private fun rememberLogoBlend(): List<BlendColorEntry> {
-    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.backgroundWithCard.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(
@@ -350,7 +350,7 @@ private fun AboutLogoTitle(
     Text(
         text = text,
         fontSize = 35.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight(550),
         color = MiuixTheme.colorScheme.labelPrimary,
         textAlign = TextAlign.Center,
         modifier = modifier.then(

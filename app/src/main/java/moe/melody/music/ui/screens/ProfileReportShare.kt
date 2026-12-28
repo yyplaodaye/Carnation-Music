@@ -66,7 +66,7 @@ internal fun rememberProfileReportShare(report: ProfileReportPeriod, active: Boo
     warmArtwork: suspend () -> Unit): ProfileReportShareState {
     val context = LocalContext.current
     val layer = rememberGraphicsLayer()
-    val background = MiuixTheme.colorScheme.surface
+    val background = MiuixTheme.colorScheme.backgroundWithCard
     val foreground = MiuixTheme.colorScheme.labelPrimary
     val state = remember(report, layer, background) { ProfileReportShareState(layer, background) }
     val currentWarmArtwork by rememberUpdatedState(warmArtwork)

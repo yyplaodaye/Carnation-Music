@@ -162,7 +162,7 @@ internal fun TimerNumberPicker(
             val roundedPosition = state.position.roundToInt()
             val centerOffset = state.position - roundedPosition
             val selectedColor = MiuixTheme.colorScheme.labelPrimary
-            val unselectedColor = MiuixTheme.colorScheme.labelSecondary
+            val unselectedColor = MiuixTheme.colorScheme.labelPrimaryVariant
             for (i in -2..2) {
                 val distance = i - centerOffset
                 val normalizedDistance = (abs(distance) / 1.5f).coerceIn(0f, 1f)

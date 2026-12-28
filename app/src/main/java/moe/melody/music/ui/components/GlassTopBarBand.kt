@@ -119,7 +119,7 @@ fun GlassTopBarBand(
     strength: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val surface = MiuixTheme.colorScheme.surface
+    val surface = MiuixTheme.colorScheme.backgroundWithCard
     if (advanced) {
         val blendColors = remember(surface) {
             listOf(BlendColorEntry(surface.copy(alpha = 0.2f)))

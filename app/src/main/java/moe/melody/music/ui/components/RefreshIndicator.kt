@@ -29,7 +29,7 @@ fun RefreshIndicator(
         verticalArrangement = Arrangement.Center,
     ) {
         InfiniteProgressIndicator(
-            color = scheme.labelSecondary,
+            color = scheme.labelPrimaryVariant,
             size = size,
             strokeWidth = strokeWidth,
             orbitingDotSize = strokeWidth,
@@ -37,7 +37,7 @@ fun RefreshIndicator(
         Spacer(Modifier.height(10.dp))
         Text(
             text = text,
-            color = scheme.labelSecondary,
+            color = scheme.labelPrimaryVariant,
             fontSize = 12.sp,
         )
     }

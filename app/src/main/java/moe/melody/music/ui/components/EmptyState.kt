@@ -59,7 +59,7 @@ fun EmptyStateText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier,
-        color = MiuixTheme.colorScheme.labelSecondary.copy(alpha = EmptyStateSpec.TextAlpha),
+        color = MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = EmptyStateSpec.TextAlpha),
         fontSize = EmptyStateSpec.TextSize,
         fontWeight = EmptyStateSpec.TextWeight,
         textAlign = TextAlign.Center,

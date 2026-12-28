@@ -194,7 +194,7 @@ fun CoverPickerSheet(
                                             )
                                             Text(
                                                 text = "${candidate.song.artistText} - ${candidate.song.albumText}",
-                                                color = scheme.labelSecondaryVariant,
+                                                color = scheme.labelSecondary,
                                                 fontSize = 13.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

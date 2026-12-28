@@ -44,7 +44,7 @@ internal fun AlbumShelfCaption(album: SavedAlbum, modifier: Modifier = Modifier)
             fontSize = 16.sp, lineHeight = CaptionTitleLineHeight, fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(album.artist.ifBlank { "未知艺人" }, modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.labelSecondary,
+            color = MiuixTheme.colorScheme.labelPrimaryVariant,
             style = textStyle, fontSize = 12.sp, lineHeight = CaptionArtistLineHeight,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

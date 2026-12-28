@@ -75,7 +75,7 @@ internal fun rememberScrollingArtworkTopBarAppearance(
     bandStrength: () -> Float,
     advancedMaterial: Boolean,
 ): ArtworkButtonAppearance {
-    val fallback = ArtworkButtonAppearance(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
+    val fallback = ArtworkButtonAppearance(MiuixTheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
     val state = remember(contrast, contrast.sourceKey) {
         ScrollingArtworkTopBarAppearanceState(fallback)
     }

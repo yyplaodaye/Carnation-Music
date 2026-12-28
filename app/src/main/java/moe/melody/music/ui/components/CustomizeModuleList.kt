@@ -103,12 +103,12 @@ internal fun CustomizeModuleList(
                         Icon(
                             painterResource(R.drawable.ic_module_drag_handle), "长按拖动${item.title}",
                             modifier = Modifier.size(20.dp),
-                            tint = MiuixTheme.colorScheme.labelSecondaryVariant,
+                            tint = MiuixTheme.colorScheme.labelSecondary,
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(item.title, fontSize = 16.sp)
                             if (item.summary.isNotBlank()) Text(item.summary, fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                                color = MiuixTheme.colorScheme.labelSecondary)
                         }
                         Switch(
                             checked = item.visible,

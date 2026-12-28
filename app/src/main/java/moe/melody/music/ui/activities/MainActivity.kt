@@ -1137,7 +1137,7 @@ fun MelodyApp() {
         }
     }
 
-    val backgroundColor = MiuixTheme.colorScheme.surface
+    val backgroundColor = MiuixTheme.colorScheme.backgroundWithCard
     val exploreBackground = remember { mutableStateOf<Brush?>(null) }
 
     val wallpaperDisplay by WallpaperManager.displayFlow.collectAsState(
@@ -1361,7 +1361,7 @@ fun MelodyApp() {
     ) {
     @Composable
     fun NavPage(content: @Composable (LayerBackdrop) -> Unit) {
-        val pageSurface = MiuixTheme.colorScheme.surface
+        val pageSurface = MiuixTheme.colorScheme.backgroundWithCard
         val pageLayer = rememberLayerBackdrop(backgroundColor = pageSurface)
         val entryKey = LocalNavTransitionScope.current.entryKey
         val previewCover = containerPreviewCovers[entryKey]
@@ -3611,7 +3611,7 @@ private fun QualitySheet(
                         )
                         Text(
                             text = quality.bitrateText,
-                            color = if (quality == current) scheme.primary else scheme.labelSecondary,
+                            color = if (quality == current) scheme.primary else scheme.labelPrimaryVariant,
                             fontSize = 13.sp,
                         )
                     }

@@ -358,7 +358,7 @@ fun SourceSettingsScreen(
                 insideMargin = PaddingValues(24.dp), colors = cardGlassColors(),
             ) {
                 Text(if (plugins.isEmpty()) "尚未导入音源，点击右上角添加" else "没有匹配的音源",
-                    fontSize = 14.sp, color = scheme.labelSecondaryVariant)
+                    fontSize = 14.sp, color = scheme.labelSecondary)
                 if (plugins.isNotEmpty()) TextButton("清除筛选", onClick = {
                     filter = SourceFilter.ALL; enabledFilter = SourceEnabledFilter.ALL; hostFilter = null
                 })

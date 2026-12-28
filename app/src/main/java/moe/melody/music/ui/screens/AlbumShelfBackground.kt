@@ -48,7 +48,7 @@ private const val ShelfGradientStops = 65
 
 @Composable
 internal fun rememberAlbumShelfBackground(image: ImageBitmap?): AlbumShelfBackgroundColors {
-    val fallback = MiuixTheme.colorScheme.surface
+    val fallback = MiuixTheme.colorScheme.backgroundWithCard
     var sampled by remember { mutableStateOf(AlbumShelfBackgroundColors(fallback, fallback)) }
     LaunchedEffect(image) {
         val artwork = image ?: return@LaunchedEffect

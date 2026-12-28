@@ -167,7 +167,7 @@ fun ScanMusicScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = scanSummary(songs.size, lastScanAt),
-                            color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                            color = MiuixTheme.colorScheme.labelSecondary,
                             fontSize = 13.sp,
                         )
                         Spacer(Modifier.height(14.dp))
@@ -311,7 +311,7 @@ private fun ScanFolderRow(
         }
         Text(
             text = path,
-            color = MiuixTheme.colorScheme.labelSecondaryVariant,
+            color = MiuixTheme.colorScheme.labelSecondary,
             fontSize = 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -416,7 +416,7 @@ internal fun MiniPlayerBarContent(
                 ) { text ->
                     Text(
                         text = text,
-                        color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                        color = MiuixTheme.colorScheme.labelSecondary,
                         style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

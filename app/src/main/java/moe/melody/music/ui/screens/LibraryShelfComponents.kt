@@ -85,12 +85,12 @@ internal fun LibraryAlbumShelf(
             Spacer(Modifier.height(10.dp))
             Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(selected.artist, color = MiuixTheme.colorScheme.labelSecondary,
+                Text(selected.artist, color = MiuixTheme.colorScheme.labelPrimaryVariant,
                     fontSize = 13.sp, lineHeight = 18.sp, minLines = 1,
                     textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
                 Text(selected.name, color = MiuixTheme.colorScheme.labelPrimary,
-                    fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, minLines = 1,
+                    fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight(550), minLines = 1,
                     textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(20.dp))
@@ -117,10 +117,10 @@ internal fun LibraryRecentCard(song: Song, onClick: () -> Unit, onMore: () -> Un
                     fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(COUIIcons.More, contentDescription = "更多歌曲操作",
                     modifier = Modifier.size(28.dp).clip(rememberSquircleShape(8.dp)).clickable(onClick = onMore).padding(4.dp),
-                    tint = MiuixTheme.colorScheme.labelTertiary)
+                    tint = MiuixTheme.colorScheme.labelSecondary)
             }
             Text(song.artistText, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp),
-                color = MiuixTheme.colorScheme.labelSecondary, fontSize = 12.sp,
+                color = MiuixTheme.colorScheme.labelPrimaryVariant, fontSize = 12.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

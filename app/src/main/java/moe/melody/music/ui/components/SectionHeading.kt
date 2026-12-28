@@ -49,7 +49,7 @@ fun SectionHeading(
         text = text,
         color = MiuixTheme.colorScheme.labelPrimary,
         fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight(550),
         modifier = modifier.padding(
             start = startPadding,
             end = endPadding,

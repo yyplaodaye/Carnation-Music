@@ -27,7 +27,7 @@ fun LoadingDialog(show: Boolean, text: String) {
 
     OverlayDialog(
         show = show,
-        backgroundColor = MiuixTheme.colorScheme.surface,
+        backgroundColor = MiuixTheme.colorScheme.backgroundWithCard,
 
         enableWindowDim = true,
         onDismissRequest = {},

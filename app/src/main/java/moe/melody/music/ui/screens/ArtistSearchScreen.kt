@@ -246,7 +246,7 @@ fun ColumnScope.ArtistSearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(MiuixTheme.colorScheme.surface),
+                                        .background(MiuixTheme.colorScheme.backgroundWithCard),
                                 )
                             }
                         }

@@ -208,7 +208,7 @@ private fun AlbumShelfTracks(
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Text(if (loading) "正在加载歌曲" else if (failed) "歌曲加载失败" else "暂无歌曲",
-                color = MiuixTheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.labelPrimaryVariant)
             if (failed) TextButton("重试", onClick = { reload++ })
         }
     } else {
@@ -314,8 +314,8 @@ private fun AlbumShelfTrackRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(leadingWidth, TrackTrailingSlot), contentAlignment = Alignment.Center) {
-            if (current) AlbumShelfPlayingIcon(playing, color = scheme.labelSecondary)
-            else Text(number.toString(), color = scheme.labelSecondary,
+            if (current) AlbumShelfPlayingIcon(playing, color = scheme.labelPrimaryVariant)
+            else Text(number.toString(), color = scheme.labelPrimaryVariant,
                 style = numberStyle,
                 textAlign = TextAlign.Center, maxLines = 1)
         }
@@ -327,7 +327,7 @@ private fun AlbumShelfTrackRow(
         TrackRowTrailingAction(onClick = onMore) {
             Icon(COUIIcons.More, contentDescription = "更多歌曲操作",
                 modifier = Modifier.size(24.dp),
-                tint = scheme.labelSecondary)
+                tint = scheme.labelPrimaryVariant)
         }
     }
 }

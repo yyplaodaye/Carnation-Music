@@ -126,7 +126,7 @@ internal fun Modifier.musicContainerSource(
     destination: MusicContainerDestination,
     sourceKey: String,
     cornerRadius: Dp = 20.dp,
-    containerColor: Color = MiuixTheme.colorScheme.surface,
+    containerColor: Color = MiuixTheme.colorScheme.backgroundWithCard,
     shape: Shape? = null,
     enabled: Boolean = true,
     previewCover: String? = null,

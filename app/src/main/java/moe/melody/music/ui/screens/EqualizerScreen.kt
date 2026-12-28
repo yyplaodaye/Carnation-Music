@@ -151,7 +151,7 @@ fun EqualizerScreen(
                                 Text(
                                     text = BandLabels[band],
                                     modifier = Modifier.padding(top = 4.dp),
-                                    color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                                    color = MiuixTheme.colorScheme.labelSecondary,
                                     textAlign = TextAlign.Center,
                                     style = MiuixTheme.textStyles.bodyXS,
                                     maxLines = 1,

@@ -320,7 +320,7 @@ private fun HiddenFolderRow(
             )
             Text(
                 text = path,
-                color = scheme.labelSecondaryVariant,
+                color = scheme.labelSecondary,
                 style = MiuixTheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

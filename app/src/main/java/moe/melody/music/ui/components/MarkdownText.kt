@@ -38,14 +38,14 @@ fun MarkdownText(
                 line.startsWith("## ") -> Text(
                     text = inlineMarkdown(line.removePrefix("## "), color),
                     fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight(550),
                     color = color,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
                 line.startsWith("# ") -> Text(
                     text = inlineMarkdown(line.removePrefix("# "), color),
                     fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight(550),
                     color = color,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
@@ -75,7 +75,7 @@ private fun inlineMarkdown(text: String, base: Color): AnnotatedString = buildAn
         append(text.substring(cursor, match.range.first))
         val value = match.value
         if (value.startsWith("**")) {
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+            withStyle(SpanStyle(fontWeight = FontWeight(550))) {
                 append(value.removeSurrounding("**"))
             }
         } else {

@@ -45,15 +45,15 @@ fun CardInfoSection(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
-                tint = MiuixTheme.colorScheme.labelTertiary,
+                tint = MiuixTheme.colorScheme.labelSecondary,
             )
             Spacer(Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = MiuixTheme.colorScheme.labelSecondary,
+                    color = MiuixTheme.colorScheme.labelPrimaryVariant,
                     fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight(550),
 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -62,7 +62,7 @@ fun CardInfoSection(
                 Spacer(Modifier.height(5.dp))
                 Text(
                     text = subtitle,
-                    color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                    color = MiuixTheme.colorScheme.labelSecondary,
                     fontSize = 14.sp,
                 )
             }
@@ -96,9 +96,9 @@ private fun CardInfoActionText(action: CardInfoAction) {
     val scheme = MiuixTheme.colorScheme
     Text(
         text = action.label,
-        color = if (action.enabled) scheme.primary else scheme.labelSecondaryVariant.copy(alpha = 0.5f),
+        color = if (action.enabled) scheme.primary else scheme.labelSecondary.copy(alpha = 0.5f),
         fontSize = 16.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight(550),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(

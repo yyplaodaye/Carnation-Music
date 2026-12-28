@@ -103,7 +103,7 @@ internal fun LibraryArtistRow(artist: LibraryArtist, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(artist.name, color = MiuixTheme.colorScheme.labelPrimary, fontSize = 17.sp,
                 fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${artist.songs.size} 首歌曲", color = MiuixTheme.colorScheme.labelSecondary, fontSize = 13.sp)
+            Text("${artist.songs.size} 首歌曲", color = MiuixTheme.colorScheme.labelPrimaryVariant, fontSize = 13.sp)
         }
     }
 }

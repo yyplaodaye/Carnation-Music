@@ -137,7 +137,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     "日一二三四五六".forEach { day ->
                         Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.Center) {
-                            Text(day.toString(), fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                            Text(day.toString(), fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary)
                         }
                     }
                 }
@@ -165,8 +165,8 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                                                     listOf(Color.Transparent, Color.Black.copy(alpha = 0.48f)))))
                                             }
                                             Text("$number", Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp),
-                                                fontSize = 11.sp, fontWeight = if (date == today) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (image) Color.White else MiuixTheme.colorScheme.labelSecondaryVariant)
+                                                fontSize = 11.sp, fontWeight = if (date == today) FontWeight(550) else FontWeight.Normal,
+                                                color = if (image) Color.White else MiuixTheme.colorScheme.labelSecondary)
                                         }
                                     }
                                 }
@@ -188,7 +188,7 @@ internal fun ProfileMonthSummary(period: ListeningPeriod) {
         cornerRadius = 24.dp, insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp), colors = cardGlassColors()) {
         Column(Modifier.fillMaxWidth()) {
             Text("听歌时长", fontSize = 14.sp, lineHeight = 20.sp,
-                color = scheme.labelSecondaryVariant)
+                color = scheme.labelSecondary)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -213,7 +213,7 @@ private fun ProfileMonthDurationPart(value: String, unit: String) {
         Text(value, Modifier.alignByBaseline(), fontSize = 30.sp, lineHeight = 36.sp,
             fontWeight = FontWeight.SemiBold, color = MiuixTheme.colorScheme.labelPrimary)
         Text(unit, Modifier.alignByBaseline(), fontSize = 14.sp, lineHeight = 20.sp,
-            color = MiuixTheme.colorScheme.labelSecondaryVariant)
+            color = MiuixTheme.colorScheme.labelSecondary)
     }
 }
 
@@ -223,7 +223,7 @@ private fun ProfileMonthMetric(value: String, label: String, modifier: Modifier)
         Text(value, Modifier.fillMaxWidth(), autoSize = TextAutoSize.StepBased(18.sp, 24.sp, 1.sp),
             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Text(label, fontSize = 12.sp, lineHeight = 20.sp,
-            color = MiuixTheme.colorScheme.labelSecondaryVariant)
+            color = MiuixTheme.colorScheme.labelSecondary)
     }
 }
 

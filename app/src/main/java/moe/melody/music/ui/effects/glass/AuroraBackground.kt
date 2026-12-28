@@ -111,7 +111,7 @@ fun AuroraBackground(
     cardStyle: Boolean = false,
     baseColor: Color? = null,
 ) {
-    val surface = MiuixTheme.colorScheme.surface
+    val surface = MiuixTheme.colorScheme.backgroundWithCard
     val darkTarget = if (isAppDarkTheme()) 1f else 0f
     val mix by animateFloatAsState(
         targetValue = darkTarget,

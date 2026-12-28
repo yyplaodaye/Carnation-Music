@@ -305,7 +305,7 @@ private fun AlphabetIndicator(
 
                 is AlphabetSideBarItem.Section -> AlphabetText(
                     text = item.value,
-                    style = MiuixTheme.textStyles.displayS.copy(fontWeight = FontWeight.Bold),
+                    style = MiuixTheme.textStyles.displayS.copy(fontWeight = FontWeight(550)),
                     color = MiuixTheme.colorScheme.primary,
                 )
 
@@ -335,12 +335,12 @@ private fun AlphabetCell(
     textScale: Float,
     showScrollTop: Boolean,
 ) {
-    val selectedColor = if (MiuixTheme.colorScheme.surface.luminance() > 0.5f) {
+    val selectedColor = if (MiuixTheme.colorScheme.backgroundWithCard.luminance() > 0.5f) {
         Color.Black
     } else {
         Color.White
     }
-    val cellColor = if (selected) selectedColor else MiuixTheme.colorScheme.labelTertiary
+    val cellColor = if (selected) selectedColor else MiuixTheme.colorScheme.labelSecondary
 
     Box(
         modifier = Modifier.width(AlphabetSideBarWidth).height(size),

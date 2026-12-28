@@ -203,12 +203,12 @@ fun CheckUpdateScreen(
     Box(
         modifier = Modifier
             .matchParentSize()
-            .background(scheme.surface),
+            .background(scheme.backgroundWithCard),
     )
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout),
-        containerColor = scheme.surface,
+        containerColor = scheme.backgroundWithCard,
         topBar = {
             GlassTopBarBandHost(
                 backdrop = backdrop,
@@ -295,7 +295,7 @@ fun CheckUpdateScreen(
                     Text(
                         text = "Melody",
                         fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight(550),
                         color = scheme.labelPrimary,
                         textAlign = TextAlign.Center,
                     )
@@ -303,7 +303,7 @@ fun CheckUpdateScreen(
                     Text(
                         text = "版本 $versionName" + if (flowTest) " · 更新测试版" else "",
                         fontSize = 14.sp,
-                        color = scheme.labelSecondaryVariant,
+                        color = scheme.labelSecondary,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -316,7 +316,7 @@ fun CheckUpdateScreen(
                             else -> "点击下方检查更新"
                         },
                         fontSize = 14.sp,
-                        color = scheme.labelSecondaryVariant,
+                        color = scheme.labelSecondary,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -456,7 +456,7 @@ private fun UpdateCard(info: UpdateInfo) {
 
             .height(516.dp)
             .clip(shape)
-            .background(scheme.surface),
+            .background(scheme.backgroundWithCard),
     ) {
         Box(
             modifier = Modifier
@@ -486,7 +486,7 @@ private fun UpdateCard(info: UpdateInfo) {
                     Text(
                         text = "更新日志",
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight(550),
                         color = cardText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
@@ -510,7 +510,7 @@ private fun UpdateCard(info: UpdateInfo) {
                     Text(
                         text = "Melody ${info.version}",
                         fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight(550),
                         color = cardText,
                         textAlign = TextAlign.Center,
 
@@ -605,7 +605,7 @@ private fun NotesButton(
 
 @Composable
 private fun rememberCardLogoBlend(): List<BlendColorEntry> {
-    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.backgroundWithCard.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(

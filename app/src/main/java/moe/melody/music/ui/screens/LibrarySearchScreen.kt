@@ -191,7 +191,7 @@ fun ColumnScope.LibrarySearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(MiuixTheme.colorScheme.surface),
+                                        .background(MiuixTheme.colorScheme.backgroundWithCard),
                                 )
                             }
                         }

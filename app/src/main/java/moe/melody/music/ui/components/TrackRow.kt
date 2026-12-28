@@ -232,7 +232,7 @@ fun TrackRow(
                     Text(
                         text = if (showAlbum) song.subtitle else song.artistText,
                         modifier = Modifier.weight(1f),
-                        color = scheme.labelSecondaryVariant,
+                        color = scheme.labelSecondary,
                         style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -247,7 +247,7 @@ fun TrackRow(
                     Text(
                         text = formatTime(song.durationMs),
                         modifier = Modifier.width(TrackTrailingSlot),
-                        color = scheme.labelTertiary,
+                        color = scheme.labelSecondary,
                         style = MiuixTheme.textStyles.bodyXS,
                         textAlign = TextAlign.End,
                         maxLines = 1,
@@ -277,7 +277,7 @@ fun TrackRow(
                             imageVector = COUIIcons.More,
                             contentDescription = "更多",
                             modifier = Modifier.size(24.dp),
-                            colorFilter = ColorFilter.tint(scheme.labelTertiary),
+                            colorFilter = ColorFilter.tint(scheme.labelSecondary),
                         )
                     }
                 }
@@ -296,7 +296,7 @@ private fun TrackNumberBadge(number: Int) {
     ) {
         Text(
             text = number.toString(),
-            color = MiuixTheme.colorScheme.labelSecondaryVariant,
+            color = MiuixTheme.colorScheme.labelSecondary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,

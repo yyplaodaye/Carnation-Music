@@ -397,7 +397,7 @@ internal fun PlaylistCard(
             Text(
                 text = "${playlist.songs.size} 首",
                 modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp),
-                color = scheme.labelSecondary,
+                color = scheme.labelPrimaryVariant,
                 fontSize = 12.sp,
             )
         }
