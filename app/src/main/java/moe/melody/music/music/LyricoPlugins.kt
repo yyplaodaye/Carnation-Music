@@ -46,8 +46,22 @@ object LyricoPlatforms {
     const val KUWO = "kuwo"
     const val QISHUI = "qishui"
     const val APPLE = "apple"
+    const val LRCLIB = "lrclib"
+    const val AMLL = "amll"
+    const val LRCSHARE = "lrcshare"
+    const val LUNABEAT = "lunabeat"
+    const val UNISON = "unison"
+    const val MUSIXMATCH = "musixmatch"
+    const val LRCRED = "lrcred"
+    const val PETITLYRICS = "petitlyrics"
+    const val SIMPMUSIC = "simpmusic"
+    const val DEEZER = "deezer"
+    const val STREETVOICE = "streetvoice"
 
-    val ORDER = listOf(QQ, NETEASE, KUGOU, KUWO, QISHUI, APPLE)
+    val ORDER = listOf(QQ, NETEASE, KUGOU, KUWO, QISHUI, APPLE, LRCLIB, AMLL, LRCSHARE, LUNABEAT, UNISON, MUSIXMATCH, LRCRED, PETITLYRICS, SIMPMUSIC, DEEZER, STREETVOICE)
+
+    /** Priority for background auto-lyric lookup: fast, timestamped / word-by-word sources first. */
+    val AUTO_ORDER = listOf(KUWO, KUGOU, NETEASE, QQ, LRCLIB, AMLL, LRCSHARE, LUNABEAT, UNISON, MUSIXMATCH)
 
     private val PLUGIN_IDS = mapOf(
         "com.qqmusic.source" to QQ,
@@ -56,6 +70,17 @@ object LyricoPlatforms {
         "com.kuwo.source" to KUWO,
         "com.sodamusic.source" to QISHUI,
         "com.applemusic.source" to APPLE,
+        "com.lrclib.source" to LRCLIB,
+        "com.amll.source" to AMLL,
+        "com.lrcshare.source" to LRCSHARE,
+        "com.lunabeat.source" to LUNABEAT,
+        "com.unison.source" to UNISON,
+        "com.musixmatch.source" to MUSIXMATCH,
+        "com.lrcred.source" to LRCRED,
+        "com.petitlyrics.source" to PETITLYRICS,
+        "com.simpmusic.source" to SIMPMUSIC,
+        "com.deezer.source" to DEEZER,
+        "com.streetvoice.source" to STREETVOICE,
     )
 
     private val LABELS = mapOf(
@@ -65,6 +90,17 @@ object LyricoPlatforms {
         KUWO to "酷我",
         QISHUI to "汽水",
         APPLE to "Apple Music",
+        LRCLIB to "LRCLIB",
+        AMLL to "AMLL",
+        LRCSHARE to "LrcShare",
+        LUNABEAT to "LunaBeat",
+        UNISON to "Unison",
+        MUSIXMATCH to "Musixmatch",
+        LRCRED to "lrc.red",
+        PETITLYRICS to "PetitLyrics",
+        SIMPMUSIC to "SimpMusic",
+        DEEZER to "Deezer",
+        STREETVOICE to "StreetVoice",
     )
 
     fun platformOf(pluginId: String): String? = PLUGIN_IDS[pluginId.trim()]
@@ -75,6 +111,11 @@ object LyricoPlatforms {
         val index = ORDER.indexOf(platform)
         return if (index < 0) ORDER.size else index
     }
+
+    fun autoOrderOf(platform: String): Int {
+        val index = AUTO_ORDER.indexOf(platform)
+        return if (index < 0) AUTO_ORDER.size else index
+    }
 }
 
 object LyricoPlugins {
@@ -84,7 +125,7 @@ object LyricoPlugins {
     private const val LATEST_MANIFEST = REPO + "/releases/latest/download/release-manifest.json"
     private const val RELEASES_API =
         "https://api.github.com/repos/Replica0110/Lyrico-Plugins/releases?per_page=5"
-    private val MIRRORS = listOf("https://v4.gh-proxy.com/", "https://gh-proxy.com/")
+    private val MIRRORS = listOf("https://gh-proxy.org/", "https://gh-proxy.com/", "https://v4.gh-proxy.com/")
     private const val DIR = "lyrico_plugins"
     private const val TEMP_DIR = "lyrico_plugins.tmp"
     private const val META = "meta.json"
@@ -148,16 +189,21 @@ object LyricoPlugins {
         var success = false
         try {
             deleteDir(tempRoot)
-            if (!tempRoot.mkdirs()) return@withContext false
+            if (!tempRoot.exists() && !tempRoot.mkdirs()) return@withContext false
             val catalog = resolveCatalog() ?: return@withContext false
             var installed = 0
             for (entry in catalog.entries) {
                 val platform = LyricoPlatforms.platformOf(entry.id) ?: continue
-                val fetched = fetch(entry.url) ?: return@withContext false
+                // A single slow/failing source must not roll back the whole batch.
+                val fetched = fetch(entry.url) ?: continue
                 if (entry.sha256.isNotEmpty() && !entry.sha256.equals(sha256(fetched.bytes), ignoreCase = true)) {
-                    return@withContext false
+                    continue
                 }
-                if (!unzip(fetched.bytes, File(tempRoot, platform))) return@withContext false
+                val targetDir = File(tempRoot, platform)
+                if (!unzip(fetched.bytes, targetDir)) {
+                    deleteDir(targetDir)
+                    continue
+                }
                 installed++
             }
             if (installed == 0) return@withContext false

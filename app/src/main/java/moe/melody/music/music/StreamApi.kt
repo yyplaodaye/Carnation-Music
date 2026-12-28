@@ -1880,6 +1880,7 @@ object StreamApi {
         PlaybackController.refreshLiveLyric()
     }
 
+    private val LRC_TIME_TAG = Regex("""\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?]""")
     private val lyricCache = LruCacheMap<String, LyricResult>(64)
     private val lyricTags = LruCacheMap<String, String>(64)
     private val lyricOverrides = ConcurrentHashMap<String, LyricResult>()
@@ -1977,8 +1978,9 @@ object StreamApi {
 
     suspend fun fullLyric(song: Song): LyricResult? = withContext(Dispatchers.IO) {
         if (song.isLocal || song.isCloud || song.isRadio) return@withContext null
-        cachedLyric(song)?.let { return@withContext it }
-        readLyricDisk(song)?.let {
+        lyricOverrideOf(song)?.let { return@withContext it }
+        cachedLyric(song)?.takeIf { isRenderableLyric(it) }?.let { return@withContext it }
+        readLyricDisk(song)?.takeIf { isRenderableLyric(it) }?.let {
             putLyricMemory(song, it)
             return@withContext it
         }
@@ -1987,17 +1989,57 @@ object StreamApi {
         if (pluginId.isNotBlank()) SourceApi.enabled(pluginId)?.let { candidates.add(it) }
         primaryPlugin()?.let { candidates.add(it) }
         selectedSearchPlugin()?.let { candidates.add(it) }
-        for (target in candidates.filter { it.protocol != "lx" }) {
+        for (target in candidates.filter { it.protocol != "lx" }.take(2)) {
             val item = SourceApi.itemFor(
                 if (target.id == pluginId) streamItemIds[song.id] ?: song.id else song.id,
                 target, song.name, song.artistText,
             )
-            val fetched = SourceApi.lyric(target, item) ?: continue
-            putLyricMemory(song, fetched)
-            writeLyricDisk(song, fetched)
-            return@withContext fetched
+            val fetched = runCatching {
+                withTimeoutOrNull(6_000L) { SourceApi.lyric(target, item) }
+            }.getOrNull()
+            if (isRenderableLyric(fetched) && fetched != null) {
+                putLyricMemory(song, fetched)
+                writeLyricDisk(song, fetched)
+                return@withContext fetched
+            }
+        }
+        // Fallback to installed Lyrico lyric plugins (also covers songs playing through lx sources,
+        // which only bridge playback URLs and never provide lyrics themselves).
+        val lyricoResult = fetchLyricoLyric(song)
+        if (isRenderableLyric(lyricoResult) && lyricoResult != null) {
+            putLyricMemory(song, lyricoResult)
+            writeLyricDisk(song, lyricoResult)
+            return@withContext lyricoResult
         }
         null
+    }
+
+    private val lyricPluginRefillTried = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private suspend fun fetchLyricoLyric(song: Song): LyricResult? {
+        LyricoPlugins.load()
+        var plugins = LyricoPlugins.plugins().sortedBy { LyricoPlatforms.autoOrderOf(it.platform) }
+        if (plugins.isEmpty() && lyricPluginRefillTried.compareAndSet(false, true)) {
+            // If an earlier download failed or produced an empty folder, refill once per session.
+            runCatching { withTimeoutOrNull(60_000L) { LyricoPlugins.downloadAll() } }
+            plugins = LyricoPlugins.plugins().sortedBy { LyricoPlatforms.autoOrderOf(it.platform) }
+        }
+        if (plugins.isEmpty()) return null
+        for (plugin in plugins.take(4)) {
+            val result = runCatching {
+                withTimeoutOrNull(15_000L) { LyricoRuntime.autoLyrics(plugin, song) }
+            }.getOrNull()
+            if (isRenderableLyric(result) && result != null) return result
+        }
+        return null
+    }
+
+    /** buildLyrics drops lines without [mm:ss] tags, so plain untimestamped text would render as no lyrics. */
+    private fun isRenderableLyric(result: LyricResult?): Boolean {
+        val raw = result?.lyric?.trim().orEmpty()
+        if (raw.isBlank()) return false
+        if (raw.startsWith("<tt") || raw.startsWith("<?xml")) return true
+        return LRC_TIME_TAG.containsMatchIn(raw)
     }
 
     private fun putLyricMemory(song: Song, result: LyricResult) {

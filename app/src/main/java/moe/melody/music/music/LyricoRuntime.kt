@@ -82,60 +82,175 @@ object LyricoRuntime {
     }
 
     suspend fun search(plugin: LyricoPlugin, song: Song): List<LyricoCandidate> {
-        val keyword = listOf(song.name, song.artistText)
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
-            .trim()
-        if (keyword.isBlank()) return emptyList()
         mutex.lock()
         try {
-            if (!ensureLoaded(plugin)) return emptyList()
-            val request = JSONObject()
-                .put("keyword", keyword)
-                .put("page", 1)
-                .put("pageSize", SEARCH_PAGE_SIZE)
-                .put("separator", "/")
-                .put("metadata", false)
-                .put("config", JSONObject(plugin.config))
-            val raw = call(plugin.id, "searchSongs", request) ?: return emptyList()
-            val array = jsonArray(raw) ?: return emptyList()
-            val result = ArrayList<LyricoCandidate>(array.length())
-            for (index in 0 until array.length()) {
-                val item = array.optJSONObject(index) ?: continue
-                val title = item.optString("title").trim()
-                if (title.isBlank()) continue
-                result += LyricoCandidate(
-                    platform = plugin.platform,
-                    title = title,
-                    artist = item.optString("artist").trim(),
-                    album = item.optString("album").trim(),
-                    payload = item.toString(),
-                )
-            }
-            return result
+            return searchLocked(plugin, song)
         } finally {
             mutex.unlock()
         }
     }
 
+    private suspend fun searchLocked(plugin: LyricoPlugin, song: Song): List<LyricoCandidate> {
+        val keyword = listOf(song.name, song.artistText)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+            .trim()
+        if (keyword.isBlank()) return emptyList()
+        if (!ensureLoaded(plugin)) return emptyList()
+        val request = JSONObject()
+            .put("keyword", keyword)
+            .put("page", 1)
+            .put("pageSize", SEARCH_PAGE_SIZE)
+            .put("separator", "/")
+            .put("metadata", false)
+            .put("config", JSONObject(plugin.config))
+        val raw = call(plugin.id, "searchSongs", request) ?: return emptyList()
+        val array = jsonArray(raw) ?: return emptyList()
+        val result = ArrayList<LyricoCandidate>(array.length())
+        for (index in 0 until array.length()) {
+            val item = array.optJSONObject(index) ?: continue
+            val title = item.optString("title").trim()
+            if (title.isBlank()) continue
+            result += LyricoCandidate(
+                platform = plugin.platform,
+                title = title,
+                artist = item.optString("artist").trim(),
+                album = item.optString("album").trim(),
+                payload = item.toString(),
+            )
+        }
+        return result
+    }
+
     suspend fun lyrics(plugin: LyricoPlugin, candidate: LyricoCandidate): LyricResult? {
         mutex.lock()
         try {
-            if (!ensureLoaded(plugin)) return null
-            val request = JSONObject()
-                .put("song", JSONObject(candidate.payload))
-                .put("page", 1)
-                .put("pageSize", 5)
-                .put("separator", "/")
-                .put("config", JSONObject(plugin.config))
-            val raw = call(plugin.id, "getLyrics", request) ?: return null
-            val array = jsonArray(raw) ?: return null
-            val first = array.optJSONObject(0) ?: return null
-            return LyricoLyrics.toResult(first)
+            return lyricsLocked(plugin, candidate)
         } finally {
             mutex.unlock()
         }
     }
+
+    private suspend fun lyricsLocked(plugin: LyricoPlugin, candidate: LyricoCandidate): LyricResult? {
+        if (!ensureLoaded(plugin)) return null
+        val request = JSONObject()
+            .put("song", JSONObject(candidate.payload))
+            .put("page", 1)
+            .put("pageSize", 5)
+            .put("separator", "/")
+            .put("config", JSONObject(plugin.config))
+        val raw = call(plugin.id, "getLyrics", request) ?: return null
+        val array = jsonArrayOrWrap(raw) ?: return null
+        val first = array.optJSONObject(0) ?: return null
+        return LyricoLyrics.toResult(first)
+    }
+
+    /**
+     * Background auto-lyric lookup using a Lyrico lyric plugin.
+     * Calls `getLyrics` with a `local-song` placeholder so plugins run their internal search+lyric chain,
+     * then picks the candidate whose title/artist actually match and that carries LRC timestamps.
+     */
+    suspend fun autoLyrics(plugin: LyricoPlugin, song: Song): LyricResult? {
+        mutex.lock()
+        try {
+            if (!ensureLoaded(plugin)) return null
+            val reqSong = JSONObject()
+                .put("id", "local-song")
+                .put("title", song.name)
+                .put("artist", song.artistText)
+            if (song.album.isNotBlank()) reqSong.put("album", song.album)
+            val request = JSONObject()
+                .put("song", reqSong)
+                .put("page", 1)
+                .put("pageSize", 6)
+                .put("separator", "/")
+                .put("config", JSONObject(plugin.config))
+            val raw = runCatching { call(plugin.id, "getLyrics", request) }.getOrNull()
+            val array = jsonArrayOrWrap(raw)
+            val picked = pickBestLyric(array, song)
+            if (picked != null) return picked
+
+            // Fallback for plugins that require a real platform song id in `song`.
+            val candidates = runCatching { searchLocked(plugin, song) }.getOrDefault(emptyList())
+            val ranked = candidates.sortedByDescending { titleArtistScore(it.title, it.artist, song) }
+            for (candidate in ranked.take(3)) {
+                if (titleArtistScore(candidate.title, candidate.artist, song) < 40) continue
+                val result = runCatching { lyricsLocked(plugin, candidate) }.getOrNull() ?: continue
+                if (hasTimestamps(result)) return result
+            }
+            return null
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    private fun pickBestLyric(array: JSONArray?, song: Song): LyricResult? {
+        if (array == null || array.length() == 0) return null
+        data class Scored(val score: Int, val result: LyricResult)
+        val scored = ArrayList<Scored>()
+        for (index in 0 until array.length()) {
+            val item = array.optJSONObject(index) ?: continue
+            val result = runCatching { LyricoLyrics.toResult(item) }.getOrNull() ?: continue
+            if (!hasTimestamps(result)) continue
+            val tags = item.optJSONObject("tags")
+            val ti = tags?.optString("ti").orEmpty().ifBlank { item.optString("title") }
+            val ar = tags?.optString("ar").orEmpty().ifBlank { item.optString("artist") }
+            val taScore = titleArtistScore(ti, ar, song)
+            // If the plugin reports a title, never accept lyrics for a completely different song.
+            if (ti.isNotBlank() && taScore < 20) continue
+            val raw = result.lyric
+            val wordBonus = when {
+                raw.contains(WORD_TIME_TAG) -> 25
+                item.optString("type") == "rawTtml" -> 20
+                else -> 0
+            }
+            scored += Scored(score = taScore + wordBonus, result = result)
+        }
+        return scored.maxByOrNull { it.score }?.takeIf { it.score >= 35 }?.result
+    }
+
+    private fun titleArtistScore(title: String, artist: String, song: Song): Int {
+        val titlePart = when {
+            title.isBlank() -> 20
+            SongText.sameTitle(title, song.name) -> 40
+            SongText.sameTitle(baseTitle(title), baseTitle(song.name)) -> 32
+            SongText.fold(title).startsWith(SongText.fold(song.name)) &&
+                SongText.fold(song.name).isNotEmpty() &&
+                SongText.fold(title).length - SongText.fold(song.name).length <= 24 -> 25
+            else -> 0
+        }
+        val artistPart = when {
+            artist.isBlank() -> 10
+            SongText.shareArtist(SongText.splitArtists(artist), song.artists) || artistMatches(artist, song.artistText) -> 25
+            else -> -15
+        }
+        return titlePart + artistPart
+    }
+
+    private fun artistMatches(candidate: String, targetRaw: String): Boolean {
+        fun normNames(raw: String): List<String> = raw
+            .split(Regex("""[/／、,，;；]+"""))
+            .flatMap { part -> listOf(part, part.substringBefore('('), part.substringBefore('（')) }
+            .map { SongText.fold(it) }
+            .filter { it.length >= 2 }
+            .distinct()
+        val a = normNames(candidate)
+        val b = normNames(targetRaw)
+        if (a.isEmpty() || b.isEmpty()) return false
+        return a.any { x -> b.any { y -> x == y || (x.length >= 3 && y.length >= 3 && (x.contains(y) || y.contains(x))) } }
+    }
+
+    private fun baseTitle(raw: String): String {
+        var t = raw.substringBefore('|').trim()
+        val cutIdx = listOf(t.indexOf('（'), t.indexOf('('), t.indexOf("-《"), t.indexOf("《"))
+            .filter { it > 0 }.minOrNull()
+        if (cutIdx != null) t = t.substring(0, cutIdx).trim()
+        return t
+    }
+
+    private fun hasTimestamps(result: LyricResult): Boolean =
+        result.lyric.isNotBlank() &&
+            (result.lyric.contains(LRC_LINE_TAG) || result.lyric.trimStart().startsWith("<tt"))
 
     fun reset() {
         loadedKeys.clear()
@@ -233,41 +348,50 @@ object LyricoRuntime {
     }
 
     private suspend fun ensureLoaded(plugin: LyricoPlugin): Boolean {
-        val key = plugin.id + "@" + plugin.versionCode
+        val entryFile = File(plugin.dir, plugin.entry)
+        val key = plugin.id + "@" + plugin.versionCode + "@" + entryFile.lastModified()
         if (key in loadedKeys) return true
-        val bundle = runCatching { buildBundle(plugin) }.getOrNull() ?: return false
-        val script = buildString {
-            append("(function(){var __p=window.__lyricoPlatform(")
-            append(jsString(plugin.id)).append(',')
-            append(JSONObject(plugin.config).toString()).append(");")
-            append("var __api=(function(Platform){\n")
-            append(bundle)
-            append("\nreturn {searchSongs:typeof searchSongs==='function'?searchSongs:null,")
-            append("getLyrics:typeof getLyrics==='function'?getLyrics:null};})(__p);")
-            append("window.__lyrico=window.__lyrico||{};")
-            append("window.__lyrico[").append(jsString(plugin.id)).append("]=__api;")
-            append("return !!(__api&&__api.searchSongs);})()")
-        }
+        val script = runCatching { buildLoadScript(plugin, entryFile) }.getOrNull() ?: return false
         val ok = eval(script, LOAD_TIMEOUT_MS) == "true"
         if (ok) loadedKeys += key
         return ok
     }
 
-    private suspend fun call(pluginId: String, method: String, request: JSONObject): String? {
-        val script = buildString {
-            append("(function(){var p=(window.__lyrico||{})[").append(jsString(pluginId)).append("];")
-            append("if(!p||typeof p[").append(jsString(method)).append("]!=='function')return null;")
-            append("return p[").append(jsString(method)).append("](").append(request.toString()).append(");})()")
+    private fun buildLoadScript(plugin: LyricoPlugin, entryFile: File): String {
+        val sb = StringBuilder(256 * 1024)
+        sb.append("(function(){var __p=window.__lyricoPlatform(")
+        sb.append(jsString(plugin.id)).append(',')
+        sb.append(JSONObject(plugin.config).toString()).append(");\n")
+        if (plugin.scriptType.equals("module", ignoreCase = true)) {
+            val modules = LinkedHashMap<String, Pair<String, List<String>>>()
+            val entryRel = relativeModulePath(plugin.dir, entryFile)
+            collectModule(plugin.dir, entryRel, modules)
+            sb.append("var __mods={\n")
+            for ((rel, pair) in modules) {
+                sb.append(jsString(rel)).append(":function(module,exports,__req,Platform){\n")
+                sb.append(pair.first).append("\n},\n")
+            }
+            sb.append("};\n")
+            sb.append(MODULE_LOADER_RUNTIME)
+            sb.append("var __entry=__loadKey(").append(jsString(entryRel)).append(");\n")
+            sb.append("var __exp=(__entry&&__entry.default&&typeof __entry.default==='object')?__entry.default:__entry;\n")
+            sb.append("var __api={searchSongs:__exp&&typeof __exp.searchSongs==='function'?__exp.searchSongs:null,")
+            sb.append("getLyrics:__exp&&typeof __exp.getLyrics==='function'?__exp.getLyrics:null};\n")
+        } else {
+            val bundle = buildScriptBundle(plugin)
+            sb.append("var __api=(function(Platform){\n")
+            sb.append(bundle)
+            sb.append("\nreturn {searchSongs:typeof searchSongs==='function'?searchSongs:null,")
+            sb.append("getLyrics:typeof getLyrics==='function'?getLyrics:null};})(__p);\n")
         }
-        return eval(script)
+        sb.append("window.__lyrico=window.__lyrico||{};")
+        sb.append("window.__lyrico[").append(jsString(plugin.id)).append("]=__api;")
+        sb.append("return !!(typeof __api.getLyrics==='function'||typeof __api.searchSongs==='function');})()")
+        return sb.toString()
     }
 
-    private fun buildBundle(plugin: LyricoPlugin): String {
+    private fun buildScriptBundle(plugin: LyricoPlugin): String {
         val code = StringBuilder()
-        if (plugin.scriptType.equals("module", ignoreCase = true)) {
-            appendModule(plugin, File(plugin.dir, plugin.entry), HashSet(), code, 0)
-            return stripModuleSyntax(code.toString())
-        }
         plugin.includeDirs.forEach { include ->
             val dir = File(plugin.dir, include)
             if (!dir.isDirectory) return@forEach
@@ -280,48 +404,149 @@ object LyricoRuntime {
         return code.toString()
     }
 
-    private fun appendModule(
-        plugin: LyricoPlugin,
-        file: File,
-        visited: MutableSet<String>,
-        out: StringBuilder,
-        depth: Int,
+    /**
+     * Collect ES modules with their own function scope so top-level identifiers (e.g. `SBOX` in QQ's
+     * source.js and lib/03_ag1.js) do not collide like flat concatenation did.
+     */
+    private fun collectModule(
+        root: File,
+        rel: String,
+        out: LinkedHashMap<String, Pair<String, List<String>>>,
     ) {
-        if (depth > 8) return
-        val path = runCatching { file.canonicalPath }.getOrDefault(file.absolutePath)
-        if (!visited.add(path)) return
-        val source = runCatching { file.readText() }.getOrNull() ?: return
-        IMPORT_FROM.findAll(source).forEach { match ->
-            val specifier = match.groupValues[1]
-            if (specifier.startsWith("./") || specifier.startsWith("../")) {
-                val target = File(file.parentFile, specifier)
-                val resolved = runCatching { target.canonicalPath }.getOrNull() ?: return@forEach
-                val root = runCatching { plugin.dir.canonicalPath }.getOrNull().orEmpty()
-                if (resolved.startsWith(root)) appendModule(plugin, target, visited, out, depth + 1)
-            }
-        }
-        out.append(source).append('\n')
+        if (out.containsKey(rel)) return
+        val file = File(root, rel)
+        if (!file.isFile) return
+        val pair = transformModuleSource(file.readText(), rel, root)
+        out[rel] = pair
+        for (depRel in pair.second) collectModule(root, depRel, out)
     }
 
-    private fun stripModuleSyntax(source: String): String {
-        val builder = StringBuilder(source.length)
-        var skipping = false
-        source.lineSequence().forEach { line ->
-            val trimmed = line.trimStart()
-            if (skipping) {
-                if (trimmed.contains("from ")) skipping = false
-                return@forEach
+    private fun relativeModulePath(root: File, file: File): String {
+        val raw = runCatching {
+            file.canonicalFile.relativeTo(root.canonicalFile).invariantSeparatorsPath
+        }.getOrDefault(file.name)
+        return normalizeJsPath(raw)
+    }
+
+    private fun resolveModuleSpec(fromRel: String, spec: String, root: File): String? {
+        val baseDir = fromRel.substringBeforeLast('/', "")
+        val joined = if (spec.startsWith("./") || spec.startsWith("../")) {
+            (if (baseDir.isEmpty()) "" else "$baseDir/") + spec
+        } else spec
+        val norm = normalizeJsPath(joined)
+        val withJs = if (norm.endsWith(".js")) norm else "$norm.js"
+        if (File(root, withJs).isFile) return withJs
+        if (File(root, norm).isFile) return norm
+        return null
+    }
+
+    private fun normalizeJsPath(raw: String): String {
+        val out = ArrayList<String>()
+        for (part in raw.replace('\\', '/').split('/')) {
+            when (part) {
+                "", "." -> Unit
+                ".." -> if (out.isNotEmpty()) out.removeAt(out.lastIndex)
+                else -> out += part
             }
-            if (IMPORT_LINE.containsMatchIn(trimmed)) {
-                if (!trimmed.contains("from ")) skipping = true
-                return@forEach
-            }
-            builder.append(line).append('\n')
         }
-        return builder.toString()
-            .replace(EXPORT_DEFAULT, "var __lyricoDefault = ")
-            .replace(EXPORT_BLOCK, "")
-            .replace(EXPORT_DECL) { it.groupValues[1] }
+        return out.joinToString("/")
+    }
+
+    private fun transformModuleSource(source: String, rel: String, root: File): Pair<String, List<String>> {
+        val normalizedSource = MULTILINE_IMPORT.replace(source) { match ->
+            match.value.replace(Regex("""\s+"""), " ")
+        }
+        val body = StringBuilder(normalizedSource.length + 512)
+        val deps = LinkedHashSet<String>()
+        val exported = LinkedHashSet<String>()
+        for (line in normalizedSource.lineSequence()) {
+            val trimmed = line.trimStart()
+            if (trimmed.startsWith("import ")) {
+                val fromMatch = IMPORT_FROM_FULL.matchEntire(trimmed)
+                if (fromMatch != null) {
+                    val clause = fromMatch.groupValues[1].trim()
+                    val spec = fromMatch.groupValues[2]
+                    val target = resolveModuleSpec(rel, spec, root)
+                    if (target != null) {
+                        deps += target
+                        body.append(transformImportClause(clause, target)).append('\n')
+                    }
+                    continue
+                }
+                val bareMatch = IMPORT_BARE_FULL.matchEntire(trimmed)
+                if (bareMatch != null) {
+                    val target = resolveModuleSpec(rel, bareMatch.groupValues[1], root)
+                    if (target != null) {
+                        deps += target
+                        body.append("__req(").append(jsString(target)).append(");\n")
+                    }
+                    continue
+                }
+            }
+            val exportDecl = MODULE_EXPORT_DECL.find(line)
+            if (exportDecl != null) {
+                val name = exportDecl.groupValues[3]
+                exported += name
+                body.append(line.replaceFirst(EXPORT_PREFIX_ONLY, "${exportDecl.groupValues[1]}")).append('\n')
+                continue
+            }
+            if (trimmed.startsWith("export default ")) {
+                body.append(line.replaceFirst(EXPORT_DEFAULT_ONLY, "module.exports.default = ")).append('\n')
+                continue
+            }
+            body.append(line).append('\n')
+        }
+        val indent = "  "
+        for (name in exported) body.append(indent).append("module.exports.").append(name).append(" = ").append(name).append(";\n")
+        return body.toString() to deps.toList()
+    }
+
+    private fun transformImportClause(clauseRaw: String, targetRel: String): String {
+        val targetExpr = "__req(${jsString(targetRel)})"
+        val clause = clauseRaw.trim().removeSuffix(",").trim()
+        val braceStart = clause.indexOf('{')
+        if (braceStart >= 0) {
+            val braceEnd = clause.lastIndexOf('}').takeIf { it > braceStart } ?: clause.length
+            val inner = clause.substring(braceStart + 1, braceEnd)
+            val props = ArrayList<String>()
+            for (part in inner.split(',')) {
+                val t = part.trim()
+                if (t.isEmpty()) continue
+                val asIdx = t.indexOf(" as ")
+                if (asIdx > 0) {
+                    val orig = t.substring(0, asIdx).trim()
+                    val alias = t.substring(asIdx + 4).trim()
+                    props += "$orig: $alias"
+                } else {
+                    props += t
+                }
+            }
+            val head = clause.substring(0, braceStart).trim().removeSuffix(",").trim()
+            val destructure = "{ " + props.joinToString(", ") + " }"
+            return if (head.isNotEmpty()) {
+                "var __imp=${targetExpr};const ${jsValidIdent(head)}=${targetExpr};const $destructure=__imp;"
+            } else {
+                "const $destructure=$targetExpr;"
+            }
+        }
+        val star = Regex("""^\*\s+as\s+([A-Za-z_$][\w$]*)$""").matchEntire(clause)
+        if (star != null) return "const ${star.groupValues[1]}=$targetExpr;"
+        val local = jsValidIdent(clause)
+        return "var __m=$targetExpr;const $local=(__m!=null&&__m.default!==undefined)?__m.default:__m;"
+    }
+
+    private fun jsValidIdent(raw: String): String {
+        val s = raw.trim()
+        return if (Regex("""^[A-Za-z_$][\w$]*$""").matches(s)) s else "__imported"
+    }
+
+    private suspend fun call(pluginId: String, method: String, request: JSONObject): String? {
+        val script = buildString {
+            append("(function(){var p=(window.__lyrico||{})[").append(jsString(pluginId)).append("];")
+            append("if(!p||typeof p[").append(jsString(method)).append("]!=='function')return null;")
+            append("return p[").append(jsString(method)).append("](").append(request.toString()).append(");})()")
+        }
+        return eval(script)
     }
 
     private fun jsonArray(raw: String): JSONArray? {
@@ -329,6 +554,17 @@ object LyricoRuntime {
         return when (value) {
             is JSONArray -> value
             is String -> runCatching { JSONArray(value) }.getOrNull()
+            else -> null
+        }
+    }
+
+    private fun jsonArrayOrWrap(raw: String?): JSONArray? {
+        if (raw.isNullOrBlank()) return null
+        val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull() ?: return null
+        return when (value) {
+            is JSONArray -> value
+            is JSONObject -> JSONArray().put(value)
+            is String -> jsonArrayOrWrap(value)
             else -> null
         }
     }
@@ -524,11 +760,19 @@ object LyricoRuntime {
         bytes.forEach { byte -> append(((byte.toInt() and 0xff) + 0x100).toString(16).substring(1)) }
     }
 
-    private val IMPORT_LINE = Regex("""^import\b""")
-    private val IMPORT_FROM = Regex("""from\s*["']([^"']+)["']""")
-    private val EXPORT_DEFAULT = Regex("""^([ \t]*)export\s+default\s+""", RegexOption.MULTILINE)
-    private val EXPORT_BLOCK = Regex("""^[ \t]*export\s*\{[^}]*\}[ \t]*;?[ \t]*\n""", RegexOption.MULTILINE)
-    private val EXPORT_DECL =
-        Regex("""^([ \t]*)export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)""", RegexOption.MULTILINE)
+    private val MULTILINE_IMPORT = Regex("""import\s+\{[^}]*\}\s+from\s*["'][^"']+["']\s*;?""")
+    private val LRC_LINE_TAG = Regex("""\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?]""")
+    private val WORD_TIME_TAG = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
+    private val IMPORT_FROM_FULL = Regex("""^import\s+(.+?)\s+from\s*["']([^"']+)["']\s*;?\s*$""")
+    private val IMPORT_BARE_FULL = Regex("""^import\s*["']([^"']+)["']\s*;?\s*$""")
+    private val MODULE_EXPORT_DECL = Regex("""^(\s*)export\s+((?:async\s+)?(?:function|const|let|var|class)\s+)([A-Za-z_$][\w$]*)""")
+    private val EXPORT_PREFIX_ONLY = Regex("""^(\s*)export\s+""")
+    private val EXPORT_DEFAULT_ONLY = Regex("""^(\s*)export\s+default\s+""")
+    private val MODULE_LOADER_RUNTIME = """
+var __cache={};
+function __norm(p){var parts=p.split('/'),out=[];for(var i=0;i<parts.length;i++){var s=parts[i];if(!s||s==='.')continue;if(s==='..'){if(out.length)out.pop();}else{out.push(s);}}return out.join('/');}
+function __rel(from,req){var r=String(req||'');if(r.indexOf('./')===0||r.indexOf('../')===0){var b=from.indexOf('/')>=0?from.slice(0,from.lastIndexOf('/')):'';r=(b?b+'/':'')+r;}r=__norm(r);if(r.slice(-3)!=='.js')r+='.js';return r;}
+function __loadKey(key){key=__rel('',key);if(__cache[key])return __cache[key].exports;var fn=__mods[key];if(!fn)throw new Error('module missing: '+key);var m={exports:{}};__cache[key]=m;fn(m,m.exports,function(r){return __loadKey(__rel(key,r));},__p);return m.exports;}
+""".trimIndent()
     private val CHARSET_PATTERN = Regex("""charset=([^;\s]+)""", RegexOption.IGNORE_CASE)
 }
