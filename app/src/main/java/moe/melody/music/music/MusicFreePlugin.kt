@@ -24,6 +24,8 @@ data class MusicFreePlugin(
 
     val customName: String = "",
     val lastTest: SourceTestResult? = null,
+    val protocol: String = "musicfree",
+    val lxSourcesJson: String = "",
 ) {
     val displayName: String get() = customName.ifBlank { name }
 }
@@ -79,6 +81,8 @@ object MusicFreePluginStore {
                 order = if (o.has("order")) o.optInt("order") else i,
                 customName = o.optString("customName"),
                 lastTest = SourceTestResult.fromJson(o.optJSONObject("lastTest")),
+                protocol = o.optString("protocol", if (LxSourceRuntime.isLxScript(code)) "lx" else "musicfree").ifBlank { "musicfree" },
+                lxSourcesJson = o.optString("lxSources"),
             )
         }
         _plugins.value = list
@@ -145,6 +149,8 @@ object MusicFreePluginStore {
                 order = if (o.has("order")) o.optInt("order") else i,
                 customName = o.optString("customName"),
                 lastTest = SourceTestResult.fromJson(o.optJSONObject("lastTest")),
+                protocol = o.optString("protocol", if (LxSourceRuntime.isLxScript(code)) "lx" else "musicfree").ifBlank { "musicfree" },
+                lxSourcesJson = o.optString("lxSources"),
             )
         }
         val codeFiles = restored.map { "${it.id}.js" }.toSet()
@@ -168,11 +174,13 @@ object MusicFreePluginStore {
         displayName: String = "",
         meta: MusicFreePluginStore.Meta? = null,
         seed: String? = null,
+        lxSourcesJson: String = "",
     ): MusicFreePlugin? {
         load()
         if (code.isBlank()) return null
         val head = code.trimStart().removePrefix("\uFEFF").trimStart()
         if (head.isEmpty() || head.startsWith("<")) return null
+        val isLx = LxSourceRuntime.isLxScript(code)
         val parsed = meta ?: MusicFreeRuntime.parseMeta(code)
 
         val stableSeed = seed?.takeIf { it.isNotBlank() } ?: srcUrl.ifBlank { id }
@@ -189,8 +197,10 @@ object MusicFreePluginStore {
             enabled = old?.enabled ?: true,
             addedAt = old?.addedAt ?: now,
             updatedAt = now,
-            searchTypes = parsed.searchTypes,
+            searchTypes = if (isLx) emptyList() else parsed.searchTypes,
             order = old?.order ?: (_plugins.value.maxOfOrNull { it.order } ?: -1) + 1,
+            protocol = if (isLx) "lx" else "musicfree",
+            lxSourcesJson = if (isLx) lxSourcesJson.ifBlank { old?.lxSourcesJson.orEmpty() } else "",
 
             customName = old?.customName.orEmpty(),
             lastTest = old?.lastTest.takeIf { old?.code == code },
@@ -276,6 +286,16 @@ object MusicFreePluginStore {
         _plugins.value = _plugins.value.map { if (it.id == id) updated else it }
     }
 
+    internal fun updateLxSources(id: String, sourcesJson: String) {
+        if (sourcesJson.isBlank()) return
+        load()
+        val current = _plugins.value.firstOrNull { it.id == id } ?: return
+        if (current.lxSourcesJson == sourcesJson) return
+        val next = _plugins.value.map { if (it.id == id) it.copy(lxSourcesJson = sourcesJson) else it }
+        if (!persist(null, null, next)) return
+        _plugins.value = next
+    }
+
     fun refreshMeta(id: String, meta: MusicFreePluginStore.Meta) {
         load()
         val target = _plugins.value.firstOrNull { it.id == id } ?: return
@@ -335,6 +355,8 @@ object MusicFreePluginStore {
         .put("order", p.order)
         .put("customName", p.customName)
         .put("lastTest", p.lastTest?.toJson())
+        .put("protocol", p.protocol)
+        .put("lxSources", p.lxSourcesJson)
 
     data class Meta(
         val name: String = "",

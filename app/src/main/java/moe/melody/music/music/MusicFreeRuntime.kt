@@ -72,6 +72,9 @@ object MusicFreeRuntime {
             val shim = runCatching {
                 context.assets.open(SHIM_ASSET).bufferedReader().use { it.readText() }
             }.getOrDefault("")
+            val lxShim = runCatching {
+                context.assets.open("lxsource.js").bufferedReader().use { it.readText() }
+            }.getOrDefault("")
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
@@ -86,7 +89,7 @@ object MusicFreeRuntime {
                             val _ = runCatching { if (ready.isActive) ready.complete(Unit) }
                         }
                         if (shim.isNotBlank()) {
-                            evaluateJavascript(shim, { finish() })
+                            evaluateJavascript(shim + "\n;\n" + lxShim, { finish() })
                         } else {
                             finish()
                         }
@@ -114,6 +117,7 @@ object MusicFreeRuntime {
         if (pageReady.isActive) pageReady.complete(Unit)
         pageReady = CompletableDeferred()
         loadedIds.clear()
+        LxSourceRuntime.clearCache()
         pending.values.forEach { it.complete(null) }
         pending.clear()
         target.removeJavascriptInterface(JS_BRIDGE)
@@ -398,7 +402,12 @@ object MusicFreeRuntime {
         return result
     }
 
-    suspend fun loadPlugin(plugin: MusicFreePlugin): Boolean = loadLock.withLock {
+    internal suspend fun evalShared(script: String, timeoutMs: Long = 25_000L): String? =
+        eval(script, timeoutMs)
+
+    suspend fun loadPlugin(plugin: MusicFreePlugin): Boolean {
+        if (plugin.protocol == "lx") return LxSourceRuntime.loadPlugin(plugin)
+        return loadLock.withLock {
         if (plugin.id in loadedIds) return@withLock true
         val script = buildString {
             append("(function(){")
@@ -413,14 +422,17 @@ object MusicFreeRuntime {
         val ok = eval(script)?.let { it == "true" } ?: false
         if (ok) loadedIds += plugin.id
         ok
+        }
     }
 
     suspend fun reloadAll(): Int = loadLock.withLock { reloadPlugins() }
 
     private suspend fun reloadPlugins(): Int {
         val startedAt = System.currentTimeMillis()
-        val plugins = MusicFreePluginStore.enabledPlugins()
+        val plugins = MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" }
         loadedIds.clear()
+        LxSourceRuntime.clearCache()
+        eval("(window.__lxClearAll && window.__lxClearAll(), true)")
         if (plugins.isEmpty()) return 0
         if (eval("(function(){window.__mfPlugins={};return true;})()", RELOAD_BATCH_TIMEOUT_MS) != "true") return 0
         val ok = mutableListOf<String>()
@@ -460,6 +472,8 @@ object MusicFreeRuntime {
     }
 
     internal suspend fun supportsMethod(pluginId: String, method: String): Boolean? {
+        val lxCheck = MusicFreePluginStore.pluginById(pluginId)
+        if (lxCheck?.protocol == "lx") return LxSourceRuntime.supportsMethod(pluginId, method)
         if (pluginId !in loadedIds) {
             val plugin = MusicFreePluginStore.pluginById(pluginId) ?: return null
             if (!loadPlugin(plugin)) return null
@@ -476,6 +490,8 @@ object MusicFreeRuntime {
         method: String,
         vararg args: Any?,
     ): String? {
+        val lxPlugin = MusicFreePluginStore.pluginById(pluginId)
+        if (lxPlugin?.protocol == "lx") return LxSourceRuntime.call(lxPlugin, method, args)
         if (pluginId !in loadedIds) {
             val plugin = MusicFreePluginStore.pluginById(pluginId) ?: return null
             if (!loadPlugin(plugin)) return null
@@ -517,7 +533,7 @@ object MusicFreeRuntime {
 
     suspend fun prepare() {
         loadLock.withLock {
-            val plugins = MusicFreePluginStore.enabledPlugins()
+            val plugins = MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" }
             if (plugins.isNotEmpty() && plugins.any { it.id !in loadedIds }) reloadPlugins()
         }
     }

@@ -64,6 +64,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import moe.melody.music.music.MusicFreePlugin
+import moe.melody.music.music.LxSourceRuntime
 import moe.melody.music.music.MusicFreePluginStore
 import moe.melody.music.music.MusicFreeRuntime
 import moe.melody.music.music.MusicFreeSourceTester
@@ -938,6 +939,7 @@ private suspend fun parseAndInstallRepository(
         .ifBlank { pluginNameFromUrl(srcUrl) }
         .ifBlank { "自定义音源" }
     val sourceUrl = srcUrl.ifBlank { meta?.srcUrl.orEmpty() }
+    val lxSources = if (LxSourceRuntime.isLxScript(text)) LxSourceRuntime.probeSources(text) else ""
     if (MusicFreePluginStore.install(
             "repo_plugin",
             text,
@@ -945,6 +947,7 @@ private suspend fun parseAndInstallRepository(
             displayName = name,
             meta = meta,
             seed = sourceUrl.ifBlank { fallbackName },
+            lxSourcesJson = lxSources,
         ) != null
     ) {
         tally.pass()
@@ -1024,7 +1027,8 @@ private suspend fun installFromArray(arr: org.json.JSONArray, tally: ImportTally
             srcUrl = url,
             searchTypes = probed?.searchTypes.orEmpty(),
         )
-        if (MusicFreePluginStore.install(id, code, url, displayName, meta) != null) {
+        val lxArr = if (LxSourceRuntime.isLxScript(code)) LxSourceRuntime.probeSources(code) else ""
+        if (MusicFreePluginStore.install(id, code, url, displayName, meta, lxSourcesJson = lxArr) != null) {
             tally.pass()
         } else {
             tally.fail()

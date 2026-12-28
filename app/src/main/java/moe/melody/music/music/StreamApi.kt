@@ -159,7 +159,14 @@ internal object SourceApi {
         search(plugin, keyword, "music", page, requireResult).mapNotNull { songFrom(it, plugin) }.distinctBy { it.id }
 
     suspend fun media(plugin: MusicFreePlugin, item: JSONObject, br: Int): MediaSource? {
-        val obj = call(plugin, "getMediaSource", item, qualityOf(br)) ?: return null
+        val quality = if (plugin.protocol == "lx") {
+            when {
+                br >= 500 -> "flac"
+                br > 128 -> "320k"
+                else -> "128k"
+            }
+        } else qualityOf(br)
+        val obj = call(plugin, "getMediaSource", item, quality) ?: return null
         return mediaFrom(obj)
     }
 
@@ -330,23 +337,28 @@ object StreamApi {
     private var activePluginId: String = ""
 
     fun setActivePlugin(pluginId: String) {
-        if (pluginId.isNotBlank()) activePluginId = pluginId
+        if (pluginId.isBlank()) return
+        if (MusicFreePluginStore.pluginById(pluginId)?.protocol == "lx") return
+        activePluginId = pluginId
     }
 
-    fun primaryPlugin(): MusicFreePlugin? = MusicFreePluginStore.enabledPlugins().firstOrNull()
+    fun primaryPlugin(): MusicFreePlugin? =
+        MusicFreePluginStore.enabledPlugins().firstOrNull { it.protocol != "lx" }
 
     fun activePlugin(): MusicFreePlugin? {
         MusicFreePluginStore.load()
-        val enabled = MusicFreePluginStore.enabledPlugins()
+        val enabled = MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" }
         return enabled.firstOrNull { it.id == activePluginId } ?: enabled.firstOrNull()
     }
 
     fun selectedSearchPlugin(): MusicFreePlugin? {
-        val enabled = MusicFreePluginStore.enabledPlugins()
+        val enabled = MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" }
         if (enabled.isEmpty()) return null
         val preferred = MusicLibrary.settings.value.searchPluginId
         if (preferred.isBlank()) return null
-        return enabled.firstOrNull { it.id == preferred }
+        val hit = enabled.firstOrNull { it.id == preferred }
+        val preferredIsLx = MusicFreePluginStore.pluginById(preferred)?.protocol == "lx"
+        return hit ?: if (preferredIsLx) enabled.firstOrNull() else null
     }
 
     internal suspend fun resolvePlugin(pluginId: String): MusicFreePlugin? {
@@ -1107,6 +1119,32 @@ object StreamApi {
     ): Pair<MediaSource, Song>? {
         if (misses.contains("$pluginId@$title@$artist")) return null
         val target = SourceApi.enabled(pluginId) ?: return null
+        if (target.protocol == "lx") {
+            val item = JSONObject()
+                .put("id", "lx_" + Integer.toHexString((title + "|" + artist).hashCode()))
+                .put("name", title)
+                .put("title", title)
+                .put("artist", artist)
+                .put("singer", artist)
+            if (durationMs > 0) item.put("duration", durationMs / 1000)
+            val media = SourceApi.media(target, item, br)
+            if (media == null) {
+                rememberMiss(pluginId, title, artist)
+                return null
+            }
+            if (probe && !withContext(Dispatchers.IO) { HttpClient.probeMedia(media.url, media.headers) }) {
+                rememberMiss(pluginId, title, artist)
+                return null
+            }
+            val lxPf = LxSourceRuntime.lastPlatform(pluginId)
+            if (lxPf.isNotBlank()) item.put("platform", MusicFreePlatforms.normalize(lxPf))
+            val lxSong = SourceApi.songFrom(item, target)
+            if (lxSong == null) {
+                rememberMiss(pluginId, title, artist)
+                return null
+            }
+            return media to lxSong
+        }
         val song = pickMatched(
             candidates = matchCandidates(target, title, artist),
             title = title,
@@ -1251,6 +1289,7 @@ object StreamApi {
         MusicFreePluginStore.load()
         MusicFreeRuntime.prepare()
         for (plugin in MusicFreePluginStore.enabledPlugins()) {
+            if (plugin.protocol == "lx") continue
             val hit = pickMatched(
                 candidates = matchCandidates(plugin, song.name, song.artistText),
                 title = song.name,
@@ -1379,6 +1418,7 @@ object StreamApi {
         MusicFreeRuntime.prepare()
         val artists = SongText.splitArtists(artist)
         for (plugin in MusicFreePluginStore.enabledPlugins()) {
+            if (plugin.protocol == "lx") continue
             val hit = pickMatched(
                 candidates = matchCandidates(plugin, title, artist),
                 title = title,
@@ -1610,14 +1650,22 @@ object StreamApi {
             putLyricMemory(song, it)
             return@withContext it
         }
-        val pluginId = streamPluginId(song) ?: MusicFreeRuntime.parseSource(song.source)?.second
-            ?: return@withContext null
-        val target = SourceApi.enabled(pluginId) ?: return@withContext null
-        val item = SourceApi.itemFor(streamItemIds[song.id] ?: song.id, target, song.name, song.artistText)
-        val fetched = SourceApi.lyric(target, item) ?: return@withContext null
-        putLyricMemory(song, fetched)
-        writeLyricDisk(song, fetched)
-        fetched
+        val pluginId = streamPluginId(song) ?: MusicFreeRuntime.parseSource(song.source)?.second.orEmpty()
+        val candidates = LinkedHashSet<MusicFreePlugin>()
+        if (pluginId.isNotBlank()) SourceApi.enabled(pluginId)?.let { candidates.add(it) }
+        primaryPlugin()?.let { candidates.add(it) }
+        selectedSearchPlugin()?.let { candidates.add(it) }
+        for (target in candidates.filter { it.protocol != "lx" }) {
+            val item = SourceApi.itemFor(
+                if (target.id == pluginId) streamItemIds[song.id] ?: song.id else song.id,
+                target, song.name, song.artistText,
+            )
+            val fetched = SourceApi.lyric(target, item) ?: continue
+            putLyricMemory(song, fetched)
+            writeLyricDisk(song, fetched)
+            return@withContext fetched
+        }
+        null
     }
 
     private fun putLyricMemory(song: Song, result: LyricResult) {

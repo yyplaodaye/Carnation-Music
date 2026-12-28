@@ -13,7 +13,7 @@
       var raw = JSON.parse(headersJson || '{}') || {};
       for (var hk in raw) headers[String(hk).toLowerCase()] = raw[hk];
     } catch (e) { }
-    if (status < 200 || status >= 300) { p.reject(new Error('http ' + status)); return; }
+    if (status < 200 || status >= 300) { var _e = new Error('http ' + status); _e.statusCode = status; _e.headers = headers; _e.body = text; p.reject(_e); return; }
     if (isBase64 && text != null) {
       var bin = atob(text), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -903,4 +903,5 @@
   W.exports = W.module.exports;
   W.global = W;
   W.globalThis = W;
+  W.__mfHttpRaw = http;
 })(window);

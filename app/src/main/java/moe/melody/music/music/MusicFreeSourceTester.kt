@@ -31,6 +31,7 @@ data class SourceTestResult(
         get() = when {
             search == SourceCheckState.FAILED || playback == SourceCheckState.FAILED -> SourceHealth.ISSUE
             search == SourceCheckState.PASSED && playback == SourceCheckState.PASSED -> SourceHealth.AVAILABLE
+            search == SourceCheckState.UNSUPPORTED && playback == SourceCheckState.PASSED -> SourceHealth.AVAILABLE
             else -> SourceHealth.UNTESTED
         }
 
@@ -118,10 +119,35 @@ internal object MusicFreeSourceTester {
         var playback = SourceCheckState.NOT_TESTED
         var summary = "请求超时，请重测"
         try {
-            val completed = withTimeoutOrNull(25_000L) {
+            val completed = withTimeoutOrNull(if (plugin.protocol == "lx") 70_000L else 25_000L) {
                 if (!MusicFreeRuntime.loadPlugin(plugin)) {
                     search = SourceCheckState.FAILED
                     summary = "音源脚本加载失败"
+                    return@withTimeoutOrNull true
+                }
+                if (plugin.protocol == "lx") {
+                    search = SourceCheckState.UNSUPPORTED
+                    val probes = listOf(
+                        "晴天" to "周杰伦",
+                        "稻香" to "周杰伦",
+                        "海阔天空" to "Beyond",
+                    )
+                    var resolvedUrl = false
+                    for ((t, a) in probes) {
+                        val item = org.json.JSONObject()
+                            .put("id", "lxtest_" + Integer.toHexString((t + a).hashCode()))
+                            .put("name", t)
+                            .put("title", t)
+                            .put("artist", a)
+                            .put("singer", a)
+                        val media = SourceApi.media(plugin, item, 128)
+                        if (media != null && media.url.isNotBlank()) {
+                            resolvedUrl = true
+                            break
+                        }
+                    }
+                    playback = if (resolvedUrl) SourceCheckState.PASSED else SourceCheckState.FAILED
+                    summary = if (resolvedUrl) "取链可用（洛雪音源，不支持搜索）" else "取链解析失败或无可用线路"
                     return@withTimeoutOrNull true
                 }
                 val supportsSearch = MusicFreeRuntime.supportsMethod(plugin.id, "search")

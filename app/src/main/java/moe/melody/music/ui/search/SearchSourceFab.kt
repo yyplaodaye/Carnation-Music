@@ -66,7 +66,7 @@ internal fun BoxScope.SearchSourceMenu(
     val plugins by MusicFreePluginStore.plugins.collectAsState()
     val settings by MusicLibrary.settings.collectAsState()
 
-    val enabled = remember(plugins) { MusicFreePluginStore.enabledPlugins() }
+    val enabled = remember(plugins) { MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" } }
     if (enabled.isEmpty()) return
     val currentId = settings.searchPluginId.takeIf { id -> enabled.any { it.id == id } }.orEmpty()
 
