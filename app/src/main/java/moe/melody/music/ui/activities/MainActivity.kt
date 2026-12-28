@@ -435,21 +435,33 @@ class MainActivity : ComponentActivity() {
                 val notifLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestPermission(),
                 ) { }
-                OobeHost(
-                    onEntered = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            val granted = ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.POST_NOTIFICATIONS,
-                            ) == PackageManager.PERMISSION_GRANTED
-                            if (!granted) {
-                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
+                run {
+                var homeReady by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                    if (homeReady) {
+                        OobeHost(
+                            onEntered = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS,
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (!granted) {
+                                        notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                }
+                            },
+                        ) {
+                            MelodyApp()
                         }
-                    },
-                ) {
-                    MelodyApp()
+                    }
+                    androidx.compose.runtime.key("carnation_splash") {
+                        moe.melody.music.ui.components.CarnationSplashOverlay(
+                            onRevealHome = { homeReady = true },
+                        )
+                    }
                 }
+            }
             }
         }
     }
