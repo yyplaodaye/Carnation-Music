@@ -34,7 +34,8 @@ import moe.melody.music.R
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Switch
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 internal data class CustomizeModuleItem(
     val key: String,
     val title: String,
@@ -102,12 +103,12 @@ internal fun CustomizeModuleList(
                         Icon(
                             painterResource(R.drawable.ic_module_drag_handle), "长按拖动${item.title}",
                             modifier = Modifier.size(20.dp),
-                            tint = COUITheme.colorScheme.labelSecondaryVariant,
+                            tint = MiuixTheme.colorScheme.labelSecondaryVariant,
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(item.title, fontSize = 16.sp)
                             if (item.summary.isNotBlank()) Text(item.summary, fontSize = 12.sp,
-                                color = COUITheme.colorScheme.labelSecondaryVariant)
+                                color = MiuixTheme.colorScheme.labelSecondaryVariant)
                         }
                         Switch(
                             checked = item.visible,

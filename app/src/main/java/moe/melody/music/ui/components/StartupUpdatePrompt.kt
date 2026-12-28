@@ -26,14 +26,16 @@ import moe.melody.music.music.UpdateChecker
 import moe.melody.music.music.UpdateDownload
 import moe.melody.music.music.UpdateInfo
 import moe.melody.music.ui.viewmodels.StartupUpdateViewModel
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.components.GlassDialogButton
-import moe.melody.music.ui.components.GlassDialogButtonRole
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.GlassDialogButton
+import moe.melody.music.ui.coui.GlassDialogButtonRole
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 internal fun StartupUpdatePrompt(
     backdrop: Backdrop,
@@ -77,14 +79,34 @@ internal fun StartupUpdatePrompt(
             else "Melody ${it.version}$sizeText\n现在下载并更新应用？"
         },
         onDismissRequest = model::dismiss,
-        negativeText = "永不提示",
-        onNegative = {
-            UpdateChecker.setStartupPromptEnabled(context, false)
-            model.dismiss()
-        },
-        positiveText = "下载",
-        positiveEnabled = info != null,
-        onPositive = { info?.let(::download) },
-        hasBodyContent = false,
-    )
+        backdrop = backdrop.takeIf { LocalAdvancedMaterialEnabled.current },
+        material = glassSurfaceMaterial(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TextButton(
+                text = "下载",
+                onClick = { info?.let(::download) },
+                colors = ButtonDefaults.textButtonColorsPrimary(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                GlassDialogButton(
+                    onClick = model::dismiss,
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Normal,
+                ) { Text("稍后", style = MiuixTheme.textStyles.buttonL) }
+                GlassDialogButton(
+                    onClick = {
+                        UpdateChecker.setStartupPromptEnabled(context, false)
+                        model.dismiss()
+                    },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Normal,
+                ) { Text("永不提示", style = MiuixTheme.textStyles.buttonL) }
+            }
+        }
+    }
 }

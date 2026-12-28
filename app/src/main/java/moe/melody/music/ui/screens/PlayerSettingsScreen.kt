@@ -53,9 +53,9 @@ import moe.melody.music.music.MusicSettings
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.ui.basic.OverlayDropdownMenu
 import moe.melody.music.ui.components.ConfirmDialog
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.utils.ThemeModeDark
 import moe.melody.music.ui.utils.ThemeModeKey
 import moe.melody.music.ui.utils.ThemeModeLight
@@ -63,6 +63,9 @@ import moe.melody.music.ui.utils.ThemeModeSystem
 import moe.melody.music.ui.utils.resolveDarkTheme
 import moe.melody.music.ui.utils.savedThemeMode
 import moe.melody.music.ui.utils.themePreferences
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import io.github.suqi8.coui.kmp.basic.BasicComponentColors
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardDefaults
@@ -74,10 +77,7 @@ import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.squircle.squircleBorder
 import io.github.suqi8.coui.kmp.squircle.squircleClip
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 
 @Composable
 fun PlayerSettingsScreen(
@@ -305,7 +305,7 @@ private fun ThemeModePreview(
                 .fillMaxWidth()
                 .squircleBorder(
                     width = 3.dp,
-                    color = if (isSelected) COUITheme.colorScheme.primary else Color.Transparent,
+                    color = if (isSelected) MiuixTheme.colorScheme.primary else Color.Transparent,
                     cornerRadius = 26.dp,
                 )
                 .padding(6.dp),
@@ -315,9 +315,9 @@ private fun ThemeModePreview(
         Text(
             text = if (dark) "深色模式" else "浅色模式",
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            color = if (isSelected) COUITheme.colorScheme.primary
-            else COUITheme.colorScheme.labelSecondary,
-            style = COUITheme.textStyles.bodyM,
+            color = if (isSelected) MiuixTheme.colorScheme.primary
+            else MiuixTheme.colorScheme.labelSecondary,
+            style = MiuixTheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
@@ -329,7 +329,7 @@ private fun ThemeModeIllustration(
     dark: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val primary = COUITheme.colorScheme.primary
+    val primary = MiuixTheme.colorScheme.primary
 
     val wide = LocalIsWideScreen.current
     Canvas(
@@ -619,8 +619,8 @@ private fun lyricDateText(millis: Long): String {
 
 @Composable
 private fun lyricErrorTitleColors() = BasicComponentColors(
-    color = COUITheme.colorScheme.error,
-    disabledColor = COUITheme.colorScheme.error.copy(alpha = 0.5f),
+    color = MiuixTheme.colorScheme.error,
+    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
 )
 
 @Composable

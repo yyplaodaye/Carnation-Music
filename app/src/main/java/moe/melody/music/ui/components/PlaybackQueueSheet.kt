@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.melody.music.ui.effects.contentFade
 import moe.melody.music.ui.effects.rememberContentFade
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.music.CoverSize
 import moe.melody.music.music.ListenMoeController
 import moe.melody.music.music.ListenMoeSong
@@ -72,24 +72,25 @@ import moe.melody.music.music.NetCover
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
+import androidx.compose.ui.res.vectorResource
+import moe.melody.music.R
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
-import androidx.compose.ui.res.vectorResource
-import moe.melody.music.R
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import moe.melody.music.ui.coui.GlassSegmentedTabRow
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Redo
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.WorldClock
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Music
 import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Redo
+import io.github.suqi8.coui.kmp.icon.extended.Delete
 import io.github.suqi8.coui.kmp.icon.extended.Undo
+import io.github.suqi8.coui.kmp.icon.extended.Add
 import io.github.suqi8.coui.kmp.icon.extended.Forward
+import io.github.suqi8.coui.kmp.icon.extended.WorldClock
+import io.github.suqi8.coui.kmp.icon.extended.Music
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+
 private val QueueArtworkSize = 48.dp
 private val QueueRowHorizontalEndPadding = 12.dp
 private val QueueRowIconSize = 24.dp
@@ -303,7 +304,7 @@ fun PlaybackQueueSheet(
                 },
                 backdrop = backdrop,
                 surfaceAlpha = if (advancedMaterial && activeScrollOffset > 0f) 1f else 0f,
-                trackColor = COUITheme.colorScheme.labelPrimary.copy(alpha = 0.06f),
+                trackColor = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.06f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
@@ -620,7 +621,7 @@ private fun QueueRow(
     enqueueAction: (() -> Unit)? = null,
     showCurrentMarker: Boolean = false,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     BasicComponent(
         modifier = modifier.fillMaxWidth(),
@@ -650,7 +651,7 @@ private fun QueueRow(
                             imageVector = COUIIcons.Music,
                             contentDescription = "正在播放",
                             modifier = Modifier.size(22.dp),
-                            tint = COUITheme.colorScheme.primary,
+                            tint = MiuixTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -726,9 +727,9 @@ private fun QueueRowIcon(
     dimmed: Boolean = false,
 ) {
     val tint = if (dimmed) {
-        COUITheme.colorScheme.labelPrimary.copy(alpha = 0.35f)
+        MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.35f)
     } else {
-        COUITheme.colorScheme.labelPrimary.copy(alpha = 0.85f)
+        MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.85f)
     }
     Box(
         modifier = Modifier

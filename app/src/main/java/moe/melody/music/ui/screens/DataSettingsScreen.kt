@@ -53,33 +53,35 @@ import moe.melody.music.ui.components.GlassDialog
 import moe.melody.music.ui.components.HyperSheet
 import moe.melody.music.ui.components.SheetCard
 import moe.melody.music.ui.components.SheetHeader
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.components.TopBarIcon
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.player.PlayerArtwork
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.suqi8.coui.kmp.basic.BasicComponentColors
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import moe.melody.music.ui.basic.AutoFocusImeEffect
 import moe.melody.music.ui.basic.DialogTextField
-import io.github.suqi8.coui.kmp.basic.rememberTooltipState
+import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
+import io.github.suqi8.coui.kmp.basic.BasicComponentColors
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
+import io.github.suqi8.coui.kmp.basic.rememberTooltipState
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import moe.melody.music.ui.components.GlassDialogButton
-import moe.melody.music.ui.components.GlassDialogButtonRole
-import moe.melody.music.ui.coui.GlassIconButton
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.SliderPreference
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.GlassDialogButton
+import moe.melody.music.ui.coui.GlassDialogButtonRole
+import moe.melody.music.ui.coui.GlassIconButton
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Info
 import io.github.suqi8.coui.kmp.icon.extended.Backup
+import io.github.suqi8.coui.kmp.icon.extended.Info
+
 @Composable
 fun DataSettingsScreen(
     onBack: () -> Unit,
@@ -150,9 +152,9 @@ fun DataSettingsScreen(
                 ) {
                     TopBarIcon(
                         imageVector = COUIIcons.Info,
-        contentDescription = "说明",
-        tint = COUITheme.colorScheme.labelPrimary
-    )
+                        contentDescription = "说明",
+                        tint = MiuixTheme.colorScheme.labelPrimary,
+                    )
                 }
             }
             }
@@ -331,8 +333,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(cloudCacheBytes),
-                                fontSize = COUITheme.textStyles.bodyM.fontSize,
-                                color = COUITheme.colorScheme.labelTertiary,
+                                fontSize = MiuixTheme.textStyles.bodyM.fontSize,
+                                color = MiuixTheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -346,8 +348,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(matchedDataBytes),
-                                fontSize = COUITheme.textStyles.bodyM.fontSize,
-                                color = COUITheme.colorScheme.labelTertiary,
+                                fontSize = MiuixTheme.textStyles.bodyM.fontSize,
+                                color = MiuixTheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -361,8 +363,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(cacheBytes),
-                                fontSize = COUITheme.textStyles.bodyM.fontSize,
-                                color = COUITheme.colorScheme.labelTertiary,
+                                fontSize = MiuixTheme.textStyles.bodyM.fontSize,
+                                color = MiuixTheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -533,14 +535,14 @@ private fun BackupEntry(
                 imageVector = COUIIcons.Backup,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+                colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
             )
         }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = backup.timeLabel,
-                color = COUITheme.colorScheme.labelPrimary,
+                color = MiuixTheme.colorScheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -549,7 +551,7 @@ private fun BackupEntry(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = backup.name,
-                color = COUITheme.colorScheme.labelSecondary,
+                color = MiuixTheme.colorScheme.labelSecondary,
                 fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -560,8 +562,8 @@ private fun BackupEntry(
 
 @Composable
 private fun errorTitleColors() = BasicComponentColors(
-    color = COUITheme.colorScheme.error,
-    disabledColor = COUITheme.colorScheme.error.copy(alpha = 0.5f),
+    color = MiuixTheme.colorScheme.error,
+    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
 )
 
 @Composable
@@ -586,7 +588,7 @@ private fun WebDavConfigDialog(
     val urlHandle = rememberNativeTextFieldHandle()
     val userHandle = rememberNativeTextFieldHandle()
     val passHandle = rememberNativeTextFieldHandle()
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     fun hideIme() {
         urlHandle.hideIme()
@@ -606,63 +608,11 @@ private fun WebDavConfigDialog(
         show = show,
         onDismissRequest = { if (!connecting) close() },
         title = "WebDAV 服务器",
-        negativeText = "取消",
-        negativeEnabled = !connecting,
-        onNegative = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            close()
-        },
-        neutralText = if (current.webdavUrl.isNotBlank()) "移除" else null,
-        neutralEnabled = !connecting,
-        onNeutral = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            if (!removeArmed) {
-                removeArmed = true
-                Toast.makeText(context, "再次点击清空内容", Toast.LENGTH_SHORT).show()
-            } else {
-                removeArmed = false
-                hideIme()
-                url = ""
-                username = ""
-                password = ""
-                onRemove()
-                Toast.makeText(context, "已清空服务器信息", Toast.LENGTH_SHORT).show()
-            }
-        },
-        positiveText = if (connecting) "连接中" else "确定",
-        positiveEnabled = !connecting,
-        onPositive = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            if (url.isBlank()) {
-                Toast.makeText(context, "请先填写服务器地址", Toast.LENGTH_SHORT).show()
-                return@GlassDialog
-            }
-            removeArmed = false
-            hideIme()
-            connecting = true
-            scope.launch {
-                val result = WebDavApi.checkConnection(url, username, password)
-                connecting = false
-                result.fold(
-                    onSuccess = {
-                        onSave(url.trim(), username, password)
-                        Toast.makeText(context, "添加成功", Toast.LENGTH_SHORT).show()
-                        onDismiss()
-                    },
-                    onFailure = { error ->
-                        Toast.makeText(
-                            context,
-                            "连接失败：${error.message ?: "请检查服务器信息"}",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    },
-                )
-            }
-        },
-        hasBodyContent = true,
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
+        material = glassSurfaceMaterial(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-FieldLabel(text = "服务器地址")
+            FieldLabel(text = "服务器地址")
             DialogTextField(
                 value = url,
                 onValueChange = {
@@ -711,6 +661,88 @@ FieldLabel(text = "服务器地址")
                 password = true,
                 modifier = Modifier.padding(bottom = 14.dp),
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassDialogButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        close()
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = !connecting,
+                    role = GlassDialogButtonRole.Normal,
+                ) {
+                    Text("取消", style = MiuixTheme.textStyles.buttonL)
+                }
+
+                if (current.webdavUrl.isNotBlank()) {
+                    TextButton(
+                        text = "移除",
+                        enabled = !connecting,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            if (!removeArmed) {
+                                removeArmed = true
+                                Toast.makeText(context, "再次点击清空内容", Toast.LENGTH_SHORT).show()
+                            } else {
+                                removeArmed = false
+                                hideIme()
+                                url = ""
+                                username = ""
+                                password = ""
+
+                                onRemove()
+                                Toast.makeText(context, "已清空服务器信息", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.textButtonColors(
+                            color = scheme.secondaryVariant,
+                            disabledColor = scheme.disabledSecondaryVariant,
+                            textColor = scheme.error,
+                            disabledTextColor = scheme.error.copy(alpha = 0.5f),
+                        ),
+                    )
+                }
+                TextButton(
+                    text = if (connecting) "连接中" else "确定",
+                    enabled = !connecting,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        if (url.isBlank()) {
+                            Toast.makeText(context, "请先填写服务器地址", Toast.LENGTH_SHORT).show()
+                            return@TextButton
+                        }
+                        removeArmed = false
+                        hideIme()
+                        connecting = true
+                        scope.launch {
+                            val result = WebDavApi.checkConnection(url, username, password)
+                            connecting = false
+                            result.fold(
+                                onSuccess = {
+                                    onSave(url.trim(), username, password)
+                                    Toast.makeText(context, "添加成功", Toast.LENGTH_SHORT).show()
+                                    onDismiss()
+                                },
+                                onFailure = { error ->
+                                    Toast.makeText(
+                                        context,
+                                        "连接失败：${error.message ?: "请检查服务器信息"}",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                            )
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
         }
     }
 }
@@ -719,8 +751,8 @@ FieldLabel(text = "服务器地址")
 private fun FieldLabel(text: String) {
     Text(
         text = text,
-        color = COUITheme.colorScheme.labelSecondaryVariant,
-        style = COUITheme.textStyles.bodyS,
+        color = MiuixTheme.colorScheme.labelSecondaryVariant,
+        style = MiuixTheme.textStyles.bodyS,
         modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
     )
 }

@@ -42,9 +42,13 @@ import moe.melody.music.ui.components.TopBarSlotGlassButton
 import moe.melody.music.ui.components.TopBarIconDefaults
 import moe.melody.music.ui.components.SectionTitleHorizontalPadding
 import moe.melody.music.ui.components.toTopBarVector
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Checkbox
@@ -56,33 +60,30 @@ import io.github.suqi8.coui.kmp.basic.Switch
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.components.GlassDialogButton
-import moe.melody.music.ui.components.GlassDialogButtonRole
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import moe.melody.music.ui.coui.GlassDialogButton
+import moe.melody.music.ui.coui.GlassDialogButtonRole
 import moe.melody.music.ui.coui.GlassTabRow
 import moe.melody.music.ui.coui.GlassTabRowDefaults
 import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.glassPopupAnchor
 import moe.melody.music.ui.coui.glassPopupAnchorContent
 import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Favorites
-import io.github.suqi8.coui.kmp.icon.extended.Sort
 import io.github.suqi8.coui.kmp.icon.extended.Timer
-import io.github.suqi8.coui.kmp.icon.extended.Play
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Share
-import io.github.suqi8.coui.kmp.icon.extended.SelectAll
-import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.More
 import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Share
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Delete
 import io.github.suqi8.coui.kmp.icon.extended.Link
 import io.github.suqi8.coui.kmp.icon.extended.Edit
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.icon.extended.Sort
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
 import io.github.suqi8.coui.kmp.icon.extended.Tune
-import io.github.suqi8.coui.kmp.icon.extended.More
 
 internal enum class SourceFilter(val label: String, val health: SourceHealth?) {
     ALL("全部", null), AVAILABLE("可用", SourceHealth.AVAILABLE),
@@ -130,9 +131,9 @@ internal fun filterSources(
 
 @Composable
 private fun sourceHealthColor(health: SourceHealth): Color = when (health) {
-    SourceHealth.AVAILABLE -> COUITheme.colorScheme.primary
-    SourceHealth.ISSUE -> COUITheme.colorScheme.error
-    SourceHealth.UNTESTED -> COUITheme.colorScheme.labelSecondaryVariant
+    SourceHealth.AVAILABLE -> MiuixTheme.colorScheme.primary
+    SourceHealth.ISSUE -> MiuixTheme.colorScheme.error
+    SourceHealth.UNTESTED -> MiuixTheme.colorScheme.labelSecondaryVariant
 }
 
 private val SourceRowPadding = 12.dp
@@ -154,8 +155,8 @@ internal fun SourceListControls(
     var showSort by remember { mutableStateOf(false) }
     val iconSize = TopBarIconDefaults.Size - 4.dp
     val titleStart = SectionTitleHorizontalPadding - 12.dp
-    val filterTint = if (enabled != SourceEnabledFilter.ALL || host != null) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary
-    val sortTint = if (sort != SourceListSort.PRIORITY) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary
+    val filterTint = if (enabled != SourceEnabledFilter.ALL || host != null) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary
+    val sortTint = if (sort != SourceListSort.PRIORITY) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
         if (!selecting) GlassTabRow(
             tabs = SourceFilter.entries.map { it.label }, selectedIndex = filter.ordinal,
@@ -164,7 +165,7 @@ internal fun SourceListControls(
         )
         Row(modifier = Modifier.fillMaxWidth().padding(start = titleStart, end = SourceRowPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(summary, modifier = Modifier.weight(1f), fontSize = 12.sp,
-                color = COUITheme.colorScheme.labelSecondaryVariant)
+                color = MiuixTheme.colorScheme.labelSecondaryVariant)
             if (!selecting) {
                 IconButton(
                     onClick = { showFilters = true },
@@ -189,7 +190,7 @@ internal fun SourceListControls(
         if (!selecting && (enabled != SourceEnabledFilter.ALL || host != null)) {
             Row(modifier = Modifier.fillMaxWidth().padding(start = titleStart, end = SourceRowPadding), verticalAlignment = Alignment.CenterVertically) {
                 Text(listOfNotNull(enabled.takeUnless { it == SourceEnabledFilter.ALL }?.label, host).joinToString(" · "),
-                    modifier = Modifier.weight(1f), fontSize = 12.sp, color = COUITheme.colorScheme.primary)
+                    modifier = Modifier.weight(1f), fontSize = 12.sp, color = MiuixTheme.colorScheme.primary)
                 TextButton("清除筛选", onClick = onClearFilters)
             }
         }
@@ -258,18 +259,18 @@ internal fun SourcePluginRow(
                 )
             } else {
                 Text(priority.toString().padStart(2, '0'), modifier = Modifier.width(SourceRankWidth),
-                    color = if (preferred) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelSecondaryVariant,
+                    color = if (preferred) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelSecondaryVariant,
                     fontSize = 12.sp)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(plugin.displayName, modifier = Modifier.weight(1f, fill = false), fontSize = 16.sp,
                         fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (preferred) Text("首选", color = COUITheme.colorScheme.primary, fontSize = 12.sp)
+                    if (preferred) Text("首选", color = MiuixTheme.colorScheme.primary, fontSize = 12.sp)
                 }
                 Text(listOf(plugin.author.takeIf { it.isNotBlank() }, "v${plugin.version}",
                     "已停用".takeUnless { plugin.enabled }).filterNotNull().joinToString(" · "),
-                    fontSize = 12.sp, color = COUITheme.colorScheme.labelSecondaryVariant,
+                    fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val result = plugin.lastTest
                 Text(
@@ -280,7 +281,7 @@ internal fun SourcePluginRow(
             }
             if (selecting) {
                 Text(if (plugin.enabled) "启用" else "停用", fontSize = 12.sp,
-                    color = COUITheme.colorScheme.labelSecondaryVariant)
+                    color = MiuixTheme.colorScheme.labelSecondaryVariant)
             } else {
                 Switch(checked = plugin.enabled, onCheckedChange = { onToggle() }, enabled = !busy)
                 TopBarSlotGlassButton(
@@ -323,12 +324,12 @@ internal fun SourceTestStatus(progress: SourceTestProgress) {
             fontSize = 14.sp, fontWeight = FontWeight.Medium,
         )
         Text("${progress.available} 个可用 · ${progress.issues} 个异常 · ${progress.incomplete} 个未完成检测",
-            fontSize = 12.sp, color = COUITheme.colorScheme.labelSecondaryVariant,
+            fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant,
             modifier = Modifier.padding(top = 4.dp))
         if (progress.activeNames.isNotEmpty()) Text(progress.activeNames.joinToString("、"),
-            fontSize = 12.sp, color = COUITheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+            fontSize = 12.sp, color = MiuixTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
         if (progress.saveFailures > 0) Text("${progress.saveFailures} 个结果未能保存，请重测",
-            fontSize = 12.sp, color = COUITheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
+            fontSize = 12.sp, color = MiuixTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
@@ -342,41 +343,28 @@ internal fun SourceTestDialog(
     var searchOnly by remember(show) { mutableStateOf(false) }
     val handle = rememberNativeTextFieldHandle()
     GlassDialog(
-        show = show,
-        onDismissRequest = { handle.hideIme(); onDismiss() },
-        title = "测试音源",
-        summary = "检测歌曲搜索、播放地址解析与音频连通性。单次失败可重测，不会自动删除音源。",
-        negativeText = "取消",
-        onNegative = { handle.hideIme(); onDismiss() },
-        positiveText = "开始测试",
-        positiveEnabled = keyword.isNotBlank() && (counts[testScope] ?: 0) > 0,
-        onPositive = { handle.hideIme(); onStart(testScope, keyword, searchOnly) },
-        hasBodyContent = true,
+        show = show, onDismissRequest = onDismiss, backdrop = backdrop, material = glassSurfaceMaterial(),
+        title = "测试音源", summary = "检测歌曲搜索、播放地址解析与音频连通性。单次失败可重测，不会自动删除音源。",
     ) {
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OverlayDropdownMenu(
-                title = "测试范围",
-                entry = DropdownEntry(items = SourceTestScope.entries.map { option ->
-                    DropdownItem(
-                        text = "${option.label}（${counts[option] ?: 0}）",
-                        selected = testScope == option,
-                        onClick = { testScope = option },
-                    )
-                }),
-            )
-            DialogTextField(
-                value = keyword,
-                onValueChange = { keyword = it },
-                handle = handle,
-                hint = "测试搜索关键词",
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SwitchPreference(
-                title = "仅检测搜索",
-                summary = "关闭后最多尝试 3 首歌曲的播放地址",
-                checked = searchOnly,
-                onCheckedChange = { searchOnly = it },
-            )
+        OverlayDropdownMenu(
+            title = "测试范围", backdrop = backdrop,
+            entry = DropdownEntry(items = SourceTestScope.entries.map { option ->
+                DropdownItem(text = "${option.label}（${counts[option] ?: 0}）", selected = testScope == option,
+                    icon = { modifier -> Icon(COUIIcons.SelectAll, null, modifier.size(24.dp)) },
+                    onClick = { testScope = option })
+            }),
+        )
+        DialogTextField(value = keyword, onValueChange = { keyword = it }, handle = handle,
+            hint = "测试搜索关键词", modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+        SwitchPreference(title = "仅检测搜索", summary = "关闭后最多尝试 3 首歌曲的播放地址",
+            checked = searchOnly, onCheckedChange = { searchOnly = it })
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassDialogButton(onClick = { handle.hideIme(); onDismiss() }, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
+                Text("取消", style = MiuixTheme.textStyles.buttonL)
+            }
+            TextButton(text = "开始测试", enabled = keyword.isNotBlank() && (counts[testScope] ?: 0) > 0,
+                onClick = { handle.hideIme(); onStart(testScope, keyword, searchOnly) }, modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.textButtonColorsPrimary())
         }
     }
 }
@@ -385,26 +373,25 @@ internal fun SourceTestDialog(
 internal fun SourceDetailsDialog(plugin: MusicFreePlugin?, backdrop: Backdrop?, onDismiss: () -> Unit, onTest: () -> Unit) {
     val result = plugin?.lastTest
     GlassDialog(
-        show = plugin != null,
-        onDismissRequest = onDismiss,
-        title = plugin?.displayName,
-        summary = plugin?.let { "${it.author.ifBlank { "未知作者" }} · v${it.version}" },
-        negativeText = "关闭",
-        onNegative = onDismiss,
-        positiveText = "重新测试",
-        onPositive = onTest,
-        hasBodyContent = plugin != null,
+        show = plugin != null, onDismissRequest = onDismiss, backdrop = backdrop, material = glassSurfaceMaterial(),
+        title = plugin?.displayName, summary = plugin?.let { "${it.author.ifBlank { "未知作者" }} · v${it.version}" },
     ) {
         if (plugin != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("来源：${sourceHost(plugin)}", fontSize = 14.sp, color = COUITheme.colorScheme.labelSecondary)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("来源：${sourceHost(plugin)}", fontSize = 14.sp)
                 Text("更新于 ${formatSourceTestTime(plugin.updatedAt)}", fontSize = 12.sp,
-                    color = COUITheme.colorScheme.labelSecondaryVariant)
+                    color = MiuixTheme.colorScheme.labelSecondaryVariant)
                 Text(result?.summary ?: "尚未测试", fontSize = 14.sp,
                     color = sourceHealthColor(result?.health ?: SourceHealth.UNTESTED))
                 if (result != null) {
                     Text("搜索：${checkLabel(result.search)}\n播放地址：${checkLabel(result.playback)}\n检测时间：${formatSourceTestTime(result.checkedAt)}\n检测耗时：${result.durationMs} ms",
-                        fontSize = 12.sp, color = COUITheme.colorScheme.labelSecondaryVariant)
+                        fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant)
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
+                        Text("关闭", style = MiuixTheme.textStyles.buttonL)
+                    }
+                    TextButton("重新测试", onClick = onTest, modifier = Modifier.weight(1f), colors = ButtonDefaults.textButtonColorsPrimary())
                 }
             }
         }

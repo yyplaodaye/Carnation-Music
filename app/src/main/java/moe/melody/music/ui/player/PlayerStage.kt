@@ -56,8 +56,8 @@ import moe.melody.music.ui.utils.rememberSetting
 import moe.melody.music.ui.utils.saveCoverOnLongPress
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.squircle.squircleClip
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.PagerNavigationSpringSpec
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Notes
 
@@ -387,7 +387,7 @@ internal fun PlayerCoverLayer(
                         Modifier
                     } else {
                         Modifier.background(
-                            COUITheme.colorScheme.cardBackground.copy(alpha = 0.6f)
+                            MiuixTheme.colorScheme.cardBackground.copy(alpha = 0.6f)
                         )
                     }
                 )

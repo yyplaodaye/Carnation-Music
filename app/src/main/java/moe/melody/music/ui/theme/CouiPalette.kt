@@ -31,6 +31,7 @@ internal object MelodyAccents {
 }
 
 internal fun couiLightColors(accent: Color): Colors = couiLightColorScheme(
+    cardBackground = Color(0xFFFFFFFF),
     primary = accent,
     secondary = accent.copy(alpha = 0.15f),
     primaryText = accent,
@@ -49,6 +50,8 @@ internal fun couiLightColors(accent: Color): Colors = couiLightColorScheme(
 )
 
 internal fun couiDarkColors(accent: Color): Colors = couiDarkColorScheme(
+    cardBackground = Color(0xFF1E1E1E),
+    card = Color(0x1AFFFFFF),
     primary = accent,
     secondary = accent.copy(alpha = 0.25f),
     primaryText = accent,

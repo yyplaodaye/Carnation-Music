@@ -91,14 +91,10 @@ import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Playlist
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.screens.LibraryEmptyState
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.GlassBottomSheet
-import io.github.suqi8.coui.kmp.layout.BottomSheetDefaults
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -110,28 +106,34 @@ import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.layout.BottomSheetDefaults
+import moe.melody.music.ui.coui.GlassBottomSheet
+import moe.melody.music.ui.coui.GlassPopupDefaults
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
-import io.github.suqi8.coui.kmp.icon.extended.ListView
-import io.github.suqi8.coui.kmp.icon.extended.Download
-import io.github.suqi8.coui.kmp.icon.extended.Favorites
-import io.github.suqi8.coui.kmp.icon.extended.Timer
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.Ok
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.Edit
 import io.github.suqi8.coui.kmp.icon.extended.UploadCloud
-import io.github.suqi8.coui.kmp.icon.extended.ReplyAll
-import io.github.suqi8.coui.kmp.icon.extended.Album
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Share
+import io.github.suqi8.coui.kmp.icon.extended.GridView
 import io.github.suqi8.coui.kmp.icon.extended.Music
 import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.GridView
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Share
+import io.github.suqi8.coui.kmp.icon.extended.Edit
+import io.github.suqi8.coui.kmp.icon.extended.Timer
+import io.github.suqi8.coui.kmp.icon.extended.Hide
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.ReplyAll
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
+import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
 
 private val ArtistPickerRowHeight = 52.dp
 
@@ -199,9 +201,11 @@ fun HyperSheet(
 
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
 
-    GlassBottomSheet(show = visible,
+    GlassBottomSheet(
+        show = visible,
         onDismissRequest = onDismiss,
         backdrop = if (advancedMaterial) hyperBackdrop else null,
+
         modifier = modifier,
         progressiveBlur = progressiveBlur,
         scrollOffset = scrollOffset,
@@ -211,9 +215,11 @@ fun HyperSheet(
         endAction = endAction,
         headerBottomContent = headerBottomContent ?: {},
         cornerRadius = 32.dp,
+        material = glassSurfaceMaterial(),
         insideMargin = insideMargin,
         sheetMaxWidth = sheetMaxWidth,
         outsideMargin = outsideMargin,
+
         defaultWindowInsetsPadding = followIme,
         content = { innerPadding ->
             when {
@@ -249,7 +255,7 @@ fun HyperSheet(
                     content(innerPadding)
                 }
             }
-        }
+        },
     )
 }
 
@@ -274,8 +280,8 @@ fun SheetHeader(
         Text(
             text = text,
             modifier = Modifier.fillMaxWidth(),
-            color = COUITheme.colorScheme.labelPrimary,
-            fontSize = if (standardTitle) COUITheme.textStyles.headlineS.fontSize else 20.sp,
+            color = MiuixTheme.colorScheme.labelPrimary,
+            fontSize = if (standardTitle) MiuixTheme.textStyles.headlineS.fontSize else 20.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -294,7 +300,7 @@ fun SheetCard(
         modifier = modifier
             .fillMaxWidth()
             .then(if (clipContent) Modifier.clip(RoundedCornerShape(20.dp)) else Modifier)
-            .background(COUITheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
+            .background(MiuixTheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
             .padding(contentPadding),
         content = content,
     )
@@ -332,7 +338,7 @@ fun TrackMoreSheet(
     if (song != null) lastSong = song
     val playbackSong = PlaybackController.state.collectAsState().value.song
     val shownSong = playbackSong?.takeIf { it.id == (song ?: lastSong)?.id } ?: song ?: lastSong
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val context = LocalContext.current
     val settings by MusicLibrary.settings.collectAsState()
     val favorites by MusicLibrary.favorites.collectAsState()
@@ -555,7 +561,7 @@ private fun TrackSummaryHeader(
     target: Song,
     showSourceTags: Boolean,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     Column(
@@ -588,7 +594,7 @@ private fun TrackSummaryHeader(
                 Text(
                     text = target.name,
                     color = scheme.labelPrimary,
-                    style = COUITheme.textStyles.headlineXS,
+                    style = MiuixTheme.textStyles.headlineXS,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -618,7 +624,7 @@ private fun TrackSummaryHeader(
                         text = target.subtitle,
                         modifier = Modifier.weight(1f),
                         color = scheme.labelSecondaryVariant,
-                        style = COUITheme.textStyles.bodyS,
+                        style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -727,9 +733,9 @@ internal fun AppEntry(
     onClick: () -> Unit,
 ) {
     val tint = when {
-        !enabled -> COUITheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
-        selected -> COUITheme.colorScheme.primary
-        else -> COUITheme.colorScheme.labelPrimary
+        !enabled -> MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
+        selected -> MiuixTheme.colorScheme.primary
+        else -> MiuixTheme.colorScheme.labelPrimary
     }
     AppEntryContent(text, onClick, enabled, selected, trailing) {
         androidx.compose.foundation.Image(
@@ -770,9 +776,9 @@ internal fun AppEntryContent(
             text = text,
             modifier = Modifier.weight(1f),
             color = when {
-                !enabled -> COUITheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
-                selected -> COUITheme.colorScheme.primary
-                else -> COUITheme.colorScheme.labelPrimary
+                !enabled -> MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.4f)
+                selected -> MiuixTheme.colorScheme.primary
+                else -> MiuixTheme.colorScheme.labelPrimary
             },
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
@@ -800,7 +806,7 @@ private fun TrackInfoTile(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val contentAlpha = if (enabled) 1f else 0.4f
     Column(
         modifier = modifier
@@ -846,7 +852,7 @@ private fun TrackInfoTile(
 private fun MenuEntry(
     icon: ImageVector,
     text: String,
-    tint: Color = COUITheme.colorScheme.labelPrimary,
+    tint: Color = MiuixTheme.colorScheme.labelPrimary,
     fontSize: androidx.compose.ui.unit.TextUnit = 16.sp,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -895,7 +901,7 @@ private fun TrackActionTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     TrackActionTileShell(modifier = modifier, height = height, onClick = onClick) {
         androidx.compose.foundation.Image(
             imageVector = icon,
@@ -913,7 +919,7 @@ private fun TrackActionTileShell(
     onClick: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     Box(
         modifier = modifier
 
@@ -955,7 +961,7 @@ fun SourceSwitchSheet(
     val scope = rememberCoroutineScope()
     val plugins = MusicFreePluginStore.enabledPlugins()
     val currentPluginId = target?.let { StreamApi.streamPluginId(it) }
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     HyperSheet(
         visible = visible && target != null,
@@ -1012,9 +1018,9 @@ fun SourceSwitchSheet(
                                                 ),
                                                 contentDescription = null,
                                                 modifier = Modifier
-                                                    .padding(end = 8.dp)
-                                                    .size(20.dp),
-                                                colorFilter = ColorFilter.tint(COUITheme.colorScheme.primary),
+                                                    .padding(end = GlassPopupDefaults.ItemIconGap)
+                                                    .size(GlassPopupDefaults.ItemTickSize),
+                                                colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.primary),
                                             )
                                         }
                                     } else {
@@ -1059,7 +1065,7 @@ fun PlaylistPickerSheet(
     var lastSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     if (songs.isNotEmpty()) lastSongs = songs
     val list by MusicLibrary.playlists.collectAsState()
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     HyperSheet(
         visible = songs.isNotEmpty(),
@@ -1070,21 +1076,21 @@ fun PlaylistPickerSheet(
         startAction = {
             TopBarGlassAction(
                 imageVector = COUIIcons.Close,
-        description = "关闭",
-        onClick = onDismiss,
-        modifier = Modifier.padding(start = 12.dp)
-    )
+                description = "关闭",
+                onClick = onDismiss,
+                modifier = Modifier.padding(start = 12.dp),
+            )
         },
         endAction = {
             TopBarGlassAction(
                 imageVector = COUIIcons.Add,
-        description = "新建歌单",
-        onClick = {
+                description = "新建歌单",
+                onClick = {
                     onCreateNew(lastSongs)
                     onDismiss()
                 },
-        modifier = Modifier.padding(end = 12.dp)
-    )
+                modifier = Modifier.padding(end = 12.dp),
+            )
         },
     ) {
         val target = lastSongs
@@ -1180,7 +1186,7 @@ fun ArtistPickerSheet(
 ) {
     var lastSong by remember { mutableStateOf<Song?>(null) }
     if (song != null) lastSong = song
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     HyperSheet(
         visible = song != null,
@@ -1273,7 +1279,7 @@ fun ArtistPickerSheet(
 
 @Composable
 private fun ArtistPickerAvatar(url: String) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     val alpha = remember(url) { Animatable(0f) }
     LaunchedEffect(url) {

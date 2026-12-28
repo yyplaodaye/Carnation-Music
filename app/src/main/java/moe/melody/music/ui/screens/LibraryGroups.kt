@@ -35,9 +35,10 @@ import moe.melody.music.ui.components.MusicContainerDestination
 import moe.melody.music.ui.components.musicContainerSource
 import moe.melody.music.ui.utils.LibrarySortKey
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
+
 internal fun List<LibraryAlbum>.sortedLibraryAlbums(key: LibrarySortKey, descending: Boolean): List<LibraryAlbum> {
     val collator = Collator.getInstance(Locale.CHINA)
     val comparator: Comparator<LibraryAlbum> = when (key) {
@@ -80,7 +81,7 @@ internal fun LibraryAlbumGridCell(album: LibraryAlbum, onClick: () -> Unit, modi
             ),
         )
         Text(album.name, modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            color = COUITheme.colorScheme.labelPrimary, fontSize = 17.sp, lineHeight = 22.sp,
+            color = MiuixTheme.colorScheme.labelPrimary, fontSize = 17.sp, lineHeight = 22.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -100,9 +101,9 @@ internal fun LibraryArtistRow(artist: LibraryArtist, onClick: () -> Unit) {
                 cornerRadius = 30.dp, shape = CircleShape, previewCover = avatar), corner = 30.dp,
             contentDescription = artist.name, placeholderIcon = COUIIcons.ContactsCircle)
         Column(modifier = Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(artist.name, color = COUITheme.colorScheme.labelPrimary, fontSize = 17.sp,
+            Text(artist.name, color = MiuixTheme.colorScheme.labelPrimary, fontSize = 17.sp,
                 fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${artist.songs.size} 首歌曲", color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
+            Text("${artist.songs.size} 首歌曲", color = MiuixTheme.colorScheme.labelSecondary, fontSize = 13.sp)
         }
     }
 }

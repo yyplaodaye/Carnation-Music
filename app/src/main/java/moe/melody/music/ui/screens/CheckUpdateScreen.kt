@@ -77,7 +77,7 @@ import moe.melody.music.ui.components.stableTopAppBarHorizontalInsets
 import moe.melody.music.ui.components.TopBarIcon
 import moe.melody.music.ui.components.MarkdownText
 import moe.melody.music.ui.effects.glass.AuroraBackground
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -89,29 +89,30 @@ import io.github.suqi8.coui.kmp.blur.BlurBlendMode
 import io.github.suqi8.coui.kmp.blur.BlurDefaults
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.blur.textureBlur
 import moe.melody.music.ui.coui.GlassIconButton
 import moe.melody.music.ui.coui.GlassTopAppBar
 import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import moe.melody.music.ui.coui.MiuixScrollBehavior
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.glassPopupAnchor
 import moe.melody.music.ui.coui.glassPopupAnchorContent
 import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
 import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
+import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+
 @Composable
 fun CheckUpdateScreen(
     onBack: () -> Unit,
     backdrop: LayerBackdrop,
 ) {
     val context = LocalContext.current
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val versionName = remember(context) { UpdateChecker.currentVersion(context) }
-    val scrollBehavior = COUIScrollBehavior()
+    val scrollBehavior = MiuixScrollBehavior()
     val cutoutPadding = WindowInsets.displayCutout.asPaddingValues()
     val contentStart = 24.dp + LocalRailContentInset.current() +
         cutoutPadding.calculateStartPadding(LayoutDirection.Ltr)
@@ -202,12 +203,12 @@ fun CheckUpdateScreen(
     Box(
         modifier = Modifier
             .matchParentSize()
-            .background(scheme.backgroundWithCard),
+            .background(scheme.surface),
     )
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout),
-        containerColor = scheme.backgroundWithCard,
+        containerColor = scheme.surface,
         topBar = {
             GlassTopBarBandHost(
                 backdrop = backdrop,
@@ -235,9 +236,9 @@ fun CheckUpdateScreen(
                         GlassIconButton(onClick = onBack) {
                         TopBarIcon(
                             imageVector = COUIIcons.ChevronBackward,
-        contentDescription = null,
-        tint = scheme.labelPrimary
-    )
+                            contentDescription = null,
+                            tint = scheme.labelPrimary,
+                        )
                         }
                     },
                     actions = {
@@ -254,10 +255,10 @@ fun CheckUpdateScreen(
                         ) {
                             TopBarIcon(
                                 imageVector = COUIIcons.More,
-        contentDescription = null,
-        modifier = Modifier.glassPopupAnchorContent(moreAnchor),
-        tint = scheme.labelPrimary
-    )
+                                contentDescription = null,
+                                modifier = Modifier.glassPopupAnchorContent(moreAnchor),
+                                tint = scheme.labelPrimary,
+                            )
                         }
                     },
                 )
@@ -381,9 +382,9 @@ fun CheckUpdateScreen(
         anchorContent = {
             TopBarIcon(
                 imageVector = COUIIcons.More,
-        contentDescription = null,
-        tint = scheme.labelPrimary
-    )
+                contentDescription = null,
+                tint = scheme.labelPrimary,
+            )
         },
 
         backdrop = popupSourceBackdrop,
@@ -425,7 +426,7 @@ fun CheckUpdateScreen(
 
 @Composable
 private fun UpdateCard(info: UpdateInfo) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val shape = RoundedCornerShape(18.dp)
 
     val cardText = if (isAppDarkTheme()) Color.White else scheme.labelPrimary
@@ -455,7 +456,7 @@ private fun UpdateCard(info: UpdateInfo) {
 
             .height(516.dp)
             .clip(shape)
-            .background(scheme.backgroundWithCard),
+            .background(scheme.surface),
     ) {
         Box(
             modifier = Modifier
@@ -604,7 +605,7 @@ private fun NotesButton(
 
 @Composable
 private fun rememberCardLogoBlend(): List<BlendColorEntry> {
-    val isDark = COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(

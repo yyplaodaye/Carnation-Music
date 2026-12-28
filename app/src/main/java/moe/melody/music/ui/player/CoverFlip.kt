@@ -36,9 +36,10 @@ import moe.melody.music.music.CoverLoader
 import moe.melody.music.music.CoverSize
 import moe.melody.music.music.NetCover
 import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Album
+
 private const val FlipDurationMs = 400
 private const val FlipOvershoot = 1.04f
 private const val BlurEdgeFraction = 0.08f
@@ -255,14 +256,14 @@ private fun CoverPlaceholderFace(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(corner))
-            .background(COUITheme.colorScheme.secondaryContainer),
+            .background(MiuixTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = COUIIcons.Album,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(iconFraction),
-            tint = COUITheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
+            tint = MiuixTheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
         )
     }
 }

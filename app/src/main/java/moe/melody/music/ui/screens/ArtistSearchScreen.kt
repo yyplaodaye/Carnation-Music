@@ -64,9 +64,10 @@ import moe.melody.music.ui.coui.GlassNavigationRailDefaults
 import moe.melody.music.ui.coui.GlassTabRow
 import moe.melody.music.ui.coui.GlassTabRowDefaults
 import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Album
+
 private enum class ArtistSearchStage { Idle, Loading, Results }
 
 @Composable
@@ -245,7 +246,7 @@ fun ColumnScope.ArtistSearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(COUITheme.colorScheme.backgroundWithCard),
+                                        .background(MiuixTheme.colorScheme.surface),
                                 )
                             }
                         }

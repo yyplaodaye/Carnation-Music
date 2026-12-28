@@ -66,24 +66,13 @@ import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.FabPosition
-import io.github.suqi8.coui.kmp.basic.Scaffold
 import moe.melody.music.ui.basic.NativeTextField
 import moe.melody.music.ui.basic.SearchImeBridge
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
 import androidx.compose.runtime.DisposableEffect
 import moe.melody.music.ui.utils.searchTopInsets
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
@@ -92,11 +81,28 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.suqi8.coui.kmp.basic.FabPosition
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.blur.BlendColorEntry
+import io.github.suqi8.coui.kmp.blur.BlurDefaults
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
+import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
+import moe.melody.music.ui.coui.EdgeStroke
+import moe.melody.music.ui.coui.GlassDefaults
+import moe.melody.music.ui.coui.GlassMaterial
+import moe.melody.music.ui.coui.GlassSearchOverlayDefaults
+import moe.melody.music.ui.coui.GlassShadows
+import moe.melody.music.ui.coui.GlassShape
+import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.SearchClearButton
+import moe.melody.music.ui.coui.glass
+import moe.melody.music.ui.coui.glassShadow
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Search
 import io.github.suqi8.coui.kmp.icon.extended.Close
@@ -106,7 +112,7 @@ private const val SEARCH_TOP_BAR_BLUR_RADIUS = 50f
 private val SearchOverlayProgressiveGradient = ProgressiveBlur.Top.copy(curve = 0.5f)
 
 internal val SearchBarBlockHeight: Dp =
-    52.dp + 8.dp * 2
+    GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2
 
 internal val SearchTabRowGap = 12.dp
 
@@ -225,7 +231,7 @@ internal fun GlassSearchOverlay(
         isBackEnabled = expanded && backEnabled,
         onBackCompleted = onDismissRequest,
     )
-    val colors = COUITheme.colorScheme
+    val colors = MiuixTheme.colorScheme
 
     val glassActive = LocalAdvancedMaterialEnabled.current && isRuntimeShaderSupported()
     val currentScrollStrength by rememberUpdatedState(scrollStrength)
@@ -236,7 +242,9 @@ internal fun GlassSearchOverlay(
         label = "glassSearchPillMaterial",
     )
     val bandStrength = if (expanded) currentScrollStrength().coerceIn(0f, 1f) else 0f
-    val pillShape = remember { RoundedCornerShape(22.dp) }
+    val pillShape = remember { GlassShape(22.dp) }
+    val pillMaterial = glassSurfaceMaterial()
+    val pillStroke = GlassSearchOverlayDefaults.stroke()
     var sourceMenuOpen by remember { mutableStateOf(false) }
     var sourceAnchorBounds by remember { mutableStateOf(Rect.Zero) }
     Box(
@@ -270,8 +278,8 @@ internal fun GlassSearchOverlay(
         }
 
         if (glassActive && bandStrength > 0.001f) {
-            val blendColors = remember(colors.backgroundWithCard) {
-                listOf(BlendColorEntry(colors.backgroundWithCard.copy(alpha = 0.3f)))
+            val blendColors = remember(colors.surface) {
+                listOf(BlendColorEntry(colors.surface.copy(alpha = 0.3f)))
             }
             val blurColors = BlurDefaults.blurColors(blendColors = blendColors)
             val localDensity = LocalDensity.current
@@ -313,15 +321,18 @@ internal fun GlassSearchOverlay(
 
                     .zIndex(2f),
             ) {
-                SearchPillBackground(backdrop = backdrop,
-        shape = pillShape,
-        fill = colors.cardPressed,
-        strength = { if (glassActive) pillStrength else 0f },
-        modifier = Modifier
+                SearchPillBackground(
+                    backdrop = backdrop,
+                    shape = pillShape,
+                    material = pillMaterial,
+                    stroke = pillStroke,
+                    fill = colors.cardPressed,
+                    strength = { if (glassActive) pillStrength else 0f },
+                    modifier = Modifier
                         .fillMaxWidth()
                         .padding(end = 52.dp * progress.value)
-                        .height(44.dp)
-    ) {
+                        .height(44.dp),
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
@@ -339,7 +350,7 @@ internal fun GlassSearchOverlay(
                             value = query,
                             onValueChange = onQueryChange,
                             hint = label,
-                            textStyle = COUITheme.textStyles.bodyL.copy(color = colors.labelPrimary),
+                            textStyle = MiuixTheme.textStyles.bodyL.copy(color = colors.labelPrimary),
                             singleLine = true,
                             enabled = expanded,
                             autoFocus = expanded,
@@ -350,7 +361,7 @@ internal fun GlassSearchOverlay(
                             modifier = Modifier.weight(1f),
                         )
                         if (query.isNotEmpty()) {
-                            moe.melody.music.ui.coui.SearchClearButton(
+                            SearchClearButton(
                                 onClick = {
                                     onQueryChange("")
                                     fieldHandle.requestFocus()
@@ -373,19 +384,22 @@ internal fun GlassSearchOverlay(
                             renderEffect = if (blur > 0.5f) BlurEffect(blur, blur, TileMode.Decal) else null
                         },
                 ) {
-                    SearchPillBackground(backdrop = backdrop,
-        shape = pillShape,
-        fill = colors.cardPressed,
-        strength = { if (glassActive) pillStrength else 0f },
-        modifier = Modifier.size(44.dp)
-    ) {
+                    SearchPillBackground(
+                        backdrop = backdrop,
+                        shape = pillShape,
+                        material = pillMaterial,
+                        stroke = pillStroke,
+                        fill = colors.cardPressed,
+                        strength = { if (glassActive) pillStrength else 0f },
+                        modifier = Modifier.size(44.dp),
+                    ) {
                         Box(contentAlignment = Alignment.Center) {
                             IconButton(
                                 onClick = onDismissRequest,
                                 enabled = expanded,
                                 modifier = Modifier.size(44.dp),
                             ) {
-                                Icon(COUIIcons.Close, contentDescription = "Cancel", modifier = Modifier.size(22.dp), tint = colors.labelPrimary)
+                                Icon(COUIIcons.Close, contentDescription = "Cancel", modifier = Modifier.size(28.dp), tint = colors.labelPrimary)
                             }
                         }
                     }
@@ -435,26 +449,47 @@ internal fun GlassSearchOverlay(
 @Composable
 private fun SearchPillBackground(
     backdrop: LayerBackdrop,
-    shape: Shape,
+    shape: GlassShape,
+    material: GlassMaterial,
+    stroke: EdgeStroke?,
     fill: Color,
     strength: () -> Float,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val currentStrength by rememberUpdatedState(strength)
+    val showGlass by remember { derivedStateOf { currentStrength() > 0.001f } }
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(fill)
-            .border(0.5.dp, COUITheme.colorScheme.divider, shape),
-        content = content,
-    )
+            .glassShadow(shape, GlassShadows.Float, if (showGlass) currentStrength() else 0f)
+            .background(fill, shape),
+    ) {
+        if (showGlass) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .graphicsLayer { alpha = currentStrength() }
+                    .glass(
+                        backdrop = backdrop,
+                        shape = shape,
+                        material = material,
+                        stroke = stroke,
+                        shading = false,
+                    ),
+            )
+        }
+        content()
+    }
 }
-
 
 @Composable
 internal fun Modifier.glassSearchBarTransition(expanded: Boolean, barAlpha: () -> Float): Modifier {
     val density = LocalDensity.current
-    val layerOutset = with(density) { 36.dp.toPx() } + SEARCH_TOP_BAR_BLUR_RADIUS * 3f
+    val layerOutset = remember(density) {
+        val shadow = GlassShadows.Regular
+        val shadowOutset = ((shadow.radius + maxOf(abs(shadow.offsetX), abs(shadow.offsetY))) / GlassDefaults.SourceDensity).dp
+        with(density) { shadowOutset.toPx() } + SEARCH_TOP_BAR_BLUR_RADIUS * 3f
+    }
     val transition = updateTransition(expanded, label = "glassSearchTopBar")
     val scale = transition.animateFloat(
         transitionSpec = { tween(400, easing = SearchModeEasing) },

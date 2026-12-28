@@ -46,16 +46,17 @@ import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.effects.ContentFadeMillis
 import moe.melody.music.ui.effects.contentFade
 import moe.melody.music.ui.effects.rememberContentFade
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.songColumns
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.FolderFill
 import io.github.suqi8.coui.kmp.icon.extended.Music
 import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
-import io.github.suqi8.coui.kmp.icon.extended.FolderFill
+
 @Composable
 fun HiddenSongsScreen(
     onBack: () -> Unit,
@@ -264,7 +265,7 @@ private fun HiddenFolderRow(
     onLongPress: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val isDownload = path.trimEnd('/').equals(downloadFolderPath(), ignoreCase = true)
     val tileShape = rememberSquircleShape(12.dp)
     Row(
@@ -312,7 +313,7 @@ private fun HiddenFolderRow(
             Text(
                 text = folderDisplayName(path),
                 color = scheme.labelPrimary,
-                style = COUITheme.textStyles.headlineXS,
+                style = MiuixTheme.textStyles.headlineXS,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -320,7 +321,7 @@ private fun HiddenFolderRow(
             Text(
                 text = path,
                 color = scheme.labelSecondaryVariant,
-                style = COUITheme.textStyles.bodyS,
+                style = MiuixTheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

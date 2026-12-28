@@ -22,7 +22,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import moe.melody.music.ui.utils.ReportImageShare
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 /** Keeps capture requests separate from report layout and ordinary scrolling. */
 internal class ProfileReportShareState(private val layer: GraphicsLayer, background: Color) {
     var sharing by mutableStateOf(false)
@@ -65,8 +66,8 @@ internal fun rememberProfileReportShare(report: ProfileReportPeriod, active: Boo
     warmArtwork: suspend () -> Unit): ProfileReportShareState {
     val context = LocalContext.current
     val layer = rememberGraphicsLayer()
-    val background = COUITheme.colorScheme.backgroundWithCard
-    val foreground = COUITheme.colorScheme.labelPrimary
+    val background = MiuixTheme.colorScheme.surface
+    val foreground = MiuixTheme.colorScheme.labelPrimary
     val state = remember(report, layer, background) { ProfileReportShareState(layer, background) }
     val currentWarmArtwork by rememberUpdatedState(warmArtwork)
     if (state.sharing) LaunchedEffect(state, active) {

@@ -44,12 +44,13 @@ import moe.melody.music.music.Song
 import moe.melody.music.music.SongComment
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.components.verticalEdgeFade
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.InfiniteProgressIndicator
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Messages
+
 private const val MAX_COMMENTS = 2000
 
 @Composable
@@ -74,7 +75,7 @@ fun CommentsSheet(
 
 @Composable
 fun CommentsContent(song: Song) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     var comments by remember { mutableStateOf<List<SongComment>>(emptyList()) }
     var page by remember { mutableIntStateOf(1) }
     var loading by remember { mutableStateOf(true) }
@@ -134,7 +135,7 @@ fun CommentsContent(song: Song) {
                 text = "评论",
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
                 color = scheme.labelPrimary,
-                fontSize = COUITheme.textStyles.headlineS.fontSize,
+                fontSize = MiuixTheme.textStyles.headlineS.fontSize,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -199,7 +200,7 @@ fun CommentsContent(song: Song) {
                                         Text(
                                             text = "没有更多评论",
                                             color = scheme.labelSecondaryVariant,
-                                            style = COUITheme.textStyles.bodyS,
+                                            style = MiuixTheme.textStyles.bodyS,
                                         )
                                     } else {
                                         InfiniteProgressIndicator(
@@ -232,13 +233,13 @@ private fun commentKey(c: SongComment): String =
 
 @Composable
 private fun CommentRow(comment: SongComment) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = comment.userName,
                 color = scheme.labelSecondaryVariant,
-                style = COUITheme.textStyles.bodyS,
+                style = MiuixTheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -248,7 +249,7 @@ private fun CommentRow(comment: SongComment) {
                 Text(
                     text = comment.location,
                     color = scheme.labelSecondaryVariant,
-                    style = COUITheme.textStyles.bodyS,
+                    style = MiuixTheme.textStyles.bodyS,
                     maxLines = 1,
                 )
             }
@@ -257,7 +258,7 @@ private fun CommentRow(comment: SongComment) {
                 Text(
                     text = comment.dateText,
                     color = scheme.labelSecondaryVariant,
-                    style = COUITheme.textStyles.bodyS,
+                    style = MiuixTheme.textStyles.bodyS,
                 )
             }
         }

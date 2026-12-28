@@ -88,7 +88,6 @@ import moe.melody.music.R
 import moe.melody.music.music.FollowedArtist
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.Song
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -108,7 +107,7 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.components.trackRowPressFeedback
 import moe.melody.music.ui.basic.chipBounce
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.search.SearchSourceFabReserve
 import moe.melody.music.ui.basic.rememberChipBounce
 import kotlin.math.roundToInt
@@ -121,13 +120,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.PullToRefresh
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
-import io.github.suqi8.coui.kmp.basic.Icon
 import moe.melody.music.music.CoverSize
 import moe.melody.music.music.CoverOverrideStore
 import androidx.compose.ui.text.font.FontWeight
@@ -140,7 +132,6 @@ import moe.melody.music.music.StreamApi.SearchPlaylist
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.squircle.squircleClip
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -149,7 +140,6 @@ import moe.melody.music.music.StreamApi
 import moe.melody.music.music.SongRecommender
 import moe.melody.music.ui.utils.contentFraction
 import moe.melody.music.ui.utils.songColumns
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -157,7 +147,6 @@ import moe.melody.music.ui.components.CardInfoAction
 import moe.melody.music.ui.components.CardInfoSection
 import moe.melody.music.ui.components.SectionArrowHeading
 import moe.melody.music.music.HomeModule
-import io.github.suqi8.coui.kmp.basic.TextButton
 import moe.melody.music.ui.components.SectionHeading
 import moe.melody.music.ui.components.SectionSpacing
 import moe.melody.music.ui.components.MusicContainerDestination
@@ -167,19 +156,31 @@ import moe.melody.music.music.ArtworkColorCache
 import moe.melody.music.music.trackKey
 import moe.melody.music.ui.theme.artworkCardFallback
 import moe.melody.music.ui.theme.artworkCardSurface
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.squircle.squircleClip
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ListView
-import io.github.suqi8.coui.kmp.icon.extended.Play
-import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Music
-import io.github.suqi8.coui.kmp.icon.extended.Album
 import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.icon.extended.Music
+import moe.melody.music.ui.coui.overscrollOffset
 
 internal val PlayBarTopReserve = 133.dp
 
@@ -226,7 +227,7 @@ fun ExploreScreen(
     contentEndInset: Dp = 0.dp,
     onBackgroundChanged: (Brush?) -> Unit = {},
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val history by MusicLibrary.history.collectAsState()
     val playlists by MusicLibrary.playlists.collectAsState()
     val favorites by MusicLibrary.favorites.collectAsState()
@@ -456,11 +457,11 @@ fun ExploreScreen(
             fun colorAt(index: Int): Color = recommendCovers[recommendSongs[index].trackKey]
                 ?.let { recommendColors[it] } ?: recommendFallback
             val color = lerp(colorAt(from), colorAt(to), position - from)
-            val strength = if (scheme.backgroundWithCard.luminance() > 0.5f) 0.48f else 0.34f
+            val strength = if (scheme.surface.luminance() > 0.5f) 0.48f else 0.34f
             Brush.verticalGradient(
-                0f to lerp(scheme.backgroundWithCard, color, strength),
-                0.6f to lerp(scheme.backgroundWithCard, color, strength * 0.78f),
-                1f to lerp(scheme.backgroundWithCard, color, strength * 0.35f),
+                0f to lerp(scheme.surface, color, strength),
+                0.6f to lerp(scheme.surface, color, strength * 0.78f),
+                1f to lerp(scheme.surface, color, strength * 0.35f),
             )
         }
     }
@@ -528,7 +529,7 @@ fun ExploreScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (pinContent) Modifier.cancelRefreshPush(fullHeightPx) else Modifier)
-                    .overScrollVertical(),
+                    .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset }),
                 contentPadding = PaddingValues(
                     start = contentStartInset,
                     end = contentEndInset,
@@ -994,7 +995,7 @@ internal fun ArtistResultRow(
     pluginId: String,
     onClick: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val followedArtists by MusicLibrary.followedArtists.collectAsState()
     val isFollowed = followedArtists.any { it.name == artist.name && it.pluginId == pluginId }
@@ -1054,7 +1055,7 @@ internal fun ArtistResultRow(
 
 @Composable
 internal fun AlbumResultRow(album: SearchAlbum, onClick: () -> Unit) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1103,7 +1104,7 @@ internal fun PlaylistResultRow(
     onClick: () -> Unit,
     onAdd: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     var fallbackCover by remember(playlist.id) { mutableStateOf("") }
     LaunchedEffect(playlist.id, playlist.cover) {
         fallbackCover = if (playlist.cover.isBlank()) {
@@ -1183,7 +1184,7 @@ internal fun PlaylistResultRow(
 private fun RecommendCardSkeleton(compact: Boolean, active: Boolean, modifier: Modifier = Modifier) {
     val alpha = rememberSkeletonAlpha(active)
     val shape = rememberSquircleShape(28.dp)
-    val background = artworkCardFallback(COUITheme.colorScheme.primary)
+    val background = artworkCardFallback(MiuixTheme.colorScheme.primary)
     Card(
         modifier = modifier.border(1.dp, RecommendCardOutline, shape)
             .semantics { contentDescription = "正在加载推荐歌曲" },
@@ -1546,7 +1547,7 @@ internal fun SearchHistorySection(
     }
     if (!present) return
 
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     val chipBg = scheme.cardPressed
 
@@ -1650,7 +1651,7 @@ internal fun HistoryChip(
     onLongClick: () -> Unit,
     onGone: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(removing) {

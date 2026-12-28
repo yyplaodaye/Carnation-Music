@@ -139,7 +139,7 @@ import moe.melody.music.ui.components.CoverPickerSheet
 import moe.melody.music.ui.components.HyperSheet
 import moe.melody.music.ui.components.LyricPickerSheet
 import moe.melody.music.ui.components.SheetCardAlpha
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.screens.LyricsFontRows
 import moe.melody.music.ui.screens.LyricsHighlightRows
 import moe.melody.music.ui.screens.LyricsPositionRows
@@ -159,16 +159,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.PagerNavigationSpringSpec
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
-import io.github.suqi8.coui.kmp.icon.extended.Favorites
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.Translate
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.Forward
 import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.icon.extended.Forward
+import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
 
 internal object PlayerPagePalette {
     val primary: Color = Color.White
@@ -669,7 +669,7 @@ private fun LyricsSheetCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(COUITheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha)),
+            .background(MiuixTheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha)),
     ) {
         content()
     }
@@ -1294,7 +1294,7 @@ private fun ImmersiveLyricsHeader(
             Text(
                 text = track.artist,
                 color = Color.White.copy(alpha = 0.66f),
-                style = COUITheme.textStyles.bodyS,
+                style = MiuixTheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
@@ -1883,12 +1883,12 @@ private fun PlayerTransport(
                     Text(
                         text = formatDuration(if (radioMode) radioPosition else state.positionMs),
                         color = PageTextSecondary,
-                        style = COUITheme.textStyles.bodyS,
+                        style = MiuixTheme.textStyles.bodyS,
                     )
                     Text(
                         text = formatDuration(progressDurationMs),
                         color = PageTextSecondary,
-                        style = COUITheme.textStyles.bodyS,
+                        style = MiuixTheme.textStyles.bodyS,
                     )
                 }
 
@@ -2158,7 +2158,7 @@ private fun PlayerTitle(
     val density = LocalDensity.current
     val titleFontSize = with(density) { (23.sp.toPx() - 2f).toSp() } * textScale
     val artistFontSize = with(density) {
-        val base = COUITheme.textStyles.bodyS.fontSize
+        val base = MiuixTheme.textStyles.bodyS.fontSize
         if (base == TextUnit.Unspecified) 13.sp else (base.toPx() + 2f).toSp()
     } * textScale
 
@@ -2256,7 +2256,7 @@ private fun PlayerTitle(
                         Text(
                             text = target.artist,
                             color = PageTextSecondary,
-                            style = COUITheme.textStyles.bodyS,
+                            style = MiuixTheme.textStyles.bodyS,
                             fontSize = artistFontSize,
                             textAlign = TextAlign.Start,
                             maxLines = 1,

@@ -71,28 +71,29 @@ import moe.melody.music.ui.utils.IndexedSongs
 import moe.melody.music.ui.utils.LibrarySortKey
 import moe.melody.music.ui.utils.hasAlphabetSections
 import moe.melody.music.ui.utils.songColumns
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardColors
 import io.github.suqi8.coui.kmp.basic.PullToRefresh
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixScrollBehavior
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.AddCircle
+import io.github.suqi8.coui.kmp.icon.extended.CloudFill
+import io.github.suqi8.coui.kmp.icon.extended.Hide
 import io.github.suqi8.coui.kmp.icon.extended.Delete
 import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
 import io.github.suqi8.coui.kmp.icon.extended.FolderFill
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.CloudFill
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.icon.extended.AddCircle
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import moe.melody.music.ui.coui.overscrollOffset
 
 private val LibraryBottomGap = 12.dp
 
@@ -175,7 +176,7 @@ fun LibraryScreen(
     scrollBehavior: ScrollBehavior? = null,
 ) {
     val context = LocalContext.current
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
 
     var tab by remember { mutableIntStateOf(selectedTab) }
@@ -397,7 +398,7 @@ fun LibraryScreen(
         backdrop = rememberPopupBackdrop(),
     )
 
-    val ownScrollBehavior = COUIScrollBehavior()
+    val ownScrollBehavior = MiuixScrollBehavior()
     val resolvedScrollBehavior = scrollBehavior ?: ownScrollBehavior
 
     val pageFade = rememberContentFade(emptyList<Song>())
@@ -509,7 +510,9 @@ fun LibraryScreen(
                             state = pageListState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .overScrollVertical()
+                                .overScrollVertical(onOffsetChanged = { offset ->
+                                    resolvedScrollBehavior.state.overscrollOffset = offset
+                                })
                                 .nestedScroll(resolvedScrollBehavior.nestedScrollConnection)
                                 .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                             contentPadding = PaddingValues(
@@ -719,7 +722,7 @@ private fun LazyListScope.folderPage(
                         },
                         contentDescription = null,
                         modifier = Modifier.padding(end = 10.dp).size(24.dp),
-                        colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
                     )
                 },
             )

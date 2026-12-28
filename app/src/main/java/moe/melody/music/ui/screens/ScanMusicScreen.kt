@@ -50,7 +50,7 @@ import moe.melody.music.music.LocalLibrary
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.ui.components.AppTooltipIconButton
 import moe.melody.music.ui.components.ConfirmDialog
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Button
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -59,9 +59,10 @@ import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.SliderPreference
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Folder
+
 @Composable
 fun ScanMusicScreen(
     onBack: () -> Unit,
@@ -160,13 +161,13 @@ fun ScanMusicScreen(
                             songs.isNotEmpty() -> "共${songs.size}首本地歌曲"
                             else -> "还没有扫描过本地音乐"
                         },
-                        color = COUITheme.colorScheme.labelPrimary,
+                        color = MiuixTheme.colorScheme.labelPrimary,
                         fontSize = 16.sp,
                     )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = scanSummary(songs.size, lastScanAt),
-                            color = COUITheme.colorScheme.labelSecondaryVariant,
+                            color = MiuixTheme.colorScheme.labelSecondaryVariant,
                             fontSize = 13.sp,
                         )
                         Spacer(Modifier.height(14.dp))
@@ -291,7 +292,7 @@ private fun ScanFolderRow(
                     imageVector = COUIIcons.Folder,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
                 )
             }
         },
@@ -300,7 +301,7 @@ private fun ScanFolderRow(
             Text(
                 text = name,
                 modifier = Modifier.weight(1f),
-                color = COUITheme.colorScheme.labelPrimary,
+                color = MiuixTheme.colorScheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -310,7 +311,7 @@ private fun ScanFolderRow(
         }
         Text(
             text = path,
-            color = COUITheme.colorScheme.labelSecondaryVariant,
+            color = MiuixTheme.colorScheme.labelSecondaryVariant,
             fontSize = 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

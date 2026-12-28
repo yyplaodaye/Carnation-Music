@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import moe.melody.music.music.LyricLine
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 private const val InlineLyricVisibleLines = 2
 private val InlineLyricLineHeight = 32.sp
 
@@ -58,7 +59,7 @@ internal fun PlayerInlineLyrics(
     val layoutDirection = LocalLayoutDirection.current
     val lineHeight = InlineLyricLineHeight * textScale
     val rowHeight = with(density) { lineHeight.toDp() }
-    val textStyle = COUITheme.textStyles.bodyM.copy(
+    val textStyle = MiuixTheme.textStyles.bodyM.copy(
         fontSize = 16.sp * textScale,
         lineHeight = lineHeight,
         fontWeight = FontWeight.Medium,

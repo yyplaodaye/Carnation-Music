@@ -53,16 +53,16 @@ import moe.melody.music.music.ListeningTotals
 import moe.melody.music.music.ListeningStats
 import moe.melody.music.music.NetCover
 import moe.melody.music.music.StreamApi
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.cardGlass
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.cardGlass
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
+import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 
 internal fun listeningStreak(stats: ListeningStats, today: LocalDate): Int {
     val dates = stats.allDays.filter { it.durationMs > 0 }.mapTo(hashSetOf()) { it.date }
@@ -110,7 +110,7 @@ internal fun ProfilePeriodNavigator(title: String, canNext: Boolean, onPrevious:
             IconButton(onClick = onNext, enabled = canNext, backgroundColor = Color.Transparent,
                 minWidth = 36.dp, minHeight = 40.dp) {
                 Icon(COUIIcons.ChevronForward, "下一期", Modifier.size(20.dp),
-                    tint = if (canNext) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.disabledNeutral)
+                    tint = if (canNext) MiuixTheme.colorScheme.labelPrimary else MiuixTheme.colorScheme.disabledNeutral)
             }
         }
         trailing?.invoke()
@@ -137,7 +137,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     "日一二三四五六".forEach { day ->
                         Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.Center) {
-                            Text(day.toString(), fontSize = 12.sp, color = COUITheme.colorScheme.labelSecondaryVariant)
+                            Text(day.toString(), fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondaryVariant)
                         }
                     }
                 }
@@ -155,7 +155,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                                         val cover = song?.let { StreamApi.coverUrl(it, CoverSize.SMALL.request) }?.ifBlank { null }
                                         val image = cover != null
                                         Box(Modifier.size(coverSize, coverHeight).clip(RoundedCornerShape(10.dp))
-                                            .background(COUITheme.colorScheme.secondaryContainer)
+                                            .background(MiuixTheme.colorScheme.secondaryContainer)
                                             .clickable(enabled = date <= today) { onDay(date) }
                                             .semantics { contentDescription = "$date，${listeningDuration(duration)}" }) {
                                             if (image) {
@@ -166,7 +166,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                                             }
                                             Text("$number", Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp),
                                                 fontSize = 11.sp, fontWeight = if (date == today) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (image) Color.White else COUITheme.colorScheme.labelSecondaryVariant)
+                                                color = if (image) Color.White else MiuixTheme.colorScheme.labelSecondaryVariant)
                                         }
                                     }
                                 }
@@ -182,7 +182,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProfileMonthSummary(period: ListeningPeriod) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val minutes = period.durationMs.coerceAtLeast(0L) / 60_000L
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp).cardGlass(RoundedCornerShape(24.dp)),
         cornerRadius = 24.dp, insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp), colors = cardGlassColors()) {
@@ -211,9 +211,9 @@ internal fun ProfileMonthSummary(period: ListeningPeriod) {
 private fun ProfileMonthDurationPart(value: String, unit: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(value, Modifier.alignByBaseline(), fontSize = 30.sp, lineHeight = 36.sp,
-            fontWeight = FontWeight.SemiBold, color = COUITheme.colorScheme.labelPrimary)
+            fontWeight = FontWeight.SemiBold, color = MiuixTheme.colorScheme.labelPrimary)
         Text(unit, Modifier.alignByBaseline(), fontSize = 14.sp, lineHeight = 20.sp,
-            color = COUITheme.colorScheme.labelSecondaryVariant)
+            color = MiuixTheme.colorScheme.labelSecondaryVariant)
     }
 }
 
@@ -223,7 +223,7 @@ private fun ProfileMonthMetric(value: String, label: String, modifier: Modifier)
         Text(value, Modifier.fillMaxWidth(), autoSize = TextAutoSize.StepBased(18.sp, 24.sp, 1.sp),
             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Text(label, fontSize = 12.sp, lineHeight = 20.sp,
-            color = COUITheme.colorScheme.labelSecondaryVariant)
+            color = MiuixTheme.colorScheme.labelSecondaryVariant)
     }
 }
 

@@ -48,10 +48,11 @@ import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.screens.LibraryEmptyState
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Album
 import io.github.suqi8.coui.kmp.icon.extended.Close
+
 private val CoverPickerRowHeight = 60.dp
 private val CoverPickerLoadingHeight = 220.dp
 private val CoverPickerEmptyHeight = 120.dp
@@ -66,7 +67,7 @@ fun CoverPickerSheet(
     if (song != null) lastSong = song
     val target = lastSong ?: return
     val haptic = LocalHapticFeedback.current
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val listState = rememberLazyListState()
     var candidates by remember(target.id) { mutableStateOf<List<StreamApi.CoverCandidate>>(emptyList()) }
     var loading by remember(target.id) { mutableStateOf(true) }
@@ -89,10 +90,10 @@ fun CoverPickerSheet(
         startAction = {
             TopBarGlassAction(
                 imageVector = COUIIcons.Close,
-        description = "关闭",
-        onClick = onDismiss,
-        modifier = Modifier.padding(start = 12.dp)
-    )
+                description = "关闭",
+                onClick = onDismiss,
+                modifier = Modifier.padding(start = 12.dp),
+            )
         },
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {

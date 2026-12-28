@@ -25,7 +25,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
 import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.GlassColorBlendMode
+import moe.melody.music.ui.coui.GlassColorLayer
+import moe.melody.music.ui.coui.GlassMaterial
+import moe.melody.music.ui.coui.MiuixTheme
 
 @Stable
 internal class ArtworkBackdropState {
@@ -156,7 +159,7 @@ internal class ArtworkTopBarContrast(
         return ArtworkButtonAppearance(lightIcons = luminance / 49f <= 0.179f)
     }
 
-    // The leading slot has a fixed position in the top bar's collapsed row even when
+    // The leading slot has a fixed position in miuix's collapsed row even when
     // its outer container is expanding or the large title is collapsing.
     fun navigationButtonAppearance(
         topInset: Float,
@@ -255,8 +258,8 @@ internal fun rememberArtworkTopBarContrast(
     }
     val currentPixels = rememberUpdatedState(pixels)
     val currentCanConfirm = rememberUpdatedState(canConfirm)
-    val placeholder = rememberUpdatedState(COUITheme.colorScheme.secondaryContainer)
-    val surface = rememberUpdatedState(COUITheme.colorScheme.backgroundWithCard)
+    val placeholder = rememberUpdatedState(MiuixTheme.colorScheme.secondaryContainer)
+    val surface = rememberUpdatedState(MiuixTheme.colorScheme.surface)
     return remember(backdrop, imageDim) {
         ArtworkTopBarContrast(backdrop, currentPixels, placeholder, imageDim, currentCanConfirm, surface)
     }
@@ -268,7 +271,7 @@ internal fun rememberArtworkStatusBarStyle(contrast: ArtworkTopBarContrast, heig
     val candidate = if (state.confirmed == null) contrast.statusBarStyle(height) else null
     SideEffect { state.confirm(candidate) }
     return state.confirmed ?: candidate
-        ?: ArtworkStatusBarStyle(COUITheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
+        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
 }
 
 @Composable
@@ -303,7 +306,11 @@ internal data class ArtworkButtonAppearance(val lightIcons: Boolean) {
     val surfaceColor: Color get() = if (lightIcons) Color(0xFF15151A) else Color(0xFFF6F6F8)
     val fill: Color get() = surfaceColor.copy(alpha = 0.88f)
 
-    }
+    fun material() = GlassMaterial(
+        blurRadius = 20.dp,
+        first = GlassColorLayer(fill, GlassColorBlendMode.SrcOver),
+    )
+}
 
 @Stable
 internal class ArtworkButtonAppearanceState {

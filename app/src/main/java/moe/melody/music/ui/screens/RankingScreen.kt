@@ -42,11 +42,12 @@ import moe.melody.music.ui.utils.artistAlbumColumns
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Recent
+import moe.melody.music.ui.coui.overscrollOffset
 
 @Composable
 fun RankingScreen(
@@ -104,7 +105,9 @@ fun RankingScreen(
                 columns = GridCells.Fixed(columns),
                 modifier = Modifier
                     .fillMaxSize()
-                    .overScrollVertical()
+                    .overScrollVertical(onOffsetChanged = { offset ->
+                        scrollBehavior?.state?.overscrollOffset = offset
+                    })
                     .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier)
                     .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                 contentPadding = contentPadding,
@@ -131,7 +134,7 @@ internal fun RankingCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val coverShape = remember { RoundedCornerShape(18.dp) }
     val interactionSource = remember { MutableInteractionSource() }
     val bounce = rememberChipBounce(interactionSource)
@@ -179,7 +182,7 @@ internal fun RankingCard(
             text = item.name,
             modifier = Modifier.padding(horizontal = 6.dp),
             color = scheme.labelPrimary,
-            style = COUITheme.textStyles.bodyM,
+            style = MiuixTheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -19,16 +19,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Sort
+
 /** Shared by song ranking and the day timeline so both switches keep the same appearance. */
 @Composable
 internal fun ProfileInlineToggle(label: String, onClickLabel: String, description: String,
     enabled: Boolean = true, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    val color = if (enabled) COUITheme.colorScheme.labelTertiary
-        else COUITheme.colorScheme.labelSecondaryVariant
+    val color = if (enabled) MiuixTheme.colorScheme.labelTertiary
+        else MiuixTheme.colorScheme.labelSecondaryVariant
     Box(Modifier.height(44.dp).clickable(interactionSource = interaction, indication = null,
         enabled = enabled, role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
         .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {

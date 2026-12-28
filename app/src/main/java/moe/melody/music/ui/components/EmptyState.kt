@@ -21,7 +21,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 object EmptyStateSpec {
     val IconSize = 56.dp
 
@@ -49,7 +50,7 @@ fun EmptyStateIcon(
         imageVector = icon,
         contentDescription = null,
         modifier = modifier.size(size),
-        colorFilter = ColorFilter.tint(COUITheme.colorScheme.disabledNeutral),
+        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.disabledNeutral),
     )
 }
 
@@ -58,7 +59,7 @@ fun EmptyStateText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier,
-        color = COUITheme.colorScheme.labelSecondary.copy(alpha = EmptyStateSpec.TextAlpha),
+        color = MiuixTheme.colorScheme.labelSecondary.copy(alpha = EmptyStateSpec.TextAlpha),
         fontSize = EmptyStateSpec.TextSize,
         fontWeight = EmptyStateSpec.TextWeight,
         textAlign = TextAlign.Center,

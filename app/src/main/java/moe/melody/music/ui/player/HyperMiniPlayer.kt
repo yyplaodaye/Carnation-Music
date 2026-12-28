@@ -53,7 +53,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -63,19 +62,19 @@ import moe.melody.music.music.CoverSize
 import moe.melody.music.ui.utils.rememberSetting
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.ui.components.floatingBarGlass
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.BottomDockInset
 import moe.melody.music.ui.utils.BottomFloatingHeight
 import moe.melody.music.ui.utils.BottomFloatingWidthFraction
 import moe.melody.music.ui.GlassCapsule
 import kotlinx.coroutines.launch
+import moe.melody.music.ui.components.floatingBarShadow
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.components.floatingBarShadow
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.ui.graphics.vector.ImageVector
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import androidx.compose.ui.graphics.vector.ImageVector
 
 val MiniPlayerHeight = BottomFloatingHeight
 const val MiniPlayerWidthFraction = BottomFloatingWidthFraction
@@ -393,9 +392,8 @@ internal fun MiniPlayerBarContent(
                 ) { text ->
                     Text(
                         text = text,
-                        color = COUITheme.colorScheme.labelPrimary,
-                        style = COUITheme.textStyles.bodyL,
-                        fontWeight = FontWeight.Normal,
+                        color = MiuixTheme.colorScheme.labelPrimary,
+                        fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (corridorWpx > 0f) Modifier.widthIn(max = corridorDp) else Modifier,
@@ -418,8 +416,8 @@ internal fun MiniPlayerBarContent(
                 ) { text ->
                     Text(
                         text = text,
-                        color = COUITheme.colorScheme.labelSecondaryVariant,
-                        style = COUITheme.textStyles.bodyS,
+                        color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                        style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (corridorWpx > 0f) Modifier.widthIn(max = corridorDp) else Modifier,
@@ -430,7 +428,7 @@ internal fun MiniPlayerBarContent(
         Spacer(Modifier.width(12.dp))
         PlayPauseButton(
             playing = state.isPlaying,
-            tint = COUITheme.colorScheme.labelPrimary,
+            tint = MiuixTheme.colorScheme.labelPrimary,
             boxSize = 36.dp,
             iconSize = 22.dp,
             onClick = { if (touchEnabled) state.togglePlayPause() },
@@ -445,7 +443,8 @@ internal fun MiniPlayerBarContent(
             MiniPlayerControl(
                 imageVector = COUIIcons.Playlist,
                 description = "播放列表",
-                iconSize = 22.dp,
+
+                iconSize = 26.dp,
                 enabled = touchEnabled,
                 onClick = { onOpenQueue() },
             )
@@ -486,14 +485,14 @@ private fun MiniPlayerControl(
                     painter = painterResource(targetRes),
                     contentDescription = description,
                     modifier = Modifier.size(iconSize),
-                    colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
                 )
             } else {
                 Image(
                     imageVector = requireNotNull(imageVector),
                     contentDescription = description,
                     modifier = Modifier.size(iconSize),
-                    colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
                 )
             }
         }

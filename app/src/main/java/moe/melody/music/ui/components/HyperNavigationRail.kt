@@ -1,27 +1,28 @@
 package moe.melody.music.ui.components
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.NavigationRail
-import io.github.suqi8.coui.kmp.basic.NavigationRailItem
 import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.GlassNavigationItem
+import moe.melody.music.ui.coui.GlassNavigationRail
+import moe.melody.music.ui.coui.GlassNavigationRailState
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.Home
 import io.github.suqi8.coui.kmp.icon.extended.Search
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.GridView
 import io.github.suqi8.coui.kmp.icon.extended.Settings
 import io.github.suqi8.coui.kmp.icon.extended.Recent
-import io.github.suqi8.coui.kmp.icon.extended.GridView
-import io.github.suqi8.coui.kmp.icon.extended.ListView
-import moe.melody.music.ui.coui.GlassNavigationRailState
+
+private const val TAB_COUNT = 4
 
 @Composable
 internal fun HyperNavigationRail(
@@ -34,37 +35,48 @@ internal fun HyperNavigationRail(
     backdrop: Backdrop?,
     modifier: Modifier = Modifier,
 ) {
-    val mainTabs = listOf(
-        Triple(COUIIcons.Home, "首页", 0),
-        Triple(COUIIcons.GridView, "曲库", 1),
-        Triple(COUIIcons.Recent, "记录", 2),
-        Triple(COUIIcons.Settings, "设置", 3),
-    )
-    NavigationRail(
-        modifier = modifier,
-        defaultWindowInsetsPadding = true,
-        header = {
-            Box(contentAlignment = Alignment.Center) {
-                IconButton(onClick = { state.expanded = !state.expanded }) {
-                    Icon(
-                        imageVector = if (!state.expanded) COUIIcons.ChevronForward else COUIIcons.ChevronBackward,
-                        contentDescription = if (!state.expanded) "展开导航" else "收起导航",
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+    val melodyIcon = rememberMelodyLogoVector()
+    val tabs = remember(melodyIcon) {
+        listOf(
+            melodyIcon to "首页",
+            COUIIcons.GridView to "曲库",
+            COUIIcons.Recent to "记录",
+            COUIIcons.Settings to "设置",
+            COUIIcons.Search to "搜索",
+        )
+    }
+    val secondary = remember {
+        listOf(
+            COUIIcons.FavoritesFill to "收藏",
+            COUIIcons.ListView to "歌单",
+        )
+    }
+    val items = remember(tabs) {
+        tabs.map { (icon, label) -> GlassNavigationItem(icon = icon, label = label) }
+    }
+    val secondaryItems = remember(secondary) {
+        secondary.map { (icon, label) -> GlassNavigationItem(icon = icon, label = label) }
+    }
+    GlassNavigationRail(
+        items = items,
+        secondaryItems = secondaryItems,
+        selectedIndex = selectedTab,
+        onSelect = { index ->
+            when {
+                index < TAB_COUNT -> onTabSelected(index)
+                index == TAB_COUNT -> onOpenSearch()
+                index == TAB_COUNT + 1 -> onOpenFavorites()
+                else -> onOpenPlaylist()
             }
         },
-    ) {
-        mainTabs.forEach { (icon, label, index) ->
-            NavigationRailItem(
-                selected = selectedTab == index,
-                onClick = { onTabSelected(index) },
-                icon = icon,
-                label = label,
+        backdrop = backdrop,
+        state = state,
+        modifier = modifier
+            .windowInsetsPadding(
+                WindowInsets.statusBarsIgnoringVisibility.only(WindowInsetsSides.Top),
             )
-        }
-        NavigationRailItem(selected = false, onClick = onOpenSearch, icon = COUIIcons.Search, label = "搜索")
-        NavigationRailItem(selected = false, onClick = onOpenFavorites, icon = COUIIcons.FavoritesFill, label = "收藏")
-        NavigationRailItem(selected = false, onClick = onOpenPlaylist, icon = COUIIcons.ListView, label = "歌单")
-    }
+            .consumeWindowInsets(
+                WindowInsets.statusBars.only(WindowInsetsSides.Top),
+            ),
+    )
 }

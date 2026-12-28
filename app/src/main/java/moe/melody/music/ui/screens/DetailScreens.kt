@@ -12,9 +12,6 @@ import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.takeOrElse
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
@@ -49,7 +46,6 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import io.github.suqi8.coui.kmp.basic.Icon
 import moe.melody.music.ui.components.StableTopAppBarInset
 import moe.melody.music.ui.components.stableTopAppBarHorizontalInsets
 import moe.melody.music.ui.components.HyperSheet
@@ -136,7 +132,6 @@ import moe.melody.music.ui.components.rememberArtworkNavigationButtonAppearance
 import moe.melody.music.ui.components.ArtworkTopBarSampleLayout
 import moe.melody.music.ui.components.TopBarIconDefaults
 import moe.melody.music.ui.components.rememberScrollingArtworkTopBarAppearance
-import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
 import moe.melody.music.ui.utils.StatusBarIconAppearance
 import moe.melody.music.ui.components.topBarContentColor
 import moe.melody.music.ui.theme.extractTopBarBackgroundColor
@@ -146,12 +141,12 @@ import moe.melody.music.ui.components.ConfirmDialog
 import moe.melody.music.ui.components.GlassMenuOption
 import moe.melody.music.ui.components.GlassMenuSection
 import moe.melody.music.ui.components.GlassMenuSectionsPopup
-import moe.melody.music.ui.effects.coui.LocalActiveBackdrop
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.LocalActiveBackdrop
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.components.EmptyHint
 import moe.melody.music.ui.components.SelectionAction
 import moe.melody.music.ui.components.SelectionBarState
@@ -161,26 +156,12 @@ import moe.melody.music.ui.components.rememberPlaylistCoverPick
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import moe.melody.music.ui.utils.AlphabetSections
 import moe.melody.music.ui.utils.LibrarySortKey
 import moe.melody.music.ui.utils.LibrarySortTarget
 import moe.melody.music.ui.utils.hasAlphabetSections
 import moe.melody.music.ui.utils.songColumns
 import moe.melody.music.ui.utils.sortedForLibraryIndexed
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import moe.melody.music.ui.coui.GlassTopAppBar
-import io.github.suqi8.coui.kmp.basic.PullToRefresh
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.glassPopupAnchor
-import moe.melody.music.ui.coui.glassPopupAnchorContent
-import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.draw.alpha
@@ -189,24 +170,44 @@ import androidx.compose.ui.graphics.graphicsLayer
 import moe.melody.music.ui.player.BottomBarAreaHeight
 import moe.melody.music.ui.effects.contentFade
 import moe.melody.music.ui.effects.rememberContentFade
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import moe.melody.music.ui.coui.GlassTabRowDefaults
+import moe.melody.music.ui.coui.GlassTopAppBar
+import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import moe.melody.music.ui.coui.MiuixScrollBehavior
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.TopAppBarDefaults
+import moe.melody.music.ui.coui.glassPopupAnchor
+import moe.melody.music.ui.coui.glassPopupAnchorContent
+import moe.melody.music.ui.coui.overScrollVertical
+import moe.melody.music.ui.coui.rememberGlassPopupAnchor
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.AddCircle
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
+import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Hide
 import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.SelectAll
 import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
+import io.github.suqi8.coui.kmp.icon.extended.Add
 import io.github.suqi8.coui.kmp.icon.extended.Music
 import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
 import io.github.suqi8.coui.kmp.icon.extended.FolderFill
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.AddCircle
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
 import io.github.suqi8.coui.kmp.icon.extended.Tune
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
-import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import moe.melody.music.ui.coui.overscrollOffset
 
 private val SecondaryBottomGap = 20.dp
 
@@ -288,7 +289,7 @@ internal fun DetailPage(
 ) {
     val haptic = LocalHapticFeedback.current
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
-    val scrollBehavior = COUIScrollBehavior()
+    val scrollBehavior = MiuixScrollBehavior()
     val density = LocalDensity.current
     val navigationIdle = !LocalNavTransitionScope.current.isRunning
     val heroTitleState = remember(title) { MusicHeroTitleState() }
@@ -308,7 +309,7 @@ internal fun DetailPage(
         rememberArtworkTopBarContrast(backgroundArtwork, imageDim = wallpaperState.dim, canConfirm = navigationIdle)
     } else null
     val surfaceAppearance = if (adaptTopBarToBackground && (hideWallpaper || !wallpaperState.showing)) {
-        ArtworkButtonAppearance(topBarContentColor(COUITheme.colorScheme.backgroundWithCard) == Color.White)
+        ArtworkButtonAppearance(topBarContentColor(MiuixTheme.colorScheme.surface) == Color.White)
     } else null
     val backgroundStatusBarHeight = if (LocalSystemBarsHidden.current) 0f
         else WindowInsets.statusBarsIgnoringVisibility.getTop(density).toFloat()
@@ -492,10 +493,10 @@ internal fun DetailPage(
     val wallpaperBackground = wallpaperTopColor?.let { lerp(it, Color.Black, wallpaperState.dim) }
     val navigationTint = if (adaptTopBarToBackground) {
         surfaceAppearance?.iconColor ?: backgroundStatusBarStyle?.let { ArtworkButtonAppearance(it.lightIcons).iconColor }
-            ?: COUITheme.colorScheme.labelPrimary
+            ?: MiuixTheme.colorScheme.labelPrimary
     } else if (!hideWallpaper && wallpaperState.showing && wallpaperBackground != null) {
         topBarContentColor(wallpaperBackground)
-    } else COUITheme.colorScheme.labelPrimary
+    } else MiuixTheme.colorScheme.labelPrimary
     val navIcon: @Composable () -> Unit = {
         CompositionLocalProvider(LocalTopBarContentColor provides (navigationAppearance?.iconColor
             ?: if (adaptTopBarToBackground) navigationTint else null)) {
@@ -506,18 +507,18 @@ internal fun DetailPage(
                 TopBarSlotGlassButton(onClick = onBack, appearanceOverride = navigationAppearance) {
                     TopBarIcon(
                         imageVector = COUIIcons.ChevronBackward,
-        contentDescription = "返回",
-        tint = navigationAppearance?.iconColor ?: COUITheme.colorScheme.labelPrimary
-    )
+                        contentDescription = "返回",
+                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.labelPrimary,
+                    )
                 }
             },
             selectingContent = {
                 TopBarSlotGlassButton(onClick = { (onExitMultiSelect ?: onBack)() }, appearanceOverride = navigationAppearance) {
                     TopBarIcon(
                         imageVector = COUIIcons.Close,
-        contentDescription = "退出多选",
-        tint = navigationAppearance?.iconColor ?: COUITheme.colorScheme.labelPrimary
-    )
+                        contentDescription = "退出多选",
+                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.labelPrimary,
+                    )
                 }
             },
         )
@@ -579,7 +580,7 @@ internal fun DetailPage(
         ) {
             Color.Transparent
         } else {
-            COUITheme.colorScheme.backgroundWithCard
+            MiuixTheme.colorScheme.surface
         },
         topBar = {
             CompositionLocalProvider(LocalTopBarContentColor provides (scrollingAppearance?.iconColor ?: navigationTint),
@@ -686,7 +687,7 @@ internal fun DetailPage(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .background(COUITheme.colorScheme.backgroundWithCard),
+                            .background(MiuixTheme.colorScheme.surface),
                     )
                     if (!hideWallpaper && wallpaperState.showing && fixedWallpaperBackdrop != null) {
                         Box(
@@ -723,8 +724,8 @@ internal fun DetailPage(
                                         state = pageState,
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .overScrollVertical(isEnabled = { overscrollEnabled }
-    )
+                                            .overScrollVertical(isEnabled = { overscrollEnabled },
+                                                onOffsetChanged = { offset -> scrollBehavior.state.overscrollOffset = offset })
 
                                             .nestedScroll(scrollBehavior.nestedScrollConnection)
                                             .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
@@ -776,8 +777,8 @@ internal fun DetailPage(
                             state = listState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .overScrollVertical(isEnabled = { overscrollEnabled }
-    )
+                                .overScrollVertical(isEnabled = { overscrollEnabled },
+                                    onOffsetChanged = { offset -> scrollBehavior.state.overscrollOffset = offset })
                                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                                 .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                             contentPadding = PaddingValues(
@@ -868,7 +869,7 @@ fun PlaylistDetailScreen(
 
     val listFade = rememberContentFade(songs)
     val shownSongs = listFade.shown
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val pickCover = rememberPlaylistCoverPick()
@@ -958,9 +959,9 @@ fun PlaylistDetailScreen(
         ) {
             TopBarIcon(
                 imageVector = COUIIcons.SelectAll,
-        contentDescription = if (allSelected) "取消全选" else "全选",
-        tint = (if (allSelected) scheme.primary else Color.Unspecified).takeOrElse { COUITheme.colorScheme.labelPrimary }
-    )
+                contentDescription = if (allSelected) "取消全选" else "全选",
+                tint = (if (allSelected) scheme.primary else Color.Unspecified).takeOrElse { MiuixTheme.colorScheme.labelPrimary },
+            )
         }
     }
 
@@ -970,8 +971,8 @@ fun PlaylistDetailScreen(
         TopBarSlotGlassButton(onClick = { onOpenSearch(songs) }) {
             TopBarIcon(
                 imageVector = COUIIcons.Search,
-        contentDescription = "搜索歌单歌曲"
-    )
+                contentDescription = "搜索歌单歌曲",
+            )
         }
     }
 
@@ -987,7 +988,7 @@ fun PlaylistDetailScreen(
             bleedHeader = true,
             hideWallpaper = true,
             activeBackdrop = detailBackdrop,
-            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
+            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             autoHideTitle = true,
             autoHideTitleInWideScreen = true,
             trackHeroTitle = true,
@@ -1144,7 +1145,7 @@ fun FolderSongsScreen(
     val listFade = rememberContentFade(songs)
     val shownSongs = listFade.shown
     val columns = songColumns()
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
 
     var selecting by remember { mutableStateOf(false) }
@@ -1268,10 +1269,10 @@ fun FolderSongsScreen(
             ) {
                 TopBarIcon(
                     imageVector = COUIIcons.Tune,
-        contentDescription = "排序方式",
-        modifier = Modifier.glassPopupAnchorContent(sortAnchor),
-        tint = scheme.labelPrimary
-    )
+                    contentDescription = "排序方式",
+                    modifier = Modifier.glassPopupAnchorContent(sortAnchor),
+                    tint = scheme.labelPrimary,
+                )
             }
         }
     }
@@ -1295,10 +1296,10 @@ fun FolderSongsScreen(
             ) {
                 TopBarIcon(
                     imageVector = COUIIcons.SelectAll,
-        contentDescription = if (allSelected) "取消全选" else "全选",
-        tint = (if (allSelected) scheme.primary else Color.Unspecified)
-                        .takeOrElse { scheme.labelPrimary }
-    )
+                    contentDescription = if (allSelected) "取消全选" else "全选",
+                    tint = (if (allSelected) scheme.primary else Color.Unspecified)
+                        .takeOrElse { scheme.labelPrimary },
+                )
             }
         },
         overlay = {
@@ -1348,14 +1349,14 @@ fun FolderSongsScreen(
                 Text(
                     text = "${songs.size} 首歌曲",
                     color = scheme.labelSecondaryVariant,
-                    style = COUITheme.textStyles.bodyS,
+                    style = MiuixTheme.textStyles.bodyS,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = folderPath,
                     color = scheme.labelSecondaryVariant,
-                    style = COUITheme.textStyles.bodyXS,
+                    style = MiuixTheme.textStyles.bodyXS,
                     maxLines = 1,
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
@@ -1414,9 +1415,9 @@ fun FolderSongsScreen(
         anchorContent = {
             TopBarIcon(
                 imageVector = COUIIcons.Tune,
-        contentDescription = null,
-        tint = scheme.labelPrimary
-    )
+                contentDescription = null,
+                tint = scheme.labelPrimary,
+            )
         },
         backdrop = backdrop,
         onDismiss = { sortExpanded = false },
@@ -1484,7 +1485,7 @@ fun FavoritesScreen(
     val pickCover = rememberPlaylistCoverPick()
     val menuAnchor = rememberGlassPopupAnchor()
     var menuExpanded by remember { mutableStateOf(false) }
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
 
     var selecting by remember { mutableStateOf(false) }
@@ -1565,8 +1566,8 @@ fun FavoritesScreen(
         TopBarSlotGlassButton(onClick = { onOpenSearch(songs) }) {
             TopBarIcon(
                 imageVector = COUIIcons.Search,
-        contentDescription = "搜索收藏歌曲"
-    )
+                contentDescription = "搜索收藏歌曲",
+            )
         }
     }
 
@@ -1583,7 +1584,7 @@ fun FavoritesScreen(
             trackHeroTitle = true,
             hideWallpaper = true,
             activeBackdrop = detailBackdrop,
-            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
+            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             multiSelect = multiSelect,
             selectionCount = selectedIds.size,
             onExitMultiSelect = { exitSelect() },
@@ -1598,10 +1599,10 @@ fun FavoritesScreen(
                 ) {
                     TopBarIcon(
                         imageVector = COUIIcons.SelectAll,
-        contentDescription = if (allSelected) "取消全选" else "全选",
-        tint = (if (allSelected) scheme.primary else Color.Unspecified)
-                            .takeOrElse { scheme.labelPrimary }
-    )
+                        contentDescription = if (allSelected) "取消全选" else "全选",
+                        tint = (if (allSelected) scheme.primary else Color.Unspecified)
+                            .takeOrElse { scheme.labelPrimary },
+                    )
                 }
             },
             header = {
@@ -1859,7 +1860,7 @@ fun AlbumScreen(
             overscrollEnabled = false,
             trackHeroTitle = true,
             hideWallpaper = true, activeBackdrop = detailBackdrop,
-            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
+            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             header = {
                 MusicHeroHeader(
                     cover = cover, title = albumTitle, subtitle = albumArtist,
@@ -1908,7 +1909,7 @@ internal fun AlbumWikiSheet(
     text: String,
     title: String = "专辑简介",
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     HyperSheet(visible = visible, onDismiss = onDismiss, innerScroll = true) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val bottomInset = LocalSheetContentBottomInset.current
@@ -1919,7 +1920,7 @@ internal fun AlbumWikiSheet(
                         text = title,
                         modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
                         color = scheme.labelPrimary,
-                        fontSize = COUITheme.textStyles.headlineS.fontSize,
+                        fontSize = MiuixTheme.textStyles.headlineS.fontSize,
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -1968,7 +1969,7 @@ internal fun EmptyCoverCard(
                 contentDescription = null,
                 modifier = Modifier.size(46.dp),
                 colorFilter = ColorFilter.tint(
-                    COUITheme.colorScheme.labelSecondary.copy(alpha = iconAlpha)
+                    MiuixTheme.colorScheme.labelSecondary.copy(alpha = iconAlpha)
                 ),
             )
         }
@@ -2018,7 +2019,7 @@ fun OnlinePlaylistScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val listState = rememberLazyListState()
 
@@ -2073,7 +2074,7 @@ fun OnlinePlaylistScreen(
             bleedHeader = true,
             hideWallpaper = true,
             activeBackdrop = detailBackdrop,
-            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
+            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             autoHideTitle = true,
             autoHideTitleInWideScreen = true,
             trackHeroTitle = true,

@@ -26,14 +26,14 @@ import moe.melody.music.ui.player.AlbumPaletteExtractor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
 import io.github.suqi8.coui.kmp.nav.core.NavKey
-import io.github.suqi8.coui.kmp.nav.transition.navTransitionSource
 import io.github.suqi8.coui.kmp.nav.transition.NavMotion
 import io.github.suqi8.coui.kmp.nav.transition.NavSettleSpec
 import io.github.suqi8.coui.kmp.nav.transition.NavTransitions
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.nav.transition.navTransitionSource
+import moe.melody.music.ui.coui.MiuixTheme
 
 /** Describes the destination without coupling reusable cards to the activity's route classes. */
 internal data class MusicContainerKey(val type: String, val identity: List<String> = emptyList())
@@ -120,13 +120,13 @@ private fun rememberMusicContainerSurface(cover: String?, fallback: Color): Colo
     return surface ?: if (url != null) Color(0xFF2B2930) else fallback
 }
 
-/** Record only the visible card surface; Navigation container owns capture, expansion, return and cleanup. */
+/** Record only the visible card surface; Miuix owns its capture, expansion, return and cleanup. */
 @Composable
 internal fun Modifier.musicContainerSource(
     destination: MusicContainerDestination,
     sourceKey: String,
     cornerRadius: Dp = 20.dp,
-    containerColor: Color = COUITheme.colorScheme.backgroundWithCard,
+    containerColor: Color = MiuixTheme.colorScheme.surface,
     shape: Shape? = null,
     enabled: Boolean = true,
     previewCover: String? = null,
@@ -145,7 +145,7 @@ internal fun Modifier.musicContainerSource(
         shape = outline, sourceKey = sourceKey).graphicsLayer {
         this.shape = outline
         clip = true
-        // Confine backdrop/blur child layers to the card before the container transition retains its drawing.
+        // Confine backdrop/blur child layers to the card before Miuix retains its drawing.
         compositingStrategy = CompositingStrategy.Offscreen
     }
 }

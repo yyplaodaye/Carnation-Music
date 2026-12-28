@@ -4,7 +4,12 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,21 +19,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlinx.coroutines.launch
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.ShizukuPermissionHelper
 import moe.melody.music.music.SuperIslandLyricBridge
+import moe.melody.music.ui.basic.OverlayDropdownMenu
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
 
 @Composable
 fun LabSettingsScreen(
@@ -48,11 +54,12 @@ fun LabSettingsScreen(
         }
     }
 
+    val dropdownBackdrop = backdrop
+
     DetailPage(
         title = "实验室",
         onBack = onBack,
         backdrop = backdrop,
-        listModifier = Modifier.background(COUITheme.colorScheme.backgroundWithCard),
         header = {},
     ) {
         item {
@@ -62,68 +69,73 @@ fun LabSettingsScreen(
                     .padding(start = 12.dp, end = 12.dp, top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CouiSettingsSection {
-                    item {
+                SettingsSection {
+                    SwitchPreference(
+                        title = "实时通知歌词",
+                        summary = "调用 Android 实时通知机制，在状态栏以实时通知/信息岛的方式显示歌词，此功能对 Android 16 及以上系统有效",
+                        checked = settings.liveLyricNotification,
+                        onCheckedChange = { enabled ->
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            if (!enabled) {
+                                MusicLibrary.setLiveLyricNotification(false)
+                                return@SwitchPreference
+                            }
+                            val granted = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS,
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (granted) {
+                                MusicLibrary.setLiveLyricNotification(true)
+                            } else {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
+                    )
+                    AnimatedVisibility(
+                        visible = settings.liveLyricNotification,
+                        modifier = Modifier.fillMaxWidth(),
+                        enter = fadeIn(tween(200)) + expandVertically(tween(240), expandFrom = Alignment.Top),
+                        exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
+                    ) {
                         SwitchPreference(
-                            title = "实时通知歌词",
-                            summary = "调用 Android 实时通知机制，在状态栏以实时通知/信息岛的方式显示歌词，此功能对 Android 16 及以上系统有效",
-                            checked = settings.liveLyricNotification,
-                            onCheckedChange = { enabled ->
+                            title = "显示翻译",
+                            checked = settings.liveLyricNotificationTranslation,
+                            enabled = settings.showLyricsTranslation,
+                            onCheckedChange = {
                                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                if (!enabled) {
-                                    MusicLibrary.setLiveLyricNotification(false)
-                                    return@SwitchPreference
-                                }
-                                val granted = ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.POST_NOTIFICATIONS,
-                                ) == PackageManager.PERMISSION_GRANTED
-                                if (granted) {
-                                    MusicLibrary.setLiveLyricNotification(true)
-                                } else {
-                                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                }
+                                MusicLibrary.setLiveLyricNotificationTranslation(it)
                             },
                         )
-                    }
-                    if (settings.liveLyricNotification) {
-                        item(key = "live_lyric_translation") {
-                            SwitchPreference(
-                                title = "显示翻译",
-                                checked = settings.liveLyricNotificationTranslation,
-                                enabled = settings.showLyricsTranslation,
-                                onCheckedChange = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                    MusicLibrary.setLiveLyricNotificationTranslation(it)
-                                },
-                            )
-                        }
                     }
                 }
 
-                CouiSettingsSection {
-                    item {
-                        SwitchPreference(
-                            title = "小米超级岛歌词",
-                            summary = "通过 Shizuku 临时阻断小米服务框架，实现在小米设备上显示焦点歌词，在小米澎湃OS3及更高版本上可在状态栏实时预览歌词",
-                            checked = settings.xiaomiSuperIslandEnabled,
-                            onCheckedChange = { enabled ->
-                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                if (!enabled) {
-                                    MusicLibrary.setXiaomiSuperIslandEnabled(false)
-                                    return@SwitchPreference
-                                }
-                                scope.launch {
-                                    val granted = ShizukuPermissionHelper.ensurePermission()
-                                    MusicLibrary.setXiaomiSuperIslandEnabled(granted)
-                                }
-                            },
-                        )
-                    }
-                    if (settings.xiaomiSuperIslandEnabled) {
-                        item(key = "super_island_mode") {
-                            CouiDropdownMenu(
+                SettingsSection {
+                    SwitchPreference(
+                        title = "小米超级岛歌词",
+                        summary = "通过 Shizuku 临时阻断小米服务框架，实现在小米设备上显示焦点歌词，在小米澎湃OS3及更高版本上可在状态栏实时预览歌词",
+                        checked = settings.xiaomiSuperIslandEnabled,
+                        onCheckedChange = { enabled ->
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            if (!enabled) {
+                                MusicLibrary.setXiaomiSuperIslandEnabled(false)
+                                return@SwitchPreference
+                            }
+                            scope.launch {
+                                val granted = ShizukuPermissionHelper.ensurePermission()
+                                MusicLibrary.setXiaomiSuperIslandEnabled(granted)
+                            }
+                        },
+                    )
+                    AnimatedVisibility(
+                        visible = settings.xiaomiSuperIslandEnabled,
+                        modifier = Modifier.fillMaxWidth(),
+                        enter = fadeIn(tween(200)) + expandVertically(tween(240), expandFrom = Alignment.Top),
+                        exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
+                    ) {
+                        Column {
+                            OverlayDropdownMenu(
                                 title = "歌词显示方式",
+                                backdrop = dropdownBackdrop,
                                 entry = remember(settings.xiaomiSuperIslandMode) {
                                     DropdownEntry(
                                         items = listOf(
@@ -155,8 +167,6 @@ fun LabSettingsScreen(
                                     )
                                 },
                             )
-                        }
-                        item(key = "super_island_cover") {
                             SwitchPreference(
                                 title = "在超级岛显示封面",
                                 checked = settings.xiaomiSuperIslandCover,
@@ -165,8 +175,6 @@ fun LabSettingsScreen(
                                     MusicLibrary.setXiaomiSuperIslandCover(it)
                                 },
                             )
-                        }
-                        item(key = "super_island_theme_color") {
                             SwitchPreference(
                                 title = "歌词主题色",
                                 summary = "根据专辑封面的颜色适配歌词颜色",

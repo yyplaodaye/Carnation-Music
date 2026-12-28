@@ -20,10 +20,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import moe.melody.music.music.WallpaperManager
 import moe.melody.music.ui.components.ConfirmDialog
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
 import kotlinx.coroutines.launch
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.BasicComponentDefaults
@@ -32,8 +32,8 @@ import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.SliderPreference
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.foundation.shape.RoundedCornerShape
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 fun WallpaperScreen(
     onBack: () -> Unit,
@@ -43,7 +43,7 @@ fun WallpaperScreen(
     val scope = rememberCoroutineScope()
     val state by WallpaperManager.state.collectAsState()
     val cardShape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(

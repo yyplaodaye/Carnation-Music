@@ -18,7 +18,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.ui.basic.OverlayDropdownMenu
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import io.github.suqi8.coui.kmp.basic.DropdownEntry

@@ -42,8 +42,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.TopAppBarDefaults
+
 private val ExpandedBarHorizontalPadding = 12.dp
 
 private val ExpandedTitleBlurRadius = 8.dp
@@ -117,9 +118,9 @@ fun GlassExpandedTopBar(
                         null
                     }
                 },
-                color = COUITheme.colorScheme.labelPrimary,
+                color = MiuixTheme.colorScheme.labelPrimary,
 
-                fontSize = COUITheme.textStyles.headlineM.fontSize,
+                fontSize = MiuixTheme.textStyles.headlineM.fontSize,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -137,8 +138,8 @@ fun GlassExpandedTopBar(
         val leading = measurables[0].measure(loose)
         val trailing = measurables[1].measure(loose)
 
-        val spacing = 12.dp.roundToPx()
-        val titlePadding = 16.dp.roundToPx()
+        val spacing = TopAppBarDefaults.TitleControlSpacing.roundToPx()
+        val titlePadding = TopAppBarDefaults.TitlePadding.roundToPx()
         val start = leading.width + if (leading.width > 0) spacing else titlePadding
         val end = constraints.maxWidth - trailing.width -
             if (trailing.width > 0) spacing else titlePadding

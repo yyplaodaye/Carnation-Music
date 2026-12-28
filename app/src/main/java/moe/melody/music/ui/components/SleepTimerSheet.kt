@@ -42,15 +42,16 @@ import io.github.suqi8.coui.kmp.basic.NumberPickerDefaults
 import io.github.suqi8.coui.kmp.basic.Switch
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.foundation.shape.RoundedCornerShape
-import io.github.suqi8.coui.kmp.basic.CardDefaults
+import moe.melody.music.ui.coui.GlassCardDefaults
+import moe.melody.music.ui.coui.GlassShape
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 fun SleepTimerSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val timerState by SleepTimer.state.collectAsState()
     val active = timerState.active
 
@@ -109,7 +110,7 @@ fun SleepTimerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(cardHeight)
-                    .clip(RoundedCornerShape(io.github.suqi8.coui.kmp.basic.CardDefaults.CornerRadius))
+                    .clip(GlassShape(GlassCardDefaults.CornerRadius))
                     .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
             ) {
                 Row(
@@ -171,7 +172,7 @@ fun SleepTimerSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(io.github.suqi8.coui.kmp.basic.CardDefaults.CornerRadius))
+                    .clip(GlassShape(GlassCardDefaults.CornerRadius))
                     .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,

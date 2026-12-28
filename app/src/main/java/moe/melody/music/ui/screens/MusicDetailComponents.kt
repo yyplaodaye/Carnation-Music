@@ -74,9 +74,9 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackCoverSize
 import moe.melody.music.ui.components.rememberSkeletonAlpha
 import moe.melody.music.ui.player.ShuffleIcon
-import moe.melody.music.ui.effects.coui.LocalActiveBackdrop
-import moe.melody.music.ui.effects.coui.LocalCardGlassStyle
-import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.miuix.LocalActiveBackdrop
+import moe.melody.music.ui.effects.miuix.LocalCardGlassStyle
+import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.theme.artworkCardFallback
 import moe.melody.music.ui.theme.artworkCardSurface
 import moe.melody.music.ui.utils.isAppDarkTheme
@@ -85,13 +85,14 @@ import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.Colors
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
-import io.github.suqi8.coui.kmp.icon.extended.Info
 import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.Info
+
 internal class MusicHeroTitleState {
     var titleBottomY by mutableFloatStateOf(Float.NaN)
     var topBarBottomY by mutableFloatStateOf(Float.NaN)
@@ -126,20 +127,16 @@ internal fun MusicDetailTheme(cover: String?, useCardBackground: Boolean = false
     // Landscape shelves use the same pale-pixel filtering and surface rule
     // as the "猜你想听" recommendation cards.
     val cardBackground = dominant?.let(::artworkCardSurface)
-        ?: artworkCardFallback(COUITheme.colorScheme.primary)
+        ?: artworkCardFallback(MiuixTheme.colorScheme.primary)
     val dark = if (useCardBackground) cardBackground.luminance() <= 0.179f
         else dominant?.let { it.luminance() < 0.38f } ?: appDark
     val targetColors = remember(artwork?.palette, dark, useCardBackground, cardBackground) {
         val base = albumControlColors(artwork?.palette, dark)
-        val surface = if (useCardBackground) cardBackground else dominant?.let(::musicArtworkSurface) ?: base.backgroundWithCard
-        base.copy(
-            background = surface,
-            backgroundWithCard = surface,
-            surface = surface,
+        val surface = if (useCardBackground) cardBackground else dominant?.let(::musicArtworkSurface) ?: base.surface
+        base.copy(background = surface, surface = surface,
             primary = if (useCardBackground) base.labelPrimary else base.primary,
             cardBackground = lerp(surface, if (dark) Color.White else Color.Black, 0.08f),
-            divider = base.labelPrimary.copy(alpha = 0.12f),
-        )
+            divider = base.labelPrimary.copy(alpha = 0.12f))
     }
     // Artwork may arrive during expansion; blend its palette instead of flashing
     // between the application's surface and a light/dark album surface.
@@ -152,13 +149,14 @@ internal fun MusicDetailTheme(cover: String?, useCardBackground: Boolean = false
         }
     }
     val cardStyle = rememberUpdatedState(albumControlCardStyle(dark))
-    val detailBackdrop = rememberLayerBackdrop(backgroundColor = colors.backgroundWithCard)
-    CompositionLocalProvider(
+    val detailBackdrop = rememberLayerBackdrop(backgroundColor = colors.surface)
+    io.github.suqi8.coui.kmp.theme.COUITheme(colors = colors) {
+CompositionLocalProvider(
         LocalCardGlassStyle provides cardStyle,
         LocalActiveBackdrop provides detailBackdrop,
-    ) {
-        io.github.suqi8.coui.kmp.theme.COUITheme(colors = colors) { content(colors, detailBackdrop) }
-    }
+    ) { content(colors, detailBackdrop) }
+
+}
 }
 
 @Composable
@@ -181,7 +179,7 @@ internal fun MusicHeroHeader(
     selectedActionColor: Color = FavoriteHeartRed,
     loading: Boolean = false,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val titleState = LocalMusicHeroTitleState.current
     val artworkState = titleState?.artwork
     androidx.compose.runtime.SideEffect {
@@ -227,7 +225,7 @@ internal fun MusicHeroHeader(
                     } })
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
                     0f to Color.Transparent, 0.44f to Color.Transparent,
-                    0.78f to scheme.backgroundWithCard.copy(alpha = 0.70f), 1f to scheme.backgroundWithCard,
+                    0.78f to scheme.surface.copy(alpha = 0.70f), 1f to scheme.surface,
                 )))
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = MusicDetailHeroInset, vertical = 10.dp),
@@ -270,9 +268,9 @@ internal fun MusicHeroHeader(
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(ImageVector.vectorResource(R.drawable.ic_player_play), contentDescription = "播放全部",
-                    modifier = Modifier.size(24.dp), tint = scheme.backgroundWithCard)
+                    modifier = Modifier.size(24.dp), tint = scheme.surface)
                 if (!artistMode) Text("播放", modifier = Modifier.padding(start = 8.dp),
-                    color = scheme.backgroundWithCard, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    color = scheme.surface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             MusicDetailCircle(actionIcon, actionDescription, onAction,
                 modifier = actionModifier, iconModifier = actionIconModifier, selected = selected, enabled = actionEnabled,
@@ -324,10 +322,10 @@ internal fun MusicTrackRowSkeleton(columns: Int, row: Int = 0, horizontalInset: 
 
 @Composable
 private fun MusicDescriptionPreview(description: String, onMore: (() -> Unit)?) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val preview = remember(description) { description.trim().replace(Regex("\\s+"), " ") }
-    val style = COUITheme.textStyles.bodyM.copy(
+    val style = MiuixTheme.textStyles.bodyM.copy(
         color = scheme.labelSecondary, fontSize = 14.sp, lineHeight = 21.sp,
     )
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = MusicDetailContentInset)) {
@@ -376,7 +374,7 @@ private fun MusicDetailCircle(
         .chipBounce(bounce).cardGlass(CircleShape).clip(CircleShape)
         .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center) {
-        val tint = if (selected) selectedColor else COUITheme.colorScheme.labelPrimary.copy(alpha = if (enabled) 1f else 0.4f)
+        val tint = if (selected) selectedColor else MiuixTheme.colorScheme.labelPrimary.copy(alpha = if (enabled) 1f else 0.4f)
         Icon(imageVector, contentDescription = description, modifier = iconModifier.size(24.dp), tint = tint)
     }
 }

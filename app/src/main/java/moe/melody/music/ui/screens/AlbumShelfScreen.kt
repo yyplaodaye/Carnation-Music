@@ -72,10 +72,11 @@ import moe.melody.music.ui.components.trackRowPressFeedback
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.More
 import io.github.suqi8.coui.kmp.icon.extended.Layers
+
 private const val AlbumShelfVisibleTrackCount = 5
 private val AlbumShelfTrackHorizontalPadding = 12.dp
 
@@ -121,7 +122,8 @@ fun AlbumShelfScreen(
         albumControlColors(artwork?.palette, dark = surface.luminance() < 0.25f)
             .copy(background = surface, surface = surface)
     }
-    CompositionLocalProvider(LocalSystemBarsHidden provides true) {
+    io.github.suqi8.coui.kmp.theme.COUITheme(colors = colors) {
+CompositionLocalProvider( LocalSystemBarsHidden provides true) {
         BoxWithConstraints(
             Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -159,6 +161,8 @@ fun AlbumShelfScreen(
             }
         }
     }
+
+}
 }
 
 @Composable
@@ -204,7 +208,7 @@ private fun AlbumShelfTracks(
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Text(if (loading) "正在加载歌曲" else if (failed) "歌曲加载失败" else "暂无歌曲",
-                color = COUITheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.labelSecondary)
             if (failed) TextButton("重试", onClick = { reload++ })
         }
     } else {
@@ -220,7 +224,7 @@ private fun AlbumShelfTracks(
         val density = LocalDensity.current
         val listState = rememberLazyListState()
         val flingBehavior = rememberSnapFlingBehavior(listState, snapPosition = SnapPosition.Start)
-        val numberStyle = COUITheme.textStyles.bodyL.copy(
+        val numberStyle = MiuixTheme.textStyles.bodyL.copy(
             fontSize = 14.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium,
@@ -300,7 +304,7 @@ private fun AlbumShelfTrackRow(
     onTextHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier.fillMaxWidth().semantics { selected = current }

@@ -1,7 +1,6 @@
 package moe.melody.music.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,24 +8,42 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.theme.rememberDynamicColorEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.GlassMaterial
+import moe.melody.music.ui.coui.GlassNavigationBarDefaults
+import moe.melody.music.ui.coui.GlassShape
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.glassPanel
 
 @Composable
-internal fun hyperSurfaceColor(): Color = COUITheme.colorScheme.cardBackground
+internal fun hyperSurfaceColor(): Color {
+    val isLightTheme = !isAppDarkTheme()
+
+    if (rememberDynamicColorEnabled()) return MiuixTheme.colorScheme.cardBackground
+    return if (isLightTheme) Color(0xFFFFFFFF).copy(0.88f) else Color(0xFF121212).copy(0.84f)
+}
 
 @Composable
 internal fun Modifier.floatingBarGlass(
     backdrop: Backdrop?,
-    shape: Shape,
+    shape: GlassShape,
     enabled: Boolean,
-): Modifier = this
-    .clip(shape)
-    .background(hyperSurfaceColor())
-    
+): Modifier {
+    val material: GlassMaterial = GlassNavigationBarDefaults.material()
+    return this.glassPanel(
+        backdrop = if (enabled) backdrop else null,
+        shape = shape,
+        alpha = 1f,
+        material = material,
+        stroke = GlassNavigationBarDefaults.stroke(),
+        shadow = null,
+        shading = false,
+        fallback = Modifier.clip(shape).background(hyperSurfaceColor().copy(alpha = 1f)),
+    )
+}
 
 @Composable
 internal fun Modifier.floatingBarShadow(alphaScale: Float = 1f): Modifier {

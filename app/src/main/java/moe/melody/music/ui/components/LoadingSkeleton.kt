@@ -18,7 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 internal fun rememberSkeletonAlpha(active: Boolean = true): State<Float> {
     val motionEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
@@ -33,5 +34,5 @@ internal fun rememberSkeletonAlpha(active: Boolean = true): State<Float> {
 @Composable
 internal fun SkeletonBlock(modifier: Modifier, alpha: State<Float>, corner: Dp = 8.dp) {
     Box(modifier.graphicsLayer { this.alpha = alpha.value }
-        .background(COUITheme.colorScheme.labelPrimary.copy(alpha = 0.12f), RoundedCornerShape(corner)))
+        .background(MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.12f), RoundedCornerShape(corner)))
 }

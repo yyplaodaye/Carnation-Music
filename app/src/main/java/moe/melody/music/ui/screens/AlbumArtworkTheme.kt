@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import moe.melody.music.music.CoverLoader
 import moe.melody.music.music.ArtworkColorCache
 import moe.melody.music.music.CoverSize
-import moe.melody.music.ui.effects.coui.CardGlassStyle
+import moe.melody.music.ui.effects.miuix.CardGlassStyle
 import moe.melody.music.ui.player.AlbumPalette
 import io.github.suqi8.coui.kmp.theme.Colors
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
@@ -59,41 +59,80 @@ internal fun albumControlColors(palette: AlbumPalette?, dark: Boolean): Colors {
     val accentRaw = palette?.accent ?: base.primary
     val primary = if (dark) accentRaw else lerp(accentRaw, Color.Black, 0.22f)
     val dominant = palette?.dominant ?: accentRaw
-    val background = if (dark) lerp(base.background, dominant, 0.08f) else lerp(base.background, dominant, 0.05f)
-    val cardBg = if (dark) lerp(base.cardBackground, dominant, 0.15f) else lerp(base.cardBackground, dominant, 0.10f)
-    val card = if (dark) lerp(base.card, dominant, 0.18f) else lerp(base.card, dominant, 0.12f)
-    val cardPressed = if (dark) lerp(base.cardPressed, dominant, 0.18f) else lerp(base.cardPressed, dominant, 0.12f)
-    val surface = if (dark) lerp(base.surface, dominant, 0.12f) else lerp(base.surface, dominant, 0.08f)
+    val surface = if (dark) {
+        lerp(base.surface, dominant, 0.08f)
+    } else {
+        lerp(base.surface, dominant, 0.05f)
+    }
+    val surfaceVariant = if (dark) {
+        lerp(base.card, dominant, 0.18f)
+    } else {
+        lerp(base.card, dominant, 0.12f)
+    }
+    val surfaceContainer = if (dark) {
+        lerp(base.cardBackground, dominant, 0.15f)
+    } else {
+        lerp(base.cardBackground, dominant, 0.10f)
+    }
+    val surfaceContainerHigh = if (dark) {
+        lerp(base.cardPressed, dominant, 0.18f)
+    } else {
+        lerp(base.cardPressed, dominant, 0.12f)
+    }
+    val surfaceContainerHighest = if (dark) {
+        lerp(base.surfaceContainerHighest, dominant, 0.22f)
+    } else {
+        lerp(base.surfaceContainerHighest, dominant, 0.14f)
+    }
     val onAccent = if (primary.luminance() > 0.55f) Color.Black else Color.White
-    val secondaryBtn = if (dark) lerp(primary, cardBg, 0.38f) else lerp(primary, background, 0.36f)
-    val secondaryContainer = if (dark) lerp(dominant, cardBg, 0.60f) else lerp(dominant, Color.White, 0.74f)
+    val primaryContainer = if (dark) {
+        lerp(primary, surfaceContainer, 0.58f)
+    } else {
+        lerp(primary, Color.White, 0.80f)
+    }
+    val secondary = if (dark) {
+        lerp(primary, surfaceContainer, 0.38f)
+    } else {
+        lerp(primary, surface, 0.36f)
+    }
+    val secondaryContainer = if (dark) {
+        lerp(dominant, surfaceContainer, 0.60f)
+    } else {
+        lerp(dominant, Color.White, 0.74f)
+    }
+    val tertiaryContainer = if (dark) {
+        lerp(primary, surface, 0.68f)
+    } else {
+        lerp(primary, Color.White, 0.82f)
+    }
+
     return base.copy(
         primary = primary,
         onPrimary = onAccent,
-        primaryText = primary,
         labelOnColor = onAccent,
-        labelTertiary = primary,
-        disable = lerp(primary, background, 0.62f),
-        secondary = secondaryBtn.copy(alpha = 0.22f),
-        secondaryButton = secondaryBtn,
-        secondaryVariant = lerp(secondaryBtn, Color.Black, 0.14f),
+        disable = lerp(primary, surface, 0.62f),
+        disabledOnPrimaryButton = lerp(primary, surface, 0.85f),
+        containerTheme = primaryContainer,
+        secondary = secondary,
+        labelPrimary = Color.White,
+        secondaryVariant = lerp(secondary, Color.Black, 0.14f),
         secondaryContainer = secondaryContainer,
-        containerTheme = primary,
-        containerThemeHalftone = primary.copy(alpha = 0.15f),
-        background = background,
-        backgroundWithCard = background,
-        cardBackground = cardBg,
-        card = card,
-        cardPressed = cardPressed,
+        cardBackground = lerp(secondaryContainer, surface, 0.35f),
+        primaryText = primary,
+        card = lerp(tertiaryContainer, surface, 0.35f),
+        background = surface,
+        labelSecondary = base.labelSecondary,
         surface = surface,
-        surfaceWithCard = surface,
+        labelSecondaryVariant = base.labelSecondaryVariant,
+        labelTertiary = base.labelTertiary,
+        disabledNeutral = base.disabledNeutral,
+        cardPressed = surfaceContainerHigh,
+        surfaceContainerHighest = surfaceContainerHighest,
         outline = lerp(base.outline, dominant, 0.20f),
         divider = lerp(base.divider, dominant, 0.12f),
         sliderBackground = lerp(base.sliderBackground, dominant, 0.15f),
     )
 }
-
-
 
 internal fun albumControlCardStyle(dark: Boolean): CardGlassStyle = CardGlassStyle(
     enabled = true,

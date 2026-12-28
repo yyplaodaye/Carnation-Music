@@ -17,7 +17,8 @@ import moe.melody.music.music.ListeningPeriod
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardDefaults
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProfileTasteCard(period: ListeningPeriod) {
@@ -38,8 +39,8 @@ internal fun ProfileTasteCard(period: ListeningPeriod) {
 
 @Composable
 private fun ProfileArtistTasteChip(artist: ListeningArtist, percentage: Long) {
-    val background = COUITheme.colorScheme.secondaryContainer
-    val foreground = COUITheme.colorScheme.labelPrimary
+    val background = MiuixTheme.colorScheme.secondaryContainer
+    val foreground = MiuixTheme.colorScheme.labelPrimary
     Card(cornerRadius = 20.dp, insideMargin = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
         colors = CardDefaults.defaultColors(color = background, contentColor = foreground)) {
         Text("${artist.name} $percentage%", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = foreground)

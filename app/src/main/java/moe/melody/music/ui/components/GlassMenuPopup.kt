@@ -1,18 +1,35 @@
 package moe.melody.music.ui.components
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.vector.ImageVector
-import io.github.suqi8.coui.kmp.basic.DropdownGroupDivider
-import io.github.suqi8.coui.kmp.basic.DropdownHeaderItem
-import io.github.suqi8.coui.kmp.blur.Backdrop
 import kotlinx.coroutines.delay
-import moe.melody.music.ui.coui.CouiAnchorMenuPopup
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.GlassIconDropdownMenu
 import moe.melody.music.ui.coui.GlassPopupAnchor
+import moe.melody.music.ui.coui.GlassPopupDefaults
 import moe.melody.music.ui.coui.GlassPopupItem
+import moe.melody.music.ui.coui.GlassTransformPopup
+import moe.melody.music.ui.coui.PopupLayout
 
 internal data class GlassMenuEntry(
     val label: String,
@@ -25,7 +42,6 @@ internal data class GlassMenuOption(
     val icon: ImageVector? = null,
     val selected: Boolean = false,
     val submenu: List<GlassMenuSection> = emptyList(),
-    val alert: Boolean = label.startsWith("删除"),
     val onClick: () -> Unit = {},
 )
 
@@ -36,13 +52,65 @@ internal fun GlassMenuPopup(
     expanded: Boolean,
     anchor: GlassPopupAnchor,
     anchorContent: @Composable () -> Unit,
-    backdrop: Backdrop? = null,
+    backdrop: Backdrop?,
     onDismiss: () -> Unit,
     items: List<GlassMenuEntry>,
 ) {
-    CouiAnchorMenuPopup(anchor = anchor, show = expanded, onDismiss = onDismiss) {
+    val mounted = rememberPopupMounted(expanded)
+    if (!mounted.value) return
+
+    val advanced = LocalAdvancedMaterialEnabled.current
+
+    PopupLayout(
+        visible = mounted,
+        enableWindowDim = false,
+        enableBackHandler = false,
+        enterTransition = EnterTransition.None,
+        exitTransition = ExitTransition.None,
+        renderInRootScaffold = true,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GlassMenuTransformContent(
+                expanded = expanded,
+                anchor = anchor,
+                anchorContent = anchorContent,
+                backdrop = backdrop?.takeIf { advanced },
+                onDismiss = onDismiss,
+                items = items,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.GlassMenuTransformContent(
+    expanded: Boolean,
+    anchor: GlassPopupAnchor,
+    anchorContent: @Composable () -> Unit,
+    backdrop: Backdrop?,
+    onDismiss: () -> Unit,
+    items: List<GlassMenuEntry>,
+) {
+    val haptic = LocalHapticFeedback.current
+    val show = rememberMenuShow(expanded)
+
+    GlassTransformPopup(
+        show = show.value,
+        onDismissRequest = onDismiss,
+        anchor = anchor,
+        backdrop = backdrop,
+        anchorContent = anchorContent,
+    ) {
         items.forEach { item ->
-            GlassPopupItem(text = item.label, icon = item.icon, onClick = item.onClick)
+            GlassPopupItem(
+                text = item.label,
+                icon = item.icon,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onDismiss()
+                    item.onClick()
+                },
+            )
         }
     }
 }
@@ -52,53 +120,113 @@ internal fun GlassMenuSectionsPopup(
     expanded: Boolean,
     anchor: GlassPopupAnchor,
     anchorContent: @Composable () -> Unit,
-    backdrop: Backdrop? = null,
+    backdrop: Backdrop?,
     onDismiss: () -> Unit,
     sections: List<GlassMenuSection>,
 ) {
-    CouiAnchorMenuPopup(anchor = anchor, show = expanded, onDismiss = onDismiss) {
-        RenderMenuSections(sections)
+    val mounted = rememberPopupMounted(expanded)
+    if (!mounted.value) return
+
+    val advanced = LocalAdvancedMaterialEnabled.current
+
+    PopupLayout(
+        visible = mounted,
+        enableWindowDim = false,
+        enableBackHandler = false,
+        enterTransition = EnterTransition.None,
+        exitTransition = ExitTransition.None,
+        renderInRootScaffold = true,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GlassMenuSectionsContent(
+                expanded = expanded,
+                anchor = anchor,
+                anchorContent = anchorContent,
+                backdrop = backdrop?.takeIf { advanced },
+                onDismiss = onDismiss,
+                sections = sections,
+            )
+        }
     }
 }
 
 @Composable
-private fun RenderMenuSections(sections: List<GlassMenuSection>) {
-    val nonEmpty = sections.filter { it.options.isNotEmpty() }
-    val totalItems = nonEmpty.sumOf { it.options.size }
-    val showDividers = totalItems >= 3 && nonEmpty.size > 1
-
-    nonEmpty.forEachIndexed { sectionIndex, section ->
-        val hasAnyIcon = section.options.any { it.icon != null }
-        section.options.forEach { option ->
-            if (option.submenu.isNotEmpty()) {
-                DropdownHeaderItem(option.label)
-                option.submenu.forEach { sub ->
-                    sub.options.forEach { subOption ->
-                        GlassPopupItem(
-                            text = subOption.label,
-                            icon = subOption.icon,
-                            selected = subOption.selected,
-                            alert = subOption.alert,
-                            reserveIconSlot = sub.options.any { it.icon != null },
-                            onClick = subOption.onClick,
-                        )
-                    }
+private fun BoxScope.GlassMenuSectionsContent(
+    expanded: Boolean,
+    anchor: GlassPopupAnchor,
+    anchorContent: @Composable () -> Unit,
+    backdrop: Backdrop?,
+    onDismiss: () -> Unit,
+    sections: List<GlassMenuSection>,
+) {
+    val haptic = LocalHapticFeedback.current
+    val show = rememberMenuShow(expanded)
+    // GlassIconDropdownMenu in miuix 0.9.5-rc06 drops DropdownItem.icon.
+    // Render action menus through GlassPopupItem, which accepts the icon directly.
+    if (sections.all { section -> section.options.all { it.submenu.isEmpty() } }) {
+        GlassTransformPopup(
+            show = show.value,
+            onDismissRequest = onDismiss,
+            anchor = anchor,
+            backdrop = backdrop,
+            anchorContent = anchorContent,
+        ) {
+            sections.forEachIndexed { index, section ->
+                section.options.forEach { option ->
+                    GlassPopupItem(
+                        text = option.label,
+                        icon = option.icon,
+                        selected = option.selected,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            onDismiss()
+                            option.onClick()
+                        },
+                    )
                 }
-            } else {
-                GlassPopupItem(
-                    text = option.label,
-                    icon = option.icon,
-                    selected = option.selected,
-                    alert = option.alert,
-                    reserveIconSlot = hasAnyIcon,
-                    onClick = option.onClick,
-                )
+                if (index < sections.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            horizontal = GlassPopupDefaults.DividerPaddingHorizontal,
+                            vertical = GlassPopupDefaults.DividerPaddingVertical,
+                        ),
+                        thickness = GlassPopupDefaults.DividerThickness,
+                    )
+                }
             }
         }
-        if (showDividers && sectionIndex < nonEmpty.lastIndex) {
-            DropdownGroupDivider()
-        }
+        return
     }
+    fun optionItem(option: GlassMenuOption): DropdownItem = DropdownItem(
+        text = option.label,
+        selected = option.selected,
+        icon = option.icon?.let { vector ->
+            { modifier -> Icon(vector, contentDescription = null, modifier = modifier.size(24.dp)) }
+        },
+        children = option.submenu.takeIf { it.isNotEmpty() }?.flatMap { section -> section.options.map(::optionItem) },
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            onDismiss()
+            option.onClick()
+        },
+    )
+    GlassIconDropdownMenu(
+        show = show.value,
+        onDismissRequest = onDismiss,
+        anchor = anchor,
+        backdrop = backdrop,
+        anchorContent = anchorContent,
+        entries = sections.map { section -> DropdownEntry(section.options.map(::optionItem)) },
+        collapseOnSelection = true,
+    )
+}
+
+@Composable
+private fun rememberMenuShow(expanded: Boolean): MutableState<Boolean> {
+    val show = remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { show.value = true }
+    LaunchedEffect(expanded) { if (!expanded) show.value = false }
+    return show
 }
 
 @Composable

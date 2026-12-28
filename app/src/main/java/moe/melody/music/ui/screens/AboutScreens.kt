@@ -1,23 +1,28 @@
 package moe.melody.music.ui.screens
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import moe.melody.music.ui.components.MelodyLogo
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
@@ -32,20 +37,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import moe.melody.music.ui.components.MelodyLogo
 import moe.melody.music.ui.effects.glass.AuroraBackground
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.horizontalContentPadding
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.BlendColorEntry
 import io.github.suqi8.coui.kmp.blur.BlurBlendMode
 import io.github.suqi8.coui.kmp.blur.BlurDefaults
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.blur
+import io.github.suqi8.coui.kmp.blur.drawBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.blur.textureBlur
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 
 private fun openUrl(context: Context, url: String) {
     val _ = runCatching {
@@ -57,10 +67,11 @@ private fun openUrl(context: Context, url: String) {
 fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
     val context = LocalContext.current
 
+    @Suppress("DEPRECATION")
     val versionName = rememberSafeVersion(context)
     val horizontalPadding = horizontalContentPadding()
     val auroraBackdrop = rememberLayerBackdrop()
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val density = LocalDensity.current
     val listState = rememberLazyListState()
     var headerHeightPx by remember { mutableIntStateOf(0) }
@@ -88,10 +99,12 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
         title = "关于",
         onBack = onBack,
         backdrop = backdrop,
+
         compactTitle = true,
         autoHideTitle = true,
         hideWallpaper = true,
         activeBackdrop = auroraBackdrop,
+
         listState = listState,
         background = {
             Box(
@@ -156,136 +169,110 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
             item(key = "logoSpacer") { Spacer(Modifier.height(collapseSpace)) }
             item {
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    CouiSettingsSection(title = "项目") {
-                        item {
-                            ArrowPreference(
-                                title = "开源许可",
-                                summary = "AGPL-3.0 License",
-                                onClick = {
-                                    openUrl(context, "https://www.gnu.org/licenses/agpl-3.0.en.html")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "项目主页",
-                                onClick = {
-                                    openUrl(context, "https://github.com/Haif-07/Melody")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "问题反馈",
-                                onClick = {
-                                    openUrl(context, "https://github.com/Haif-07/Melody/issues")
-                                },
-                            )
-                        }
+                    AboutSection(title = "项目", backdrop = auroraBackdrop) {
+                        ArrowPreference(
+                            title = "开源许可",
+                            summary = "AGPL-3.0 License",
+                            onClick = {
+                                openUrl(context, "https://www.gnu.org/licenses/agpl-3.0.en.html")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "项目主页",
+                            onClick = {
+                                openUrl(context, "https://github.com/Haif-07/Melody")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "问题反馈",
+                            onClick = {
+                                openUrl(context, "https://github.com/Haif-07/Melody/issues")
+                            },
+                        )
                     }
                 }
             }
             item {
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    CouiSettingsSection(title = "框架") {
-                        item {
-                            ArrowPreference(
-                                title = "COUI",
-                                summary = "ColorOS 17 风格界面组件库（全量组件）",
-                                onClick = {
-                                    openUrl(context, "https://github.com/suqi8/coui")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "AndroidX Media3",
-                                summary = "音频播放框架",
-                                onClick = {
-                                    openUrl(context, "https://developer.android.com/media/media3")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "OkHttp3",
-                                summary = "网络连接框架",
-                                onClick = {
-                                    openUrl(context, "https://okhttp.org/")
-                                },
-                            )
-                        }
+                    AboutSection(title = "框架", backdrop = auroraBackdrop) {
+                        ArrowPreference(
+                            title = "Compose Miuix",
+                            summary = "界面基础框架",
+                            onClick = {
+                                openUrl(context, "https://compose-miuix-ui.github.io/miuix/")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "AndroidX Media3",
+                            summary = "音频播放框架",
+                            onClick = {
+                                openUrl(context, "https://developer.android.com/media/media3")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "OkHttp3",
+                            summary = "网络连接框架",
+                            onClick = {
+                                openUrl(context, "https://okhttp.org/")
+                            },
+                        )
                     }
                 }
             }
             item {
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
-                    CouiSettingsSection(title = "致谢") {
-                        item {
-                            ArrowPreference(
-                                title = "Megurine · misaka10902",
-                                summary = "本项目的 fork 来源，感谢原作者及贡献者",
-                                onClick = {
-                                    openUrl(context, "https://github.com/misaka10902/Megurine")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "MusicFree",
-                                summary = "音源服务提供",
-                                onClick = {
-                                    openUrl(context, "https://github.com/maotoumao/MusicFree")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "LISTEN.moe",
-                                summary = "电台模式服务提供",
-                                onClick = {
-                                    openUrl(context, "https://listen.moe/")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "Melox",
-                                summary = "部分 UI/UX 方案参考",
-                                onClick = {
-                                    openUrl(context, "https://github.com/Inefy-03/Melox")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "Halcyon",
-                                summary = "部分 UI/UX 方案参考",
-                                onClick = {
-                                    openUrl(context, "https://github.com/Kifranei/Halcyon")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "Lyrico",
-                                summary = "歌词插件服务支持",
-                                onClick = {
-                                    openUrl(context, "https://github.com/Replica0110/Lyrico-Plugins")
-                                },
-                            )
-                        }
-                        item {
-                            ArrowPreference(
-                                title = "Sonance",
-                                summary = "高级音效算法提供",
-                                onClick = {
-                                    openUrl(context, "https://github.com/gxslcl/Sonance")
-                                },
-                            )
-                        }
+                    AboutSection(title = "致谢", backdrop = auroraBackdrop) {
+                        ArrowPreference(
+                            title = "Megurine · misaka10902",
+                            summary = "本项目的 fork 来源，感谢原作者及贡献者",
+                            onClick = {
+                                openUrl(context, "https://github.com/misaka10902/Megurine")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "MusicFree",
+                            summary = "音源服务提供",
+                            onClick = {
+                                openUrl(context, "https://github.com/maotoumao/MusicFree")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "LISTEN.moe",
+                            summary = "电台模式服务提供",
+                            onClick = {
+                                openUrl(context, "https://listen.moe/")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "Melox",
+                            summary = "部分 UI/UX 方案参考",
+                            onClick = {
+                                openUrl(context, "https://github.com/Inefy-03/Melox")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "Halcyon",
+                            summary = "部分 UI/UX 方案参考",
+                            onClick = {
+                                openUrl(context, "https://github.com/Kifranei/Halcyon")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "Lyrico",
+                            summary = "歌词插件服务支持",
+                            onClick = {
+                                openUrl(context, "https://github.com/Replica0110/Lyrico-Plugins")
+                            },
+                        )
+                        ArrowPreference(
+                            title = "Sonance",
+                            summary = "高级音效算法提供",
+                            onClick = {
+                                openUrl(context, "https://github.com/gxslcl/Sonance")
+                            },
+                        )
                     }
                 }
             }
@@ -301,7 +288,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                         text = "Melody 基于 Megurine 独立维护\n感谢上游作者与开源社区",
                         modifier = Modifier.fillMaxWidth(),
                         color = scheme.labelSecondary,
-                        style = COUITheme.textStyles.buttonM,
+                        style = MiuixTheme.textStyles.buttonM,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -312,7 +299,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
 
 @Composable
 private fun rememberLogoBlend(): List<BlendColorEntry> {
-    val isDark = COUITheme.colorScheme.backgroundWithCard.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(
@@ -335,7 +322,7 @@ private fun AboutLogoIcon(backdrop: LayerBackdrop, modifier: Modifier = Modifier
     val advanced = LocalAdvancedMaterialEnabled.current
     val logoBlend = rememberLogoBlend()
     MelodyLogo(
-        colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
+        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
         modifier = modifier.then(
             if (advanced) {
                 Modifier.textureBlur(
@@ -364,7 +351,7 @@ private fun AboutLogoTitle(
         text = text,
         fontSize = 35.sp,
         fontWeight = FontWeight.Bold,
-        color = COUITheme.colorScheme.labelPrimary,
+        color = MiuixTheme.colorScheme.labelPrimary,
         textAlign = TextAlign.Center,
         modifier = modifier.then(
             if (advanced) {
@@ -380,6 +367,50 @@ private fun AboutLogoTitle(
             },
         ),
     )
+}
+
+@Composable
+private fun AboutSection(
+    title: String,
+    backdrop: LayerBackdrop,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scheme = MiuixTheme.colorScheme
+    val advanced = LocalAdvancedMaterialEnabled.current
+    val shape = rememberSquircleShape(20.dp)
+
+    val tint = scheme.cardBackground.copy(alpha = 0.55f)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SmallTitle(text = title, modifier = Modifier.offset(x = (-15).dp))
+        Card(
+            cornerRadius = 20.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (advanced) {
+                        Modifier.drawBackdrop(
+                            backdrop = backdrop,
+                            shape = { shape },
+                            effects = { blur(40f) },
+                            onDrawSurface = { drawRect(color = tint) },
+                        )
+                    } else {
+                        Modifier.background(color = tint, shape = shape)
+                    }
+                ),
+            insideMargin = PaddingValues(0.dp),
+            colors = CardDefaults.defaultColors(
+                color = Color.Transparent,
+                contentColor = scheme.labelPrimary,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                content = content,
+            )
+        }
+    }
 }
 
 @Composable

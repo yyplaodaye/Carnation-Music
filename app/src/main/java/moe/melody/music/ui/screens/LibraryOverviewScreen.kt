@@ -77,31 +77,32 @@ import moe.melody.music.ui.components.EmptyState
 import moe.melody.music.ui.components.SectionHeadingBottomPadding
 import moe.melody.music.ui.components.SectionHeadingTopPadding
 import moe.melody.music.ui.components.SectionSpacing
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.artistAlbumColumns
+import moe.melody.music.ui.components.SectionHeading
+import moe.melody.music.ui.components.SectionTitleHorizontalPadding
+import moe.melody.music.ui.components.SectionCardHorizontalPadding
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import moe.melody.music.ui.components.SectionHeading
-import moe.melody.music.ui.components.SectionTitleHorizontalPadding
-import moe.melody.music.ui.components.SectionCardHorizontalPadding
-import io.github.suqi8.coui.kmp.utils.overScrollHorizontal
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.suqi8.coui.kmp.utils.overScrollHorizontal
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
-import io.github.suqi8.coui.kmp.icon.extended.Phone
-import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
 import io.github.suqi8.coui.kmp.icon.extended.CloudFill
 import io.github.suqi8.coui.kmp.icon.extended.Layers
+import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
+import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import io.github.suqi8.coui.kmp.icon.extended.Phone
+import androidx.compose.ui.graphics.vector.ImageVector
+import moe.melody.music.ui.coui.overscrollOffset
 
 private val LibraryOverviewPlayBarReserve = 133.dp
 
@@ -222,7 +223,9 @@ fun LibraryOverviewScreen(
             modifier = Modifier
                 .fillMaxSize()
 
-                .overScrollVertical()
+                .overScrollVertical(onOffsetChanged = { offset ->
+                    scrollBehavior?.state?.overscrollOffset = offset
+                })
 
                 .then(
                     scrollBehavior?.let {
@@ -258,7 +261,7 @@ fun LibraryOverviewScreen(
                                     Icon(painter = painterResource(R.drawable.ic_album_shelf_expand),
                                         contentDescription = "横屏展示专辑", modifier = Modifier.size(20.dp)
                                             .offset(y = (SectionHeadingTopPadding - SectionHeadingBottomPadding) / 2),
-                                        tint = COUITheme.colorScheme.labelSecondary)
+                                        tint = MiuixTheme.colorScheme.labelSecondary)
                                 }
                             }
                             if (shelfAlbums.isEmpty()) {
@@ -436,7 +439,7 @@ private fun ProfileFollowedArtistItem(
         Spacer(Modifier.height(6.dp))
         Text(
             text = artist.name,
-            color = COUITheme.colorScheme.labelPrimary,
+            color = MiuixTheme.colorScheme.labelPrimary,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -475,7 +478,9 @@ fun FollowedArtistsScreen(
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier
                         .fillMaxSize()
-                        .overScrollVertical()
+                        .overScrollVertical(onOffsetChanged = { offset ->
+                            scrollBehavior.state.overscrollOffset = offset
+                        })
                         .nestedScroll(scrollBehavior.nestedScrollConnection)
                         .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                     contentPadding = PaddingValues(
@@ -542,8 +547,8 @@ private fun FollowedArtistGridItem(
         Text(
             text = artist.name,
             modifier = Modifier.fillMaxWidth(),
-            color = COUITheme.colorScheme.labelPrimary,
-            style = COUITheme.textStyles.bodyM,
+            color = MiuixTheme.colorScheme.labelPrimary,
+            style = MiuixTheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -580,7 +585,7 @@ internal fun ProfilePlaylistsHeading(
     ) {
         Text(
             text = title,
-            color = COUITheme.colorScheme.labelPrimary,
+            color = MiuixTheme.colorScheme.labelPrimary,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
@@ -590,7 +595,7 @@ internal fun ProfilePlaylistsHeading(
                 imageVector = COUIIcons.ChevronForward,
                 contentDescription = "查看$title",
                 modifier = Modifier.size(18.dp),
-                tint = COUITheme.colorScheme.labelTertiary,
+                tint = MiuixTheme.colorScheme.labelTertiary,
             )
         }
     }
@@ -653,7 +658,7 @@ fun RecentSongsScreen(onBack: () -> Unit, backdrop: LayerBackdrop,
     DetailPage(title = "最近播放", onBack = onBack, backdrop = backdrop, header = {}) {
         if (songs.isEmpty()) item {
             Text("还没有播放记录", modifier = Modifier.fillMaxWidth().padding(24.dp),
-                color = COUITheme.colorScheme.labelSecondaryVariant)
+                color = MiuixTheme.colorScheme.labelSecondaryVariant)
         }
         items(songs, key = { it.id }) { song ->
             TrackRow(song = song, modifier = Modifier.padding(horizontal = 12.dp),

@@ -1,4 +1,4 @@
-package moe.melody.music.ui.effects.coui
+package moe.melody.music.ui.effects.miuix
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -20,3 +20,6 @@ fun rememberPopupBackdrop(): Backdrop? =
     LocalPageBackdrop.current?.value ?: LocalActiveBackdrop.current
 
 val GlassSurfaceBlurRadius = 12.dp
+
+@Composable
+fun glassSurfaceMaterial(): moe.melody.music.ui.coui.GlassMaterial = moe.melody.music.ui.coui.GlassMaterial()

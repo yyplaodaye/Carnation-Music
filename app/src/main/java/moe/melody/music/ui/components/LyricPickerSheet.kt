@@ -55,10 +55,11 @@ import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import moe.melody.music.ui.coui.GlassScrollableTabRow
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.NotesFill
 import io.github.suqi8.coui.kmp.icon.extended.Close
+
 private val PickerRowStart = 20.dp
 private val PickerRowEnd = 16.dp
 private val PickerRowVertical = 10.dp
@@ -311,7 +312,7 @@ private fun PickerRow(
     candidate: LyricoCandidate,
     onClick: () -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     BasicComponent(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(

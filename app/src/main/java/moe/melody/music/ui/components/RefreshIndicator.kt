@@ -11,9 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.InfiniteProgressIndicator
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 fun RefreshIndicator(
     modifier: Modifier = Modifier,
@@ -21,16 +22,18 @@ fun RefreshIndicator(
     size: Dp = 24.dp,
     strokeWidth: Dp = 2.5.dp,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        InfiniteProgressIndicator(color = scheme.labelSecondary,
-        size = size,
-        strokeWidth = strokeWidth
-    )
+        InfiniteProgressIndicator(
+            color = scheme.labelSecondary,
+            size = size,
+            strokeWidth = strokeWidth,
+            orbitingDotSize = strokeWidth,
+        )
         Spacer(Modifier.height(10.dp))
         Text(
             text = text,

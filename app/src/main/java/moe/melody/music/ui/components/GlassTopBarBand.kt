@@ -27,13 +27,14 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import io.github.suqi8.coui.kmp.blur.BlendColorEntry
 import io.github.suqi8.coui.kmp.blur.BlurDefaults
 import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
 import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.TopAppBarDefaults
+
 object GlassTopBarBandDefaults {
     const val BlurRadius: Float = 80f
 
@@ -118,7 +119,7 @@ fun GlassTopBarBand(
     strength: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val surface = COUITheme.colorScheme.backgroundWithCard
+    val surface = MiuixTheme.colorScheme.surface
     if (advanced) {
         val blendColors = remember(surface) {
             listOf(BlendColorEntry(surface.copy(alpha = 0.2f)))

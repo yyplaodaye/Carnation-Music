@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.sp
 import io.github.suqi8.coui.kmp.basic.HorizontalDivider
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 @Composable
 fun CardInfoSection(
     icon: ImageVector,
@@ -44,13 +45,13 @@ fun CardInfoSection(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
-                tint = COUITheme.colorScheme.labelTertiary,
+                tint = MiuixTheme.colorScheme.labelTertiary,
             )
             Spacer(Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = COUITheme.colorScheme.labelSecondary,
+                    color = MiuixTheme.colorScheme.labelSecondary,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
 
@@ -61,7 +62,7 @@ fun CardInfoSection(
                 Spacer(Modifier.height(5.dp))
                 Text(
                     text = subtitle,
-                    color = COUITheme.colorScheme.labelSecondaryVariant,
+                    color = MiuixTheme.colorScheme.labelSecondaryVariant,
                     fontSize = 14.sp,
                 )
             }
@@ -92,7 +93,7 @@ data class CardInfoAction(
 
 @Composable
 private fun CardInfoActionText(action: CardInfoAction) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     Text(
         text = action.label,
         color = if (action.enabled) scheme.primary else scheme.labelSecondaryVariant.copy(alpha = 0.5f),

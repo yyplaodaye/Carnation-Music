@@ -11,10 +11,12 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.GlassCard
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Ok
 import io.github.suqi8.coui.kmp.icon.extended.Close
+
 @Composable
 internal fun CustomizeSheet(
     visible: Boolean,
@@ -38,7 +40,7 @@ internal fun CustomizeSheet(
                 Icon(
                     imageVector = COUIIcons.Close,
                     contentDescription = "关闭",
-                    tint = COUITheme.colorScheme.labelPrimary,
+                    tint = MiuixTheme.colorScheme.labelPrimary,
                 )
             }
         },
@@ -52,14 +54,14 @@ internal fun CustomizeSheet(
                 Icon(
                     imageVector = COUIIcons.Ok,
                     contentDescription = "确认",
-                    tint = if (confirmEnabled) COUITheme.colorScheme.labelPrimary
-                        else COUITheme.colorScheme.disabledNeutral,
+                    tint = if (confirmEnabled) MiuixTheme.colorScheme.labelPrimary
+                        else MiuixTheme.colorScheme.disabledNeutral,
                 )
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-            io.github.suqi8.coui.kmp.basic.Card(Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 content(padding)
             }
         }

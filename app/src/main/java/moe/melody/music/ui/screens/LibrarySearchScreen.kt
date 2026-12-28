@@ -55,7 +55,8 @@ import moe.melody.music.ui.coui.GlassNavigationRailDefaults
 import moe.melody.music.ui.coui.GlassTabRow
 import moe.melody.music.ui.coui.GlassTabRowDefaults
 import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 private enum class LibrarySearchStage { Idle, Results }
 
 private fun Song.matchesKeyword(keyword: String): Boolean =
@@ -190,7 +191,7 @@ fun ColumnScope.LibrarySearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(COUITheme.colorScheme.backgroundWithCard),
+                                        .background(MiuixTheme.colorScheme.surface),
                                 )
                             }
                         }

@@ -70,9 +70,9 @@ import moe.melody.music.ui.basic.chipBounce
 import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.components.EmptyHint
 import moe.melody.music.ui.components.TopBarSlotGlassButton
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.components.TopBarIcon
 import moe.melody.music.ui.components.SkeletonBlock
 import moe.melody.music.ui.components.rememberSkeletonAlpha
@@ -80,14 +80,15 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.components.TrackRowTrailingAction
 import moe.melody.music.ui.utils.songColumns
-import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.Music
 import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.Music
+
 internal val ArtistContentInset = MusicDetailContentInset
 private val ArtistTitleInset = MusicDetailHeadingInset
 private val ArtistSectionGap = 12.dp
@@ -203,7 +204,7 @@ fun ArtistScreen(
             trackHeroTitle = true,
             overscrollEnabled = false,
             hideWallpaper = true, activeBackdrop = detailBackdrop, listState = songListState,
-            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
+            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             endAction = {
                 TopBarSlotGlassButton(onClick = onSearch) { TopBarIcon(COUIIcons.Search, "搜索艺人歌曲") }
             },
@@ -288,7 +289,7 @@ private fun ArtistFeaturedAlbumCard(
     destination: MusicContainerDestination.Album = MusicContainerDestination.Album(
         album.name, artistName, album.id, pluginId, album.mid, cover = album.cover),
 ) {
-    val colors = COUITheme.colorScheme
+    val colors = MiuixTheme.colorScheme
     val shape = rememberSquircleShape(24.dp)
     Card(cornerRadius = 24.dp, insideMargin = PaddingValues(14.dp), colors = cardGlassColors(),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ArtistContentInset)
@@ -363,7 +364,7 @@ internal fun ArtistFollowAction(
                 contentDescription = if (liked) "取消收藏艺人" else "收藏艺人",
                 modifier = Modifier.size(24.dp),
                 colorFilter = ColorFilter.tint(
-                    if (liked) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary,
+                    if (liked) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary,
                 ),
             )
         }
@@ -419,7 +420,7 @@ private fun LazyListScope.infoContent(brief: String) {
     item(key = "artist-info-brief") {
         Text(
             text = brief,
-            color = COUITheme.colorScheme.labelSecondary,
+            color = MiuixTheme.colorScheme.labelSecondary,
             fontSize = 14.sp,
             lineHeight = 22.sp,
             modifier = Modifier
@@ -463,8 +464,8 @@ internal fun AlbumGridCell(
         Text(
             text = album.name,
             modifier = Modifier.fillMaxWidth(),
-            color = COUITheme.colorScheme.labelPrimary,
-            style = COUITheme.textStyles.bodyM,
+            color = MiuixTheme.colorScheme.labelPrimary,
+            style = MiuixTheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -474,8 +475,8 @@ internal fun AlbumGridCell(
             Text(
                 text = "${album.size}首",
                 modifier = Modifier.padding(top = 2.dp),
-                color = COUITheme.colorScheme.labelSecondaryVariant,
-                style = COUITheme.textStyles.bodyS.copy(fontSize = 12.sp),
+                color = MiuixTheme.colorScheme.labelSecondaryVariant,
+                style = MiuixTheme.textStyles.bodyS.copy(fontSize = 12.sp),
                 maxLines = 1,
             )
         }

@@ -82,8 +82,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import moe.melody.music.ui.effects.glass.AuroraBackground
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
+import kotlin.math.PI
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardDefaults
 import io.github.suqi8.coui.kmp.basic.Icon
@@ -92,11 +93,7 @@ import io.github.suqi8.coui.kmp.blur.BlendColorEntry
 import io.github.suqi8.coui.kmp.blur.BlurBlendMode
 import io.github.suqi8.coui.kmp.blur.BlurDefaults
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.blur.textureBlur
-import io.github.suqi8.coui.kmp.shader.RuntimeShader
-import io.github.suqi8.coui.kmp.shader.asBrush
-import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
 import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
 import io.github.suqi8.coui.kmp.nav.core.NavDisplay
 import io.github.suqi8.coui.kmp.nav.core.NavDisplayEffects
@@ -106,8 +103,11 @@ import io.github.suqi8.coui.kmp.nav.core.rememberNavSystemCornerRadius
 import io.github.suqi8.coui.kmp.nav.transition.NavSwipeDirection
 import io.github.suqi8.coui.kmp.nav.transition.NavTransitions
 import io.github.suqi8.coui.kmp.nav.transition.navTransitionSource
-import kotlin.math.PI
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.shader.RuntimeShader
+import io.github.suqi8.coui.kmp.shader.asBrush
+import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 
@@ -241,7 +241,7 @@ private fun WelcomeNavigation(
             onBack = {},
             effects = NavDisplayEffects(
                 cornerClipRadius = rememberNavSystemCornerRadius(),
-                backdropColor = COUITheme.colorScheme.backgroundWithCard,
+                backdropColor = MiuixTheme.colorScheme.surface,
             ),
         ) {
             entry<LaunchRoute.Welcome> {
@@ -320,7 +320,7 @@ private fun OobeWelcomeScreen(
         }
     }
 
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val advanced = LocalAdvancedMaterialEnabled.current
 
     val capture = if (advanced && remember { isRuntimeShaderSupported() }) rememberLayerBackdrop() else null

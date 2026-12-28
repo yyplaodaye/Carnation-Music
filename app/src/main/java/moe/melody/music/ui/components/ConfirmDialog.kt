@@ -1,10 +1,25 @@
 package moe.melody.music.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
+import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.GlassDialogButton
+import moe.melody.music.ui.coui.GlassDialogButtonRole
+import moe.melody.music.ui.coui.MiuixTheme
 
 @Composable
 fun ConfirmDialog(
@@ -27,54 +42,66 @@ fun ConfirmDialog(
 
     onDismissFinished: (() -> Unit)? = null,
 ) {
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
-    val cancelAction: () -> Unit = {
-        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-        val action = onCancel
-        if (action != null) action() else onDismiss()
-    }
-    val confirmAction: () -> Unit = {
-        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-        onConfirm()
-    }
 
-    when {
-        cancelDestructive -> GlassDialog(
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            title = title,
-            summary = summary,
-            onDismissFinished = onDismissFinished,
-            negativeText = confirmText,
-            onNegative = confirmAction,
-            neutralText = cancelText,
-            onNeutral = cancelAction,
-        )
-        destructive -> GlassDialog(
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            title = title,
-            summary = summary,
-            onDismissFinished = onDismissFinished,
-            negativeText = cancelText,
-            onNegative = cancelAction,
-            neutralText = confirmText,
-            onNeutral = confirmAction,
-        )
-        else -> GlassDialog(
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            title = title,
-            summary = summary,
-            onDismissFinished = onDismissFinished,
-            negativeText = cancelText,
-            onNegative = cancelAction,
-            positiveText = confirmText,
-            onPositive = confirmAction,
-            positiveRecommended = true,
-        )
+    GlassDialog(
+        show = show,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
+        material = glassSurfaceMaterial(),
+        title = title,
+        summary = summary,
+        onDismissFinished = onDismissFinished,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GlassDialogButton(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    val action = onCancel
+                    if (action != null) action() else onDismiss()
+                },
+                modifier = Modifier.weight(1f),
+                role = if (cancelDestructive) {
+                    GlassDialogButtonRole.Destructive
+                } else {
+                    GlassDialogButtonRole.Normal
+                },
+            ) {
+                Text(cancelText, style = MiuixTheme.textStyles.buttonL)
+            }
+            if (destructive) {
+                GlassDialogButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onConfirm()
+                    },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Destructive,
+                ) {
+                    Text(confirmText, style = MiuixTheme.textStyles.buttonL)
+                }
+            } else {
+                TextButton(
+                    text = confirmText,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onConfirm()
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColors(
+                        color = scheme.error,
+                        disabledColor = scheme.error,
+                        textColor = Color.White,
+                        disabledTextColor = Color.White,
+                    ),
+                )
+            }
+        }
     }
 }

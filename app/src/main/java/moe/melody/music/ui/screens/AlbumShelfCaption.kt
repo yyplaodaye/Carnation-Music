@@ -19,7 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.melody.music.music.SavedAlbum
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
+
 internal val AlbumShelfCaptionTopInset = 8.dp
 private val CaptionLineGap = 2.dp
 private val CaptionTitleLineHeight = 22.sp
@@ -39,11 +40,11 @@ internal fun AlbumShelfCaption(album: SavedAlbum, modifier: Modifier = Modifier)
         verticalArrangement = Arrangement.spacedBy(CaptionLineGap)) {
         Text(album.name.ifBlank { "未知专辑" },
             modifier = Modifier.fillMaxWidth(),
-            color = COUITheme.colorScheme.labelPrimary, style = textStyle,
+            color = MiuixTheme.colorScheme.labelPrimary, style = textStyle,
             fontSize = 16.sp, lineHeight = CaptionTitleLineHeight, fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(album.artist.ifBlank { "未知艺人" }, modifier = Modifier.fillMaxWidth(),
-            color = COUITheme.colorScheme.labelSecondary,
+            color = MiuixTheme.colorScheme.labelSecondary,
             style = textStyle, fontSize = 12.sp, lineHeight = CaptionArtistLineHeight,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

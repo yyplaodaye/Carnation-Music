@@ -172,6 +172,8 @@ fun GlassIconButton(
     inheritTopBarMaterial: Boolean = true,
     fill: Color? = null,
     size: Dp? = null,
+    material: Any? = null,
+    stroke: Any? = null,
     content: @Composable () -> Unit,
 ) {
     IconButton(
@@ -391,11 +393,14 @@ fun CouiAnchorMenuPopup(
 fun GlassTransformPopup(
     anchor: GlassPopupAnchor,
     show: Boolean,
-    onDismiss: () -> Unit,
+    onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null,
+    anchorContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    CouiAnchorMenuPopup(anchor = anchor, show = show, onDismiss = onDismiss, modifier = modifier, content = content)
+    anchorContent?.invoke()
+    CouiAnchorMenuPopup(anchor = anchor, show = show, onDismiss = onDismissRequest, modifier = modifier, content = content)
 }
 
 @Composable
@@ -455,6 +460,7 @@ fun GlassBottomSheet(
     sheetMaxWidth: Dp = BottomSheetDefaults.maxWidth,
     outsideMargin: DpSize = BottomSheetDefaults.outsideMargin,
     defaultWindowInsetsPadding: Boolean = true,
+    material: Any? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     WindowBottomSheet(

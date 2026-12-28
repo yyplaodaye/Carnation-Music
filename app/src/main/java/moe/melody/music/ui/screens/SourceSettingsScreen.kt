@@ -87,9 +87,10 @@ import moe.melody.music.ui.components.TopBarSlotGlassButton
 import moe.melody.music.ui.components.dragReorderItem
 import moe.melody.music.ui.components.dragReorderSurface
 import moe.melody.music.ui.components.rememberDragReorderState
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Surface
@@ -97,27 +98,28 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import moe.melody.music.ui.components.GlassDialogButton
-import moe.melody.music.ui.components.GlassDialogButtonRole
+import io.github.suqi8.coui.kmp.preference.SliderPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import moe.melody.music.ui.coui.GlassDialogButton
+import moe.melody.music.ui.coui.GlassDialogButtonRole
 import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.glassPopupAnchor
 import moe.melody.music.ui.coui.glassPopupAnchorContent
 import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.preference.SliderPreference
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Import
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.SelectAll
-import io.github.suqi8.coui.kmp.icon.extended.Info
-import io.github.suqi8.coui.kmp.icon.extended.Refresh
-import io.github.suqi8.coui.kmp.icon.extended.Settings
-import io.github.suqi8.coui.kmp.icon.extended.Link
 import io.github.suqi8.coui.kmp.icon.extended.More
+import io.github.suqi8.coui.kmp.icon.extended.Close
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Refresh
+import io.github.suqi8.coui.kmp.icon.extended.Link
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Import
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+
 @Composable
 fun SourceSettingsScreen(
     onBack: () -> Unit,
@@ -125,7 +127,7 @@ fun SourceSettingsScreen(
     onSelectionChange: (SelectionBarState?) -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings by MusicLibrary.settings.collectAsState()
@@ -499,15 +501,13 @@ fun SourceSettingsScreen(
             onConfirm = { MusicFreePluginStore.rename(plugin.id, it); showRenameDialog = false })
     }
     SourceOptionsDialog(optionsSection, settings, popupBackdrop, onDismiss = { optionsSection = null })
-    GlassDialog(
-        show = showHelp,
-        onDismissRequest = { showHelp = false },
-        title = "在线音源使用说明",
-        summary = "全部音源默认展示，可按状态、启用状态、来源站点筛选。右上角菜单可测试音源。\n\n长按任一音源进入管理模式，展示全部音源的使用优先级。点击选择音源后可批量测试、启用、停用或删除；长按拖动可调整使用顺序。首个已启用音源作为首选音源。\n\n可用性测试只检查样本歌曲的搜索和播放地址；一次失败不代表永久不可用。",
-        positiveText = "知道了",
-        onPositive = { showHelp = false },
-        hasBodyContent = false,
-    )
+    GlassDialog(show = showHelp, onDismissRequest = { showHelp = false }, backdrop = popupBackdrop,
+        material = glassSurfaceMaterial(), title = "在线音源使用说明",
+        summary = "全部音源默认展示，可按状态、启用状态、来源站点筛选。右上角菜单可测试音源。\n\n长按任一音源进入管理模式，展示全部音源的使用优先级。点击选择音源后可批量测试、启用、停用或删除；长按拖动可调整使用顺序。首个已启用音源作为首选音源。\n\n可用性测试只检查样本歌曲的搜索和播放地址；一次失败不代表永久不可用。") {
+        GlassDialogButton(onClick = { showHelp = false }, modifier = Modifier.fillMaxWidth(), role = GlassDialogButtonRole.Normal) {
+            Text("知道了", style = MiuixTheme.textStyles.buttonL)
+        }
+    }
     SourceImportDialog(
         show = showImport, busy = importing, backdrop = popupBackdrop, onDismiss = { showImport = false },
         onLoad = { raw ->
@@ -549,12 +549,9 @@ private fun SourceOptionsDialog(
     LaunchedEffect(section) { if (section != null) previousSection = section }
     val shownSection = section ?: previousSection
     GlassDialog(
-        show = section != null,
-        onDismissRequest = onDismiss,
+        show = section != null, onDismissRequest = onDismiss, backdrop = backdrop,
+        material = glassSurfaceMaterial(),
         title = if (shownSection == SourceOptionsSection.PLAYLIST) "歌单偏好" else "播放设置",
-        positiveText = "完成",
-        onPositive = onDismiss,
-        hasBodyContent = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
             if (shownSection == SourceOptionsSection.PLAYLIST) {
@@ -662,6 +659,9 @@ private fun SourceOptionsDialog(
                 }
             }
         }
+        GlassDialogButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), role = GlassDialogButtonRole.Normal) {
+            Text("完成", style = MiuixTheme.textStyles.buttonL)
+        }
     }
 }
 
@@ -673,7 +673,7 @@ private fun PreferenceTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val colors = COUITheme.colorScheme
+    val colors = MiuixTheme.colorScheme
     Surface(
         onClick = onClick,
         modifier = modifier.aspectRatio(2f),
@@ -691,7 +691,7 @@ private fun PreferenceTile(
         ) {
             Text(
                 text = title,
-                style = COUITheme.textStyles.buttonM,
+                style = MiuixTheme.textStyles.buttonM,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
             )
@@ -707,7 +707,7 @@ private fun SourceImportDialog(
     onDismiss: () -> Unit,
     onLoad: (String) -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -739,27 +739,52 @@ private fun SourceImportDialog(
         title = "获取音源",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
-        negativeText = "取消",
-        negativeEnabled = !busy,
-        onNegative = dismiss,
-        positiveText = "获取",
-        positiveEnabled = link.isNotBlank() && !busy,
-        onPositive = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            hideIme()
-            onLoad(link.trim())
-        },
-        hasBodyContent = true,
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
+        material = glassSurfaceMaterial(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogTextField(
                 value = link,
                 onValueChange = { link = it },
                 hint = "在这里输入 MusicFree 音源链接...",
+                textStyle = TextStyle(
+                    fontSize = 16.sp,
+                    color = scheme.labelPrimary,
+                ),
                 handle = fieldHandle,
             )
-            LoadingDialog(show = busy, text = "正在导入音源......")
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassDialogButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        dismiss()
+                    },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Normal,
+                ) {
+                    Text("取消", style = MiuixTheme.textStyles.buttonL)
+                }
+                TextButton(
+                    text = "获取",
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        hideIme()
+                        onLoad(link.trim())
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = link.isNotBlank() && !busy,
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
         }
+
+        LoadingDialog(show = busy, text = "正在导入音源......")
     }
 }
 
@@ -772,7 +797,7 @@ private fun RenameSourceDialog(
     onDismissFinished: (() -> Unit)?,
     onConfirm: (String) -> Unit,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -804,26 +829,50 @@ private fun RenameSourceDialog(
             onDismiss()
         },
         onDismissFinished = onDismissFinished,
-        negativeText = "取消",
-        onNegative = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            hideIme()
-            onDismiss()
-        },
-        positiveText = "确定",
-        onPositive = {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            hideIme()
-            onConfirm(name.trim())
-        },
-        hasBodyContent = true,
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
+        material = glassSurfaceMaterial(),
     ) {
-        DialogTextField(
-            value = name,
-            onValueChange = { name = it },
-            hint = "请输入音源名称",
-            handle = fieldHandle,
-        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            DialogTextField(
+                value = name,
+                onValueChange = { name = it },
+                hint = "请输入音源名称",
+                textStyle = TextStyle(
+                    fontSize = 16.sp,
+                    color = scheme.labelPrimary,
+                ),
+                handle = fieldHandle,
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassDialogButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        hideIme()
+                        onDismiss()
+                    },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Normal,
+                ) {
+                    Text("取消", style = MiuixTheme.textStyles.buttonL)
+                }
+                TextButton(
+                    text = "确定",
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        hideIme()
+                        onConfirm(name.trim())
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
+        }
     }
 }
 

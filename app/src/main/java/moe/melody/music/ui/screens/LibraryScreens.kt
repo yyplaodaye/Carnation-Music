@@ -62,7 +62,6 @@ import moe.melody.music.music.Playlist
 import moe.melody.music.music.PlaylistCardOrder
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import moe.melody.music.ui.components.SelectionAction
 import moe.melody.music.ui.components.SelectionBarState
 import moe.melody.music.ui.components.toTopBarVector
@@ -72,22 +71,24 @@ import moe.melody.music.ui.components.musicContainerSource
 import moe.melody.music.ui.basic.chipBounce
 import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.utils.isAppDarkTheme
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import moe.melody.music.ui.utils.playlistColumns
-import moe.melody.music.ui.effects.coui.cardGlass
-import moe.melody.music.ui.effects.coui.cardGlassColors
-import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import moe.melody.music.ui.effects.miuix.cardGlass
+import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Checkbox
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import io.github.suqi8.coui.kmp.theme.COUITheme
-import androidx.compose.ui.graphics.vector.ImageVector
+import moe.melody.music.ui.coui.MiuixTheme
+import moe.melody.music.ui.coui.overScrollVertical
 import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Rename
-import io.github.suqi8.coui.kmp.icon.extended.Image
 import io.github.suqi8.coui.kmp.icon.extended.Delete
 import io.github.suqi8.coui.kmp.icon.extended.SelectAll
+import io.github.suqi8.coui.kmp.icon.extended.Rename
+import io.github.suqi8.coui.kmp.icon.extended.Image
+import androidx.compose.ui.graphics.vector.ImageVector
+import moe.melody.music.ui.coui.overscrollOffset
 
 // Favorites share card ordering while keeping their existing storage and screen.
 internal const val FavoritesPlaylistId = MusicLibrary.FAVORITES_PLAYLIST_ID
@@ -115,7 +116,7 @@ fun PlaylistScreen(
     val allPlaylists = remember(playlists, favoritePlaylist, playlistCardOrder) {
         PlaylistCardOrder.arrange(playlists, favoritePlaylist, playlistCardOrder)
     }
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val playlistCols = playlistColumns()
     val haptic = LocalHapticFeedback.current
     val pickCover = rememberPlaylistCoverPick()
@@ -227,7 +228,7 @@ fun PlaylistScreen(
         modifier = insetModifier
             .fillMaxSize()
             .contentFade(contentFade)
-            .overScrollVertical()
+            .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset })
             .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove)
             .then(
                 scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) }
@@ -321,7 +322,7 @@ internal fun PlaylistCard(
     dragModifier: Modifier = Modifier,
     coverAspectRatio: Float = 1f,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
     val cover = remember(playlist.cover, playlist.songs) {
         playlist.cover.ifBlank {
             playlist.songs.firstOrNull()?.let {

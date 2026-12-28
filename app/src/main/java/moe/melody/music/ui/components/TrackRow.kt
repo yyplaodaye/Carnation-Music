@@ -53,9 +53,10 @@ import moe.melody.music.ui.utils.rememberSetting
 import moe.melody.music.music.StreamApi
 import io.github.suqi8.coui.kmp.basic.Checkbox
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.More
+
 internal val TrackCoverSize = 48.dp
 
 internal val TrackTrailingSlot = 40.dp
@@ -132,7 +133,7 @@ fun TrackRow(
     showTrackDuration: Boolean = true,
     coverCorner: Dp = if (song.isLocal && !song.isCloud) 8.dp else TrackCoverSize / 2,
 ) {
-    val scheme = COUITheme.colorScheme
+    val scheme = MiuixTheme.colorScheme
 
     val hideSongDuration = rememberSetting { it.hideSongDuration }
     val showSourceTags = rememberSetting { it.showSourceTags } || forceSourceTag
@@ -205,7 +206,7 @@ fun TrackRow(
                 Text(
                     text = song.name,
                     color = if (highlight || isCurrentSong) scheme.primary else scheme.labelPrimary,
-                    style = COUITheme.textStyles.headlineXS,
+                    style = MiuixTheme.textStyles.headlineXS,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -232,7 +233,7 @@ fun TrackRow(
                         text = if (showAlbum) song.subtitle else song.artistText,
                         modifier = Modifier.weight(1f),
                         color = scheme.labelSecondaryVariant,
-                        style = COUITheme.textStyles.bodyS,
+                        style = MiuixTheme.textStyles.bodyS,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -247,7 +248,7 @@ fun TrackRow(
                         text = formatTime(song.durationMs),
                         modifier = Modifier.width(TrackTrailingSlot),
                         color = scheme.labelTertiary,
-                        style = COUITheme.textStyles.bodyXS,
+                        style = MiuixTheme.textStyles.bodyXS,
                         textAlign = TextAlign.End,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -295,7 +296,7 @@ private fun TrackNumberBadge(number: Int) {
     ) {
         Text(
             text = number.toString(),
-            color = COUITheme.colorScheme.labelSecondaryVariant,
+            color = MiuixTheme.colorScheme.labelSecondaryVariant,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,

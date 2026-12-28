@@ -53,7 +53,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import moe.melody.music.ui.coui.MiuixTheme
 
 internal enum class ListeningChartRange { DAY, WEEK, MONTH, YEAR }
 
@@ -76,12 +76,12 @@ internal fun ListeningStatisticsChart(
     promptLabel: (String) -> String,
     modifier: Modifier = Modifier,
 ) {
-    val color = COUITheme.colorScheme
-    val axisStyle = COUITheme.textStyles.bodyXS
+    val color = MiuixTheme.colorScheme
+    val axisStyle = MiuixTheme.textStyles.bodyXS
     val darkSurface = color.surface.luminance() < 0.5f
     val promptNeutral = if (darkSurface) Color.White else Color.Black
-    val promptDateStyle = COUITheme.textStyles.bodyM.copy(fontWeight = FontWeight.Medium)
-    val promptValueStyle = COUITheme.textStyles.bodyXL.copy(fontWeight = FontWeight.Medium)
+    val promptDateStyle = MiuixTheme.textStyles.bodyM.copy(fontWeight = FontWeight.Medium)
+    val promptValueStyle = MiuixTheme.textStyles.bodyXL.copy(fontWeight = FontWeight.Medium)
     val text = rememberTextMeasurer()
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

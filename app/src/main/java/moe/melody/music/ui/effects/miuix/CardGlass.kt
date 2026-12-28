@@ -1,4 +1,4 @@
-package moe.melody.music.ui.effects.coui
+package moe.melody.music.ui.effects.miuix
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable

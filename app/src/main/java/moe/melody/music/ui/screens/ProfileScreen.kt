@@ -58,25 +58,26 @@ import moe.melody.music.ui.components.GlassMenuSection
 import moe.melody.music.ui.components.GlassMenuSectionsPopup
 import moe.melody.music.ui.components.TopBarIcon
 import moe.melody.music.ui.components.RefreshIndicator
-import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.PullToRefresh
-import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import moe.melody.music.ui.coui.GlassSegmentedTabRow
+import moe.melody.music.ui.coui.MiuixTheme
 import moe.melody.music.ui.coui.glassPopupAnchor
 import moe.melody.music.ui.coui.glassPopupAnchorContent
+import moe.melody.music.ui.coui.overScrollVertical
 import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import moe.melody.music.ui.coui.rememberLayerBackdrop
 import moe.melody.music.ui.coui.springAnimateToPage
-import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.More
+import moe.melody.music.ui.coui.overscrollOffset
 
 private enum class ProfileTab(val title: String) { CALENDAR("日历"), STATISTICS("统计"), REPORT("报告") }
 private enum class ProfileRange(val title: String) { WEEK("周"), MONTH("月"), YEAR("年") }
@@ -138,7 +139,7 @@ fun ProfileScreen(topInset: Dp, bottomInset: Dp, contentStartInset: Dp, contentE
     val lists = List(tabs.size) { rememberLazyListState() }
     val advanced = LocalAdvancedMaterialEnabled.current
     // Only the scrolling pages are captured. The floating tabs never sample themselves.
-    val backdrop = rememberLayerBackdrop(backgroundColor = COUITheme.colorScheme.backgroundWithCard)
+    val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(active, today) { if (active) ListeningStatsStore.refresh() }
     Box(Modifier.fillMaxSize()) {
@@ -211,7 +212,7 @@ private fun ProfilePage(tab: ProfileTab, today: LocalDate, stats: ListeningStats
         finally { if (currentCoroutineContext().isActive) refreshing = false }
     }
     val scrollModifier = if (currentPage) Modifier
-        .overScrollVertical() else Modifier
+        .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it }) else Modifier
     PullToRefresh(isRefreshing = refreshing, onRefresh = {
         if (active && currentPage && !refreshing) {
             refreshing = true
