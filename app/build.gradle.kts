@@ -18,7 +18,7 @@ android {
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "moe.melody.music"
+        applicationId = "com.carnation.music"
         minSdk = 33
         targetSdk = 37
         versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 88
@@ -71,7 +71,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")

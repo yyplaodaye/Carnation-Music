@@ -1089,15 +1089,22 @@ fun MelodyApp() {
         }
     }
 
-    DisposableEffect(context) {
-        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-        val future = MediaController.Builder(context, token).buildAsync()
-        future.addListener(
-            {  },
-            ContextCompat.getMainExecutor(context),
-        )
-        onDispose {
-            val _ = runCatching { if (future.isDone) future.get().release() }
+    var warmMedia by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(3000L)
+        warmMedia = true
+    }
+    if (warmMedia) {
+        DisposableEffect(context) {
+            val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+            val future = MediaController.Builder(context, token).buildAsync()
+            future.addListener(
+                {  },
+                ContextCompat.getMainExecutor(context),
+            )
+            onDispose {
+                val _ = runCatching { if (future.isDone) future.get().release() }
+            }
         }
     }
 

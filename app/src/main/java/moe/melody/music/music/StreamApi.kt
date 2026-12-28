@@ -657,57 +657,72 @@ object StreamApi {
         val pl = root.optJSONObject("playlist") ?: return@withContext OnlinePlaylistInfo("", "", emptyList())
         val name = textOfJson(pl, "name")
         val cover = textOfJson(pl, "coverImgUrl")
+        val tracksArr = pl.optJSONArray("tracks")
         val trackIdsArr = pl.optJSONArray("trackIds") ?: JSONArray()
         val orderedIds = ArrayList<String>()
-        val limitN = minOf(trackIdsArr.length(), 80)
-        for (i in 0 until limitN) {
-            val obj = trackIdsArr.optJSONObject(i)
-            val tid = textOfJson(obj, "id").ifBlank { trackIdsArr.optString(i, "") }
-            if (tid.isNotBlank() && !orderedIds.contains(tid)) orderedIds.add(tid)
-        }
         val byId = HashMap<String, JSONObject>()
-        for (batch in orderedIds.chunked(40)) {
-            val idsJson = "[" + batch.joinToString(",") + "]"
-            val songRoot = neteaseHttpJson("https://music.163.com/api/song/detail?ids=" + java.net.URLEncoder.encode(idsJson, "UTF-8"))
-            val songsArr = songRoot?.optJSONArray("songs") ?: continue
-            for (k in 0 until songsArr.length()) {
-                val so = songsArr.optJSONObject(k) ?: continue
-                val sid = textOfJson(so, "id")
-                if (sid.isNotBlank()) byId[sid] = so
+        if (tracksArr != null && tracksArr.length() > 0) {
+            val limitT = minOf(tracksArr.length(), 80)
+            for (i in 0 until limitT) {
+                val so = tracksArr.optJSONObject(i) ?: continue
+                val tid = textOfJson(so, "id")
+                if (tid.isNotBlank() && !orderedIds.contains(tid)) {
+                    orderedIds.add(tid)
+                    byId[tid] = so
+                }
+            }
+        } else {
+            val limitN = minOf(trackIdsArr.length(), 80)
+            for (i in 0 until limitN) {
+                val obj = trackIdsArr.optJSONObject(i)
+                val tid = textOfJson(obj, "id").ifBlank { trackIdsArr.optString(i, "") }
+                if (tid.isNotBlank() && !orderedIds.contains(tid)) orderedIds.add(tid)
+            }
+            for (batch in orderedIds.chunked(40)) {
+                val idsJson = "[" + batch.joinToString(",") + "]"
+                val songRoot = neteaseHttpJson("https://music.163.com/api/song/detail?ids=" + java.net.URLEncoder.encode(idsJson, "UTF-8"))
+                val songsArr = songRoot?.optJSONArray("songs") ?: continue
+                for (k in 0 until songsArr.length()) {
+                    val so = songsArr.optJSONObject(k) ?: continue
+                    val sid = textOfJson(so, "id")
+                    if (sid.isNotBlank()) byId[sid] = so
+                }
             }
         }
         val target = selectedSearchPlugin() ?: primaryPlugin()
         val out = ArrayList<Song>()
-        if (target != null) {
-            for (tid in orderedIds) {
-                val so = byId[tid] ?: continue
-                val arArr = so.optJSONArray("ar") ?: so.optJSONArray("artists")
-                val arNames = StringBuilder()
-                if (arArr != null) {
-                    for (k in 0 until arArr.length()) {
-                        val an = textOfJson(arArr.optJSONObject(k), "name")
-                        if (an.isNotBlank()) {
-                            if (arNames.isNotEmpty()) arNames.append("/")
-                            arNames.append(an)
-                        }
+        for (tid in orderedIds) {
+            val so = byId[tid] ?: continue
+            val arArr = so.optJSONArray("ar") ?: so.optJSONArray("artists")
+            val arNames = StringBuilder()
+            if (arArr != null) {
+                for (k in 0 until arArr.length()) {
+                    val an = textOfJson(arArr.optJSONObject(k), "name")
+                    if (an.isNotBlank()) {
+                        if (arNames.isNotEmpty()) arNames.append("/")
+                        arNames.append(an)
                     }
                 }
-                val alObj = so.optJSONObject("al") ?: so.optJSONObject("album")
-                val mfItem = JSONObject()
-                    .put("id", tid)
-                    .put("title", textOfJson(so, "name"))
-                    .put("artist", arNames.toString())
-                    .put("album", textOfJson(alObj, "name"))
-                    .put("artwork", textOfJson(alObj, "picUrl"))
-                    .put("duration", (so.optLong("dt", so.optLong("duration", 0L)) / 1000L).coerceAtLeast(1L))
-                    .put("albumId", textOfJson(alObj, "id"))
-                    .put("platform", MusicFreePlatforms.NETEASE)
-                SourceApi.songFrom(mfItem, target)?.let { out.add(it) }
+            }
+            val alObj = so.optJSONObject("al") ?: so.optJSONObject("album")
+            val rawPic = textOfJson(alObj, "picUrl").ifBlank { textOfJson(alObj, "blurPicUrl") }
+            val mfItem = JSONObject()
+                .put("id", tid)
+                .put("title", textOfJson(so, "name"))
+                .put("artist", arNames.toString())
+                .put("album", textOfJson(alObj, "name"))
+                .put("artwork", cleanNeteaseUrl(rawPic))
+                .put("duration", (so.optLong("dt", so.optLong("duration", 0L)) / 1000L).coerceAtLeast(1L))
+                .put("albumId", textOfJson(alObj, "id"))
+                .put("platform", MusicFreePlatforms.NETEASE)
+            val song = if (target != null) SourceApi.songFrom(mfItem, target) else null
+            if (song != null) {
+                out.add(song.copy(source = AUTO_SOURCE))
             }
         }
         OnlinePlaylistInfo(
             name = name,
-            cover = CoverUrls.fromSource(cover).ifBlank { out.firstOrNull()?.cover.orEmpty() },
+            cover = cleanNeteaseUrl(cover).ifBlank { out.firstOrNull()?.cover.orEmpty() },
             songs = out.distinctBy { it.id },
         )
     }
@@ -799,12 +814,17 @@ object StreamApi {
             boardPoolCache[target.id] = it
             return@withContext it
         }
-        fetchBoardPool(target)
+        val fresh = fetchBoardPool(target).ifEmpty { fetchNeteaseBoardPool() }
+        if (fresh.isNotEmpty()) {
+            boardPoolCache[target.id] = fresh
+            writeBoardCache(target.id, fresh)
+        }
+        fresh.ifEmpty { readBoardCache(target.id).orEmpty() }
     }
 
     suspend fun refreshBoards(): List<TrendItem> = withContext(Dispatchers.IO) {
         val target = primaryPlugin() ?: return@withContext emptyList()
-        val fresh = fetchBoardPool(target)
+        val fresh = fetchBoardPool(target).ifEmpty { fetchNeteaseBoardPool() }
         if (fresh.isNotEmpty()) return@withContext fresh
         boardPoolCache[target.id] ?: readBoardCache(target.id).orEmpty()
     }
@@ -814,7 +834,7 @@ object StreamApi {
         rankingCache[target.id]?.let { return@withContext it.take(limit) }
         rankingLock.withLock {
             rankingCache[target.id]?.let { return@withLock it.take(limit) }
-            val fresh = fetchRanking(target)
+            val fresh = fetchPluginRankingUsable(target).ifEmpty { fetchNeteaseRanking() }
             if (fresh.isNotEmpty()) {
                 rankingCache[target.id] = fresh
                 writeRankingCache(target.id, fresh)
@@ -823,6 +843,79 @@ object StreamApi {
                 readRankingCache(target.id).orEmpty().take(limit)
             }
         }
+    }
+
+    private const val BOARD_CACHE_VERSION = 2
+
+    private fun cleanNeteaseUrl(raw: String): String {
+        val base = raw.trim().substringBefore('?').replaceFirst("http://", "https://")
+        return CoverUrls.fromSource(base)
+    }
+
+    /** Probe whether the plugin's own top-list detail actually returns songs; broken plugins fall back. */
+    private suspend fun fetchPluginRankingUsable(target: MusicFreePlugin): List<TrendItem> {
+        val items = fetchRanking(target)
+        if (items.isEmpty()) return emptyList()
+        val firstId = items.first().id.removePrefix(TOP_PREFIX)
+        val payload = topListItems[TOP_PREFIX + firstId] ?: JSONObject().put("id", firstId)
+        val probe = withTimeoutOrNull(5_000L) {
+            SourceApi.call(target, "getTopListDetail", payload, 1)
+        }
+        val music = probe?.optJSONArray("musicList")
+        if (music == null || music.length() == 0) return emptyList()
+        return items
+    }
+
+    private suspend fun fetchNeteaseRanking(): List<TrendItem> = withContext(Dispatchers.IO) {
+        val root = neteaseHttpJson("https://music.163.com/api/toplist") ?: return@withContext emptyList()
+        val arr = root.optJSONArray("list") ?: return@withContext emptyList()
+        val out = LinkedHashMap<String, TrendItem>()
+        for (i in 0 until arr.length()) {
+            val item = arr.optJSONObject(i) ?: continue
+            val nid = textOfJson(item, "id")
+            val name = textOfJson(item, "name")
+            if (nid.isBlank() || name.isBlank()) continue
+            val id = NETEASE_PLAYLIST_PREFIX + nid
+            out[id] = TrendItem(
+                id = id,
+                name = name,
+                cover = cleanNeteaseUrl(textOfJson(item, "coverImgUrl")),
+                digest = textOfJson(item, "description"),
+            )
+        }
+        out.values.toList()
+    }
+
+    private suspend fun fetchNeteaseBoardPool(): List<TrendItem> = withContext(Dispatchers.IO) {
+        val categories = listOf("华语", "流行", "民谣", "摇滚", "电音", "说唱", "古风", "粤语", "纯音乐", "轻音乐")
+        val pool = java.util.Collections.synchronizedMap(LinkedHashMap<String, TrendItem>())
+        val gates = kotlinx.coroutines.sync.Semaphore(4)
+        coroutineScope {
+            categories.forEach { cat ->
+                launch {
+                    gates.withPermit {
+                        val url = "https://music.163.com/api/playlist/list?cat=" +
+                            java.net.URLEncoder.encode(cat, "UTF-8") + "&order=hot&limit=14&offset=0"
+                        val root = neteaseHttpJson(url) ?: return@withPermit
+                        val arr = root.optJSONArray("playlists") ?: return@withPermit
+                        for (i in 0 until arr.length()) {
+                            val item = arr.optJSONObject(i) ?: continue
+                            val nid = textOfJson(item, "id")
+                            val name = textOfJson(item, "name")
+                            if (nid.isBlank() || name.isBlank()) continue
+                            val id = NETEASE_PLAYLIST_PREFIX + nid
+                            pool[id] = TrendItem(
+                                id = id,
+                                name = name,
+                                cover = cleanNeteaseUrl(textOfJson(item, "coverImgUrl")),
+                                trackCount = item.optInt("trackCount", 0),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        pool.values.toList().shuffled().take(BOARD_POOL_SIZE)
     }
 
     private suspend fun fetchRanking(target: MusicFreePlugin): List<TrendItem> {
@@ -920,6 +1013,7 @@ object StreamApi {
                     if (!file.exists()) return@withLock null
                     val root = JSONObject(file.readText())
                     if (root.optString("sourceId") != sourceId) return@withLock null
+                    if (root.optInt("v", 0) != BOARD_CACHE_VERSION) return@withLock null
                     val arr = root.optJSONArray("items") ?: return@withLock null
                     val plugin = SourceApi.enabled(sourceId)
                     val raw = root.optJSONObject("sheetRaw")
@@ -943,6 +1037,7 @@ object StreamApi {
                             id = id,
                             name = item.optString("name"),
                             cover = item.optString("cover"),
+                            trackCount = item.optInt("trackCount", 0),
                                 )
                     }.ifEmpty { null }
                 }.getOrNull()
@@ -961,10 +1056,12 @@ object StreamApi {
                                 .put("id", it.id)
                                 .put("name", it.name)
                                 .put("cover", it.cover)
+                                .put("trackCount", it.trackCount)
                         )
                         sheetRawCache[it.id]?.let { json -> raw.put(it.id, json) }
                     }
                     val root = JSONObject()
+                        .put("v", BOARD_CACHE_VERSION)
                         .put("sourceId", sourceId)
                         .put("savedAt", System.currentTimeMillis())
                         .put("items", arr)
@@ -983,6 +1080,7 @@ object StreamApi {
                     if (!file.exists()) return@withLock null
                     val root = JSONObject(file.readText())
                     if (root.optString("sourceId") != sourceId) return@withLock null
+                    if (root.optInt("v", 0) != BOARD_CACHE_VERSION) return@withLock null
                     val arr = root.optJSONArray("items") ?: return@withLock null
                     (0 until arr.length()).mapNotNull { i ->
                         val item = arr.optJSONObject(i) ?: return@mapNotNull null
@@ -1014,6 +1112,7 @@ object StreamApi {
                         )
                     }
                     val root = JSONObject()
+                        .put("v", BOARD_CACHE_VERSION)
                         .put("sourceId", sourceId)
                         .put("savedAt", System.currentTimeMillis())
                         .put("items", arr)
