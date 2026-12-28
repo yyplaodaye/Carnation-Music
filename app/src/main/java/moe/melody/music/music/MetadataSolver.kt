@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 
 internal object SongText {
@@ -325,7 +326,8 @@ internal object SourceArtist {
         pluginId: String = "",
     ): StreamApi.ArtistInfo? = withContext(Dispatchers.IO) {
         val target = StreamApi.resolvePlugin(pluginId) ?: return@withContext null
-        val platform = platformOf(target)
+        val inferredP = platformOf(target)
+        val platform = if (MetadataApi.supports(inferredP)) inferredP else StreamApi.pluginMetadataPlatform(target)
         val name = artistName.trim()
         val cached = cachedItem(target.id, artistId, name)
         val official = MetadataApi.supports(platform)
@@ -385,8 +387,11 @@ internal object SourceArtist {
                 rememberHandle(target.id, play)
             }
         }
-        val (songs, more) = worksJob?.await()
+        val (directSongs, directMore) = worksJob?.await()
             ?: works(target, payload(play, item, platform), 1, "music")
+        val songs = if (directSongs.isNotEmpty()) directSongs
+            else fallbackArtistSongs(target, play.name, 1)
+        val more = if (directSongs.isNotEmpty()) directMore else false
         profile = profileJob?.await() ?: profile
         val worksNum = SourceApi.textOf(payload, "worksNum").toIntOrNull() ?: songs.size
         val albumNum = SourceApi.textOf(payload, "albumNum").toIntOrNull() ?: 0
@@ -508,12 +513,36 @@ internal object SourceArtist {
         val target = StreamApi.resolvePlugin(pluginId) ?: return@withContext emptyList<Song>() to false
         val handle = handleFor(target.id, artistId, artistName)
             ?: Handle(artistId, "", artistName)
-        works(
-            target,
-            payload(handle, cachedItem(target.id, artistId, artistName), platformOf(target)),
-            page.coerceAtLeast(1),
-            "music",
-        )
+        val direct = runCatching {
+            withTimeoutOrNull(8_000L) {
+                works(
+                    target,
+                    payload(handle, cachedItem(target.id, artistId, artistName), platformOf(target)),
+                    page.coerceAtLeast(1),
+                    "music",
+                )
+            }
+        }.getOrNull()
+        if (direct != null && direct.first.isNotEmpty()) return@withContext direct
+        // Plugin artist-works API broken -> search songs by artist name via plugin music search and filter by artist.
+        if (artistName.isBlank()) return@withContext (direct ?: (emptyList<Song>() to false))
+        return@withContext fallbackArtistSongs(target, artistName, page.coerceAtLeast(1)).distinctBy { it.id } to false
+    }
+
+    private suspend fun fallbackArtistSongs(plugin: MusicFreePlugin, artistName: String, page: Int): List<Song> {
+        val key = artistName.trim()
+        if (key.isBlank()) return emptyList()
+        return runCatching {
+            withTimeoutOrNull(8_000L) {
+                SourceApi.songs(plugin, key, page)
+                    .filter { s ->
+                        val singer = s.artistText.trim()
+                        singer.isNotBlank() && (
+                            singer.contains(key, ignoreCase = true) || key.contains(singer, ignoreCase = true)
+                        )
+                    }
+            }
+        }.getOrNull().orEmpty().distinctBy { it.id }
     }
 
     suspend fun albums(

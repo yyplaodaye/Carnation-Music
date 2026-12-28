@@ -94,7 +94,40 @@ import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.screens.LibraryEmptyState
 import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import top.yukonga.miuix.kmp.blur.Backdrop
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Album2
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Item
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.Music1
+import top.yukonga.miuix.kmp.icon.symbol.NewWindow
+import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
+import top.yukonga.miuix.kmp.icon.symbol.Playlist
+import top.yukonga.miuix.kmp.icon.symbol.ReplyAll
+import top.yukonga.miuix.kmp.icon.symbol.StereoSpeaker
+import top.yukonga.miuix.kmp.icon.symbol.Share
+import top.yukonga.miuix.kmp.icon.symbol.TimeLapse
+import top.yukonga.miuix.kmp.icon.symbol.UploadCloud
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.glass.GlassBottomSheet
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.SoundWave
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -106,34 +139,6 @@ import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.layout.BottomSheetDefaults
-import moe.melody.music.ui.coui.GlassBottomSheet
-import moe.melody.music.ui.coui.GlassPopupDefaults
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.overScrollVertical
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.UploadCloud
-import io.github.suqi8.coui.kmp.icon.extended.GridView
-import io.github.suqi8.coui.kmp.icon.extended.Music
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.ListView
-import io.github.suqi8.coui.kmp.icon.extended.Favorites
-import io.github.suqi8.coui.kmp.icon.extended.Share
-import io.github.suqi8.coui.kmp.icon.extended.Edit
-import io.github.suqi8.coui.kmp.icon.extended.Timer
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.ReplyAll
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Ok
-import io.github.suqi8.coui.kmp.icon.extended.Download
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
-import io.github.suqi8.coui.kmp.icon.extended.Album
-import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
 
 private val ArtistPickerRowHeight = 52.dp
 
@@ -280,8 +285,8 @@ fun SheetHeader(
         Text(
             text = text,
             modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.labelPrimary,
-            fontSize = if (standardTitle) MiuixTheme.textStyles.headlineS.fontSize else 20.sp,
+            color = MiuixTheme.colorScheme.onSurface,
+            fontSize = if (standardTitle) MiuixTheme.textStyles.title4.fontSize else 20.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -300,7 +305,7 @@ fun SheetCard(
         modifier = modifier
             .fillMaxWidth()
             .then(if (clipContent) Modifier.clip(RoundedCornerShape(20.dp)) else Modifier)
-            .background(MiuixTheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
+            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
             .padding(contentPadding),
         content = content,
     )
@@ -324,7 +329,7 @@ fun TrackMoreSheet(
     onHide: ((Song) -> Unit)? = null,
     onDelete: ((Song) -> Unit)? = null,
     deleteLabel: String = "删除歌曲",
-    deleteIcon: ImageVector = COUIIcons.Delete,
+    deleteIcon: ImageVector = MiuixIcons.Symbol.Delete.toImageVector(),
     showFavoriteOption: Boolean = true,
     showSleepTimerEntry: Boolean = false,
     onOpenSleepTimer: () -> Unit = {},
@@ -402,7 +407,7 @@ fun TrackMoreSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     TrackInfoTile(
-                        icon = COUIIcons.ContactsCircle,
+                        icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
                         label = "艺术家",
                         value = target.artistText,
                         modifier = Modifier.weight(1f),
@@ -410,7 +415,7 @@ fun TrackMoreSheet(
                         onLongClick = { copyToClipboard("歌手名称", target.artistText) },
                     ) { onDismiss(); onOpenArtist(target) }
                     TrackInfoTile(
-                        icon = COUIIcons.Album,
+                        icon = MiuixIcons.Symbol.Album2.toImageVector(),
                         label = "专辑",
                         value = target.albumText,
                         modifier = Modifier.weight(1f),
@@ -433,7 +438,7 @@ fun TrackMoreSheet(
                 horizontalArrangement = Arrangement.spacedBy(TrackActionTileGap),
             ) {
                 TrackActionTile(
-                    icon = COUIIcons.VolumeUp,
+                    icon = MiuixIcons.Symbol.StereoSpeaker.toImageVector(),
                     height = tileHeight,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -443,7 +448,7 @@ fun TrackMoreSheet(
                 }
                 if (showSleepTimerEntry) {
                     TrackActionTile(
-                        icon = COUIIcons.Timer,
+                        icon = MiuixIcons.Symbol.TimeLapse.toImageVector(SymbolWeights.Max),
                         height = tileHeight,
                         modifier = Modifier.weight(1f),
                     ) {
@@ -463,26 +468,26 @@ fun TrackMoreSheet(
                         ) { liked ->
                             androidx.compose.foundation.Image(
                                 imageVector = if (liked) {
-                                    COUIIcons.FavoritesFill
+                                    MiuixIcons.Symbol.FavoritesFill.toImageVector(SymbolWeights.Demibold)
                                 } else {
-                                    COUIIcons.Favorites
+                                    MiuixIcons.Symbol.Favorites.toImageVector(SymbolWeights.Demibold)
                                 },
                                 contentDescription = if (liked) "取消收藏" else "加入收藏",
                                 modifier = Modifier.size(24.dp),
                                 colorFilter = ColorFilter.tint(
-                                    if (liked) FavoriteHeartRed else scheme.labelPrimary.copy(alpha = 0.92f),
+                                    if (liked) FavoriteHeartRed else scheme.onSurface.copy(alpha = 0.92f),
                                 ),
                             )
                         }
                     }
                 }
                 TrackActionTile(
-                    icon = COUIIcons.Playlist,
+                    icon = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
                     height = tileHeight,
                     modifier = Modifier.weight(1f),
                 ) { onDismiss(); onAddToQueue(target) }
                 TrackActionTile(
-                    icon = COUIIcons.Share,
+                    icon = MiuixIcons.Symbol.NewWindow.toImageVector(),
                     height = tileHeight,
                     modifier = Modifier.weight(1f),
                 ) { onDismiss(); onAddToPlaylist(target) }
@@ -493,31 +498,31 @@ fun TrackMoreSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(scheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
+                    .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                MenuEntry(COUIIcons.Add, "下一首播放") { onDismiss(); onPlayNext(target) }
+                MenuEntry(MiuixIcons.Symbol.Add.toImageVector(), "下一首播放") { onDismiss(); onPlayNext(target) }
 
                 if (target.isLocal) {
                     val cloudReady = settings.webdavUrl.isNotBlank()
                     MenuEntry(
-                        icon = COUIIcons.UploadCloud,
+                        icon = MiuixIcons.Symbol.UploadCloud.toImageVector(),
                         text = "上传到云端",
                         tint = if (cloudReady) {
-                            scheme.labelPrimary
+                            scheme.onSurface
                         } else {
-                            scheme.labelPrimaryVariant.copy(alpha = 0.4f)
+                            scheme.onSurfaceSecondary.copy(alpha = 0.4f)
                         },
                         enabled = cloudReady,
                     ) {
                         onDismiss()
                         onUploadToCloud(target)
                     }
-                    MenuEntry(COUIIcons.GridView, "在其他应用打开") {
+                    MenuEntry(MiuixIcons.Symbol.GridView.toImageVector(), "在其他应用打开") {
                         onDismiss()
                         onOpenWith(target)
                     }
-                    MenuEntry(COUIIcons.Edit, "元数据编辑") {
+                    MenuEntry(MiuixIcons.Symbol.Edit.toImageVector(), "元数据编辑") {
                         onDismiss()
                         onEditMetadata(target)
                     }
@@ -525,20 +530,20 @@ fun TrackMoreSheet(
 
                 if (target.isCloud) {
                 } else if (!target.isLocal) {
-                    MenuEntry(COUIIcons.Music, "切换音源") {
+                    MenuEntry(MiuixIcons.Symbol.Music1.toImageVector(), "切换音源") {
                         onDismiss()
                         onOpenSourceSwitch(target)
                     }
-                    MenuEntry(COUIIcons.ReplyAll, "查看评论") {
+                    MenuEntry(MiuixIcons.Symbol.ReplyAll.toImageVector(), "查看评论") {
                         onDismiss()
                         onOpenComments(target)
                     }
-                    MenuEntry(COUIIcons.Download, "下载到本地") { onDismiss(); onDownload(target) }
-                    MenuEntry(COUIIcons.Share, "分享") { onDismiss(); onShare(target) }
+                    MenuEntry(MiuixIcons.Symbol.Download.toImageVector(), "下载到本地") { onDismiss(); onDownload(target) }
+                    MenuEntry(MiuixIcons.Symbol.Share.toImageVector(), "分享") { onDismiss(); onShare(target) }
                 }
 
                 if (onHide != null && target.isLocal) {
-                    MenuEntry(COUIIcons.Hide, "隐藏歌曲") {
+                    MenuEntry(MiuixIcons.Symbol.Hide.toImageVector(), "隐藏歌曲") {
                         onDismiss()
                         onHide(target)
                     }
@@ -569,7 +574,7 @@ private fun TrackSummaryHeader(
             .fillMaxWidth()
 
             .offset(y = -TrackHeaderCardLift)
-            .background(scheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
+            .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
             .pointerInput(target.name) {
                 detectTapGestures(
                     onLongPress = {
@@ -593,8 +598,8 @@ private fun TrackSummaryHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = target.name,
-                    color = scheme.labelPrimary,
-                    style = MiuixTheme.textStyles.headlineXS,
+                    color = scheme.onSurface,
+                    style = MiuixTheme.textStyles.headline2,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -623,8 +628,8 @@ private fun TrackSummaryHeader(
                     Text(
                         text = target.subtitle,
                         modifier = Modifier.weight(1f),
-                        color = scheme.labelSecondary,
-                        style = MiuixTheme.textStyles.bodyS,
+                        color = scheme.onSurfaceVariantSummary,
+                        style = MiuixTheme.textStyles.footnote1,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -649,7 +654,7 @@ fun AppPickerSheet(
             when (kind) {
                 AppPickerKind.OpenWith -> {
                     AppEntry(
-                        icon = COUIIcons.Album,
+                        icon = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
                         text = "Melox",
                         iconSize = AppIconSize * 1.18f,
                     ) {
@@ -733,9 +738,9 @@ internal fun AppEntry(
     onClick: () -> Unit,
 ) {
     val tint = when {
-        !enabled -> MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.4f)
+        !enabled -> MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.4f)
         selected -> MiuixTheme.colorScheme.primary
-        else -> MiuixTheme.colorScheme.labelPrimary
+        else -> MiuixTheme.colorScheme.onSurface
     }
     AppEntryContent(text, onClick, enabled, selected, trailing) {
         androidx.compose.foundation.Image(
@@ -776,9 +781,9 @@ internal fun AppEntryContent(
             text = text,
             modifier = Modifier.weight(1f),
             color = when {
-                !enabled -> MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.4f)
+                !enabled -> MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.4f)
                 selected -> MiuixTheme.colorScheme.primary
-                else -> MiuixTheme.colorScheme.labelPrimary
+                else -> MiuixTheme.colorScheme.onSurface
             },
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
@@ -811,7 +816,7 @@ private fun TrackInfoTile(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
+            .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -826,12 +831,12 @@ private fun TrackInfoTile(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                colorFilter = ColorFilter.tint(scheme.labelPrimaryVariant.copy(alpha = contentAlpha)),
+                colorFilter = ColorFilter.tint(scheme.onSurfaceSecondary.copy(alpha = contentAlpha)),
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = label,
-                color = scheme.labelPrimaryVariant.copy(alpha = contentAlpha),
+                color = scheme.onSurfaceSecondary.copy(alpha = contentAlpha),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -840,7 +845,7 @@ private fun TrackInfoTile(
         Spacer(Modifier.height(6.dp))
         Text(
             text = value.ifBlank { "未知" },
-            color = scheme.labelPrimary.copy(alpha = contentAlpha),
+            color = scheme.onSurface.copy(alpha = contentAlpha),
             fontSize = 15.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -852,7 +857,7 @@ private fun TrackInfoTile(
 private fun MenuEntry(
     icon: ImageVector,
     text: String,
-    tint: Color = MiuixTheme.colorScheme.labelPrimary,
+    tint: Color = MiuixTheme.colorScheme.onSurface,
     fontSize: androidx.compose.ui.unit.TextUnit = 16.sp,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -907,7 +912,7 @@ private fun TrackActionTile(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            colorFilter = ColorFilter.tint(scheme.labelPrimary.copy(alpha = 0.92f)),
+            colorFilter = ColorFilter.tint(scheme.onSurface.copy(alpha = 0.92f)),
         )
     }
 }
@@ -925,7 +930,7 @@ private fun TrackActionTileShell(
 
             .height(height)
             .clip(RoundedCornerShape(20.dp))
-            .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
+            .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -984,7 +989,7 @@ fun SourceSwitchSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         LibraryEmptyState(
-                            icon = COUIIcons.Music,
+                            icon = MiuixIcons.Symbol.SoundWave.toImageVector(),
                             text = "没有可用音源",
                         )
                     }
@@ -996,7 +1001,7 @@ fun SourceSwitchSheet(
                             .fillMaxWidth()
                             .height(cardHeight)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
+                            .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
                     ) {
                         LazyColumn(
                             state = listState,
@@ -1006,7 +1011,7 @@ fun SourceSwitchSheet(
                             itemsIndexed(plugins) { _, plugin ->
                                 val selected = plugin.id == currentPluginId
                                 AppEntry(
-                                    icon = COUIIcons.Music,
+                                    icon = MiuixIcons.Symbol.SoundWave.toImageVector(),
                                     text = plugin.displayName,
                                     iconSize = AppIconSize,
                                     selected = selected,
@@ -1014,7 +1019,7 @@ fun SourceSwitchSheet(
                                         {
                                             androidx.compose.foundation.Image(
                                                 painter = rememberVectorPainter(
-                                                    COUIIcons.Ok,
+                                                    MiuixIcons.Symbol.Ok.toImageVector(SymbolWeights.Max),
                                                 ),
                                                 contentDescription = null,
                                                 modifier = Modifier
@@ -1075,7 +1080,7 @@ fun PlaylistPickerSheet(
         bodyScroll = true,
         startAction = {
             TopBarGlassAction(
-                imageVector = COUIIcons.Close,
+                symbol = MiuixIcons.Symbol.Close1,
                 description = "关闭",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
@@ -1083,7 +1088,7 @@ fun PlaylistPickerSheet(
         },
         endAction = {
             TopBarGlassAction(
-                imageVector = COUIIcons.Add,
+                symbol = MiuixIcons.Symbol.Add,
                 description = "新建歌单",
                 onClick = {
                     onCreateNew(lastSongs)
@@ -1103,7 +1108,7 @@ fun PlaylistPickerSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     LibraryEmptyState(
-                        icon = COUIIcons.ListView,
+                        icon = MiuixIcons.Symbol.Item.toImageVector(),
                         text = "没有歌单",
                     )
                 }
@@ -1112,7 +1117,7 @@ fun PlaylistPickerSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
+                        .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha))
 
                         .padding(vertical = 8.dp),
                 ) {
@@ -1156,7 +1161,7 @@ fun PlaylistPickerSheet(
                             ) {
                                 Text(
                                     text = playlist.name,
-                                    color = scheme.labelPrimary,
+                                    color = scheme.onSurface,
                                     fontSize = 17.sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
@@ -1164,7 +1169,7 @@ fun PlaylistPickerSheet(
                                 )
                                 Text(
                                     text = "${playlist.songs.size} 首歌曲",
-                                    color = scheme.labelSecondary,
+                                    color = scheme.onSurfaceVariantSummary,
                                     fontSize = 13.sp,
                                     maxLines = 1,
                                 )
@@ -1238,7 +1243,7 @@ fun ArtistPickerSheet(
                         .fillMaxWidth()
                         .height(cardHeight)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
+                        .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
                 ) {
                     LazyColumn(
                         state = listState,
@@ -1263,7 +1268,7 @@ fun ArtistPickerSheet(
                                 Spacer(Modifier.width(16.dp))
                                 Text(
                                     text = artist,
-                                    color = scheme.labelPrimary,
+                                    color = scheme.onSurface,
                                     fontSize = 17.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -1297,10 +1302,10 @@ private fun ArtistPickerAvatar(url: String) {
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.Image(
-            imageVector = COUIIcons.ContactsCircle,
+            imageVector = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
             contentDescription = null,
             modifier = Modifier.size(23.dp),
-            colorFilter = ColorFilter.tint(scheme.labelPrimary.copy(alpha = 0.92f)),
+            colorFilter = ColorFilter.tint(scheme.onSurface.copy(alpha = 0.92f)),
         )
         val image = bitmap
         if (image != null) {

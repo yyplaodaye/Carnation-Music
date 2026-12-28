@@ -39,15 +39,15 @@ import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.components.EmptyHint
 import moe.melody.music.ui.components.RefreshIndicator
 import moe.melody.music.ui.utils.artistAlbumColumns
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.overScrollVertical
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Recent
-import moe.melody.music.ui.coui.overscrollOffset
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.InsuranceFinance
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 @Composable
 fun RankingScreen(
@@ -94,7 +94,7 @@ fun RankingScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     EmptyHint(
                         text = if (boards.failed) "榜单加载失败" else "暂无榜单",
-                        icon = COUIIcons.Recent,
+                        icon = MiuixIcons.Symbol.InsuranceFinance.toImageVector(),
                     )
                     TextButton("重试", onClick = boards::retry)
                 }
@@ -164,7 +164,7 @@ internal fun RankingCard(
                     previewCover = cover,
                 )
                 .clip(coverShape)
-                .background(scheme.cardBackground),
+                .background(scheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
             NetCover(
@@ -181,8 +181,8 @@ internal fun RankingCard(
         Text(
             text = item.name,
             modifier = Modifier.padding(horizontal = 6.dp),
-            color = scheme.labelPrimary,
-            style = MiuixTheme.textStyles.bodyM,
+            color = scheme.onSurface,
+            style = MiuixTheme.textStyles.body2,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

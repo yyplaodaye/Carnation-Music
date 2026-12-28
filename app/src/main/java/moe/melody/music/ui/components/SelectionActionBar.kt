@@ -34,7 +34,10 @@ import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.BottomDockInset
 import moe.melody.music.ui.utils.BottomFloatingHeight
 import moe.melody.music.ui.utils.BottomFloatingWidthFraction
+import top.yukonga.miuix.kmp.basic.Text
 import moe.melody.music.ui.GlassCapsule
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.melody.music.ui.utils.BottomFloatingPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -43,9 +46,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.width
 import android.os.Build
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.MiuixTheme
 
 private val SelectionBarBottomPadding = BottomDockInset - 0.5.dp
 
@@ -111,7 +111,7 @@ fun SelectionActionBar(
                         icon = action.icon,
                         label = action.label,
                         tint = if (action.tint == Color.Unspecified) {
-                            MiuixTheme.colorScheme.labelPrimary
+                            MiuixTheme.colorScheme.onSurface
                         } else {
                             action.tint
                         },
@@ -148,7 +148,7 @@ private fun SelectionBarButton(
     val displayTint = if (enabled) {
         tint.copy(alpha = 0.92f)
     } else {
-        MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.38f)
+        MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.38f)
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -193,7 +193,7 @@ private fun SelectionBarButton(
                         scaleY = pillScale
                     }
                     .background(
-                        color = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.07f),
+                        color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.07f),
                         shape = RoundedCornerShape(percent = 50),
                     ),
             )

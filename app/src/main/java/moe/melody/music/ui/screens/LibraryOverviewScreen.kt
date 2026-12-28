@@ -81,28 +81,27 @@ import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.artistAlbumColumns
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 import moe.melody.music.ui.components.SectionHeading
 import moe.melody.music.ui.components.SectionTitleHorizontalPadding
 import moe.melody.music.ui.components.SectionCardHorizontalPadding
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.utils.overScrollHorizontal
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.overScrollVertical
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.CloudFill
-import io.github.suqi8.coui.kmp.icon.extended.Layers
-import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
-import io.github.suqi8.coui.kmp.icon.extended.Phone
-import androidx.compose.ui.graphics.vector.ImageVector
-import moe.melody.music.ui.coui.overscrollOffset
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
+import top.yukonga.miuix.kmp.icon.symbol.MyServices
+import top.yukonga.miuix.kmp.icon.symbol.MyDevice
+import top.yukonga.miuix.kmp.icon.symbol.CloudFill
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollHorizontal
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 
 private val LibraryOverviewPlayBarReserve = 133.dp
 
@@ -244,7 +243,7 @@ fun LibraryOverviewScreen(
                     modifier = Modifier.fillMaxWidth().padding(start = cardStart, end = cardEnd).cardGlass(cardShape),
                     insideMargin = PaddingValues(0.dp), colors = cardColors,
                 ) {
-                    CardInfoSection(icon = COUIIcons.Layers,
+                    CardInfoSection(icon = MiuixIcons.Symbol.MyServices.toImageVector(),
                         title = "曲库由你来安排", subtitle = "点击下方自定义，添加你需要的模块")
                 }
             }
@@ -261,7 +260,7 @@ fun LibraryOverviewScreen(
                                     Icon(painter = painterResource(R.drawable.ic_album_shelf_expand),
                                         contentDescription = "横屏展示专辑", modifier = Modifier.size(20.dp)
                                             .offset(y = (SectionHeadingTopPadding - SectionHeadingBottomPadding) / 2),
-                                        tint = MiuixTheme.colorScheme.labelPrimaryVariant)
+                                        tint = MiuixTheme.colorScheme.onSurfaceSecondary)
                                 }
                             }
                             if (shelfAlbums.isEmpty()) {
@@ -270,7 +269,7 @@ fun LibraryOverviewScreen(
                                     modifier = Modifier.fillMaxWidth().padding(start = cardStart, end = cardEnd).cardGlass(cardShape),
                                     insideMargin = PaddingValues(0.dp), colors = cardColors,
                                 ) {
-                                    CardInfoSection(icon = COUIIcons.Layers,
+                                    CardInfoSection(icon = MiuixIcons.Symbol.MyServices.toImageVector(),
                                         title = "还没有收藏专辑", subtitle = "在专辑详情页点击收藏，专辑就会出现在这里")
                                 }
                             } else if (initialShelfAlbumKey != null) key(shelfEntry) {
@@ -292,7 +291,7 @@ fun LibraryOverviewScreen(
                                     modifier = Modifier.fillMaxWidth().padding(start = cardStart, end = cardEnd).cardGlass(cardShape),
                                     insideMargin = PaddingValues(0.dp), colors = cardColors,
                                 ) {
-                                    CardInfoSection(icon = COUIIcons.Layers,
+                                    CardInfoSection(icon = MiuixIcons.Symbol.MyServices.toImageVector(),
                                         title = "还没有播放记录", subtitle = "听过的歌曲会显示在这里")
                                 }
                             } else LazyRow(
@@ -325,7 +324,7 @@ fun LibraryOverviewScreen(
                                     modifier = Modifier.fillMaxWidth().padding(start = cardStart, end = cardEnd).cardGlass(cardShape),
                                     insideMargin = PaddingValues(0.dp), colors = cardColors,
                                 ) {
-                                    CardInfoSection(icon = COUIIcons.ContactsCircle,
+                                    CardInfoSection(icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
                                         title = "还没有关注艺人", subtitle = "你喜欢的歌手将显示在这里")
                                 }
                             } else {
@@ -346,7 +345,7 @@ fun LibraryOverviewScreen(
                             titleStart = titleStart, titleEnd = titleEnd, cardStart = cardStart, cardEnd = cardEnd,
                             onOpenAll = onOpenLocalSongs, onPlay = onPlay, onMore = onLibrarySongMore,
                             emptyTitle = "还没有本地歌曲", emptySummary = "扫描设备中的音乐，添加到曲库",
-                            icon = COUIIcons.Phone,
+                            icon = MiuixIcons.Symbol.MyDevice.toImageVector(),
                             emptyAction = CardInfoAction("扫描音乐", onClick = onOpenScanMusic),
                             previewRows = 5,
                         )
@@ -366,7 +365,7 @@ fun LibraryOverviewScreen(
                                 cloudLoading -> "歌曲读取完成后会显示在这里"
                                 else -> "上传音乐后，可进入云端音乐刷新列表"
                             },
-                            icon = COUIIcons.CloudFill,
+                            icon = MiuixIcons.Symbol.CloudFill.toImageVector(),
                             emptyAction = when {
                                 !cloudConfigured -> CardInfoAction("设置云端", onClick = onOpenCloudSettings)
                                 cloudError != null -> CardInfoAction("重试", onClick = { cloudReload++ })
@@ -439,7 +438,7 @@ private fun ProfileFollowedArtistItem(
         Spacer(Modifier.height(6.dp))
         Text(
             text = artist.name,
-            color = MiuixTheme.colorScheme.labelPrimary,
+            color = MiuixTheme.colorScheme.onSurface,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -469,7 +468,7 @@ fun FollowedArtistsScreen(
         body = { topInset, scrollBehavior ->
             if (artists.isEmpty()) {
                 EmptyState(
-                    icon = COUIIcons.ContactsCircle,
+                    icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
                     text = "暂无关注歌手",
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -547,8 +546,8 @@ private fun FollowedArtistGridItem(
         Text(
             text = artist.name,
             modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.labelPrimary,
-            style = MiuixTheme.textStyles.bodyM,
+            color = MiuixTheme.colorScheme.onSurface,
+            style = MiuixTheme.textStyles.body2,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -585,17 +584,17 @@ internal fun ProfilePlaylistsHeading(
     ) {
         Text(
             text = title,
-            color = MiuixTheme.colorScheme.labelPrimary,
+            color = MiuixTheme.colorScheme.onSurface,
             fontSize = 18.sp,
-            fontWeight = FontWeight(550),
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
         )
         Box(Modifier.size(trailingSlotSize), contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = COUIIcons.ChevronForward,
+                imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(),
                 contentDescription = "查看$title",
                 modifier = Modifier.size(18.dp),
-                tint = MiuixTheme.colorScheme.labelSecondary,
+                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
             )
         }
     }
@@ -658,7 +657,7 @@ fun RecentSongsScreen(onBack: () -> Unit, backdrop: LayerBackdrop,
     DetailPage(title = "最近播放", onBack = onBack, backdrop = backdrop, header = {}) {
         if (songs.isEmpty()) item {
             Text("还没有播放记录", modifier = Modifier.fillMaxWidth().padding(24.dp),
-                color = MiuixTheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         }
         items(songs, key = { it.id }) { song ->
             TrackRow(song = song, modifier = Modifier.padding(horizontal = 12.dp),

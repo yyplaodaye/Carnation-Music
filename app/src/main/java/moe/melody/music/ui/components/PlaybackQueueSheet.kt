@@ -72,24 +72,25 @@ import moe.melody.music.music.NetCover
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import androidx.compose.ui.res.vectorResource
 import moe.melody.music.R
-import io.github.suqi8.coui.kmp.basic.BasicComponent
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassSegmentedTabRow
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.Redo
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Undo
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Forward
-import io.github.suqi8.coui.kmp.icon.extended.WorldClock
-import io.github.suqi8.coui.kmp.icon.extended.Music
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import top.yukonga.miuix.kmp.icon.symbol.Forward
+import top.yukonga.miuix.kmp.icon.symbol.Playlist
+import top.yukonga.miuix.kmp.icon.symbol.Redo
+import top.yukonga.miuix.kmp.icon.symbol.SoundWave
+import top.yukonga.miuix.kmp.icon.symbol.Undo
+import top.yukonga.miuix.kmp.icon.symbol.WorldClock
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val QueueArtworkSize = 48.dp
 private val QueueRowHorizontalEndPadding = 12.dp
@@ -249,7 +250,7 @@ fun PlaybackQueueSheet(
 
         title = "播放队列",
         startAction = {
-            TopBarGlassAction(imageVector = COUIIcons.Close.toTopBarVector(),
+            TopBarGlassAction(imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
                 description = "关闭",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
@@ -271,7 +272,7 @@ fun PlaybackQueueSheet(
                                 scope.launch { listState.animateScrollToItem(uiState.index) }
                             },
                         )
-                        TopBarGlassAction(imageVector = COUIIcons.Delete.toTopBarVector(),
+                        TopBarGlassAction(imageVector = MiuixIcons.Symbol.Delete.toTopBarVector(),
                             description = "清空队列",
                             enabled = uiState.queue.isNotEmpty(),
                             onClick = {
@@ -280,7 +281,7 @@ fun PlaybackQueueSheet(
                             },
                         )
                     } else {
-                        TopBarGlassAction(imageVector = COUIIcons.Delete.toTopBarVector(),
+                        TopBarGlassAction(imageVector = MiuixIcons.Symbol.Delete.toTopBarVector(),
                             description = "清空历史记录",
                             enabled = history.isNotEmpty(),
                             onClick = {
@@ -304,7 +305,7 @@ fun PlaybackQueueSheet(
                 },
                 backdrop = backdrop,
                 surfaceAlpha = if (advancedMaterial && activeScrollOffset > 0f) 1f else 0f,
-                trackColor = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.06f),
+                trackColor = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
@@ -355,7 +356,7 @@ fun PlaybackQueueSheet(
                         ) {
                             EmptyHint(
                                 text = "队列还是空的",
-                                icon = COUIIcons.Playlist,
+                                icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                                 centered = true,
                             )
                         }
@@ -417,7 +418,7 @@ fun PlaybackQueueSheet(
                         ) {
                             EmptyHint(
                                 text = "没有历史记录",
-                                icon = COUIIcons.WorldClock,
+                                icon = MiuixIcons.Symbol.WorldClock.toImageVector(),
                                 centered = true,
                             )
                         }
@@ -442,7 +443,7 @@ fun PlaybackQueueSheet(
                                     modifier = queueItemAnimationModifier()
                                         .settlingAppear(settleRemovals),
                                     isCurrent = false,
-                                    removeIcon = COUIIcons.Close,
+                                    removeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
                                     removeDescription = "从历史记录中删除",
                                     enqueueAction = {
                                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -541,7 +542,7 @@ private fun RadioQueuePage(
                 } else {
                     "队列还是空的"
                 },
-                icon = COUIIcons.Playlist,
+                icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                 centered = true,
             )
         }
@@ -614,7 +615,7 @@ private fun QueueRow(
     onRemove: () -> Unit,
     onMove: () -> Unit = {},
     showRemove: Boolean = true,
-    removeIcon: ImageVector = COUIIcons.Close,
+    removeIcon: ImageVector = MiuixIcons.Symbol.Close1.toImageVector(),
     removeDescription: String = "从播放列表移除",
     onSwitchOnline: (() -> Unit)? = null,
     switchingOnline: Boolean = false,
@@ -648,7 +649,7 @@ private fun QueueRow(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = COUIIcons.Music,
+                            imageVector = MiuixIcons.Symbol.SoundWave.toImageVector(),
                             contentDescription = "正在播放",
                             modifier = Modifier.size(22.dp),
                             tint = MiuixTheme.colorScheme.primary,
@@ -657,7 +658,7 @@ private fun QueueRow(
                 }
                 if (onSwitchOnline != null) {
                     QueueRowIcon(
-                        icon = COUIIcons.Forward,
+                        icon = MiuixIcons.Symbol.Forward.toImageVector(),
                         description = "从音源中搜索对应歌曲",
                         onClick = onSwitchOnline,
                         dimmed = switchingOnline,
@@ -665,7 +666,7 @@ private fun QueueRow(
                 }
                 if (moveAction != null) {
                     QueueRowIcon(
-                        icon = if (moveAction == QueueMoveAction.Up) COUIIcons.Undo else COUIIcons.Redo,
+                        icon = if (moveAction == QueueMoveAction.Up) MiuixIcons.Symbol.Undo.toImageVector() else MiuixIcons.Symbol.Redo.toImageVector(),
                         description = if (moveAction == QueueMoveAction.Up) {
                             "上移播放位置"
                         } else {
@@ -676,7 +677,7 @@ private fun QueueRow(
                 }
                 if (enqueueAction != null) {
                     QueueRowIcon(
-                        icon = COUIIcons.Add,
+                        icon = MiuixIcons.Symbol.Add.toImageVector(),
                         description = "加入播放列表",
                         onClick = enqueueAction,
                     )
@@ -701,7 +702,7 @@ private fun QueueRow(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = song.name,
-                color = scheme.labelPrimary,
+                color = scheme.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -710,7 +711,7 @@ private fun QueueRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = song.artistText,
-                color = scheme.labelSecondary,
+                color = scheme.onSurfaceVariantSummary,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -727,9 +728,9 @@ private fun QueueRowIcon(
     dimmed: Boolean = false,
 ) {
     val tint = if (dimmed) {
-        MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.35f)
+        MiuixTheme.colorScheme.onSurface.copy(alpha = 0.35f)
     } else {
-        MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.85f)
+        MiuixTheme.colorScheme.onSurface.copy(alpha = 0.85f)
     }
     Box(
         modifier = Modifier

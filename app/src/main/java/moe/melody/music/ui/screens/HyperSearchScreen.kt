@@ -73,12 +73,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
+import top.yukonga.miuix.kmp.glass.GlassTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.util.concurrent.atomic.AtomicInteger
-import moe.melody.music.ui.coui.GlassNavigationRailDefaults
-import moe.melody.music.ui.coui.GlassTabRow
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixTheme
 
 @Composable
 fun ColumnScope.HyperSearchScreen(
@@ -473,7 +473,7 @@ fun ColumnScope.HyperSearchScreen(
                             Box(
                                 modifier = Modifier
                                     .matchParentSize()
-                                    .background(MiuixTheme.colorScheme.backgroundWithCard),
+                                    .background(MiuixTheme.colorScheme.surface),
                             )
                         }
                     }

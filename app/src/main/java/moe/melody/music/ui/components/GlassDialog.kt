@@ -5,14 +5,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.layout.DialogDefaults
-import moe.melody.music.ui.coui.DialogMotion
-import moe.melody.music.ui.coui.EdgeStroke
-import moe.melody.music.ui.coui.GlassDialogDefaults
-import moe.melody.music.ui.coui.GlassMaterial
-import moe.melody.music.ui.coui.OverlayDialog
-import moe.melody.music.ui.coui.glassDialogSurface
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialogDefaults
+import top.yukonga.miuix.kmp.glass.glassDialogSurface
+import top.yukonga.miuix.kmp.layout.DialogDefaults
+import top.yukonga.miuix.kmp.layout.DialogMotion
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 
 @Composable
 fun GlassDialog(

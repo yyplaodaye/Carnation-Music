@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.draw.drawBehind
 import moe.melody.music.R
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private class PlayerProgressGlow(context: Context) {
     private val shader = RuntimeShader(ProgressHeadShader).apply {
@@ -111,9 +111,9 @@ fun GlowProgress(
     progress: () -> Float,
     trackHeightPx: () -> Float,
     modifier: Modifier = Modifier,
-    content: Color = MiuixTheme.colorScheme.labelPrimary,
-    track: Color = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.19f),
-    fallback: Color = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.82f),
+    content: Color = MiuixTheme.colorScheme.onSurface,
+    track: Color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.19f),
+    fallback: Color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.82f),
     glow: Boolean = true,
 ) {
     val context = LocalContext.current

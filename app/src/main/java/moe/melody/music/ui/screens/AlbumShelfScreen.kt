@@ -69,13 +69,15 @@ import moe.melody.music.ui.components.LocalSystemBarsHidden
 import moe.melody.music.ui.components.TrackRowTrailingAction
 import moe.melody.music.ui.components.TrackTrailingSlot
 import moe.melody.music.ui.components.trackRowPressFeedback
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.icon.extended.Layers
+import moe.melody.music.ui.theme.miuixLocalColors
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.MyServices
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val AlbumShelfVisibleTrackCount = 5
 private val AlbumShelfTrackHorizontalPadding = 12.dp
@@ -122,15 +124,14 @@ fun AlbumShelfScreen(
         albumControlColors(artwork?.palette, dark = surface.luminance() < 0.25f)
             .copy(background = surface, surface = surface)
     }
-    io.github.suqi8.coui.kmp.theme.COUITheme(colors = colors) {
-CompositionLocalProvider( LocalSystemBarsHidden provides true) {
+    CompositionLocalProvider(miuixLocalColors provides colors, LocalSystemBarsHidden provides true) {
         BoxWithConstraints(
             Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
             AlbumShelfBackground(background, Modifier.fillMaxSize())
             if (albums.isEmpty()) {
-                EmptyState(icon = COUIIcons.Layers,
+                EmptyState(icon = MiuixIcons.Symbol.MyServices.toImageVector(),
                     text = "收藏专辑后，就能在这里横屏浏览", modifier = Modifier.fillMaxSize())
             } else {
                 val coverSize = classipodLandscapeCoverSize(maxWidth, maxHeight)
@@ -161,8 +162,6 @@ CompositionLocalProvider( LocalSystemBarsHidden provides true) {
             }
         }
     }
-
-}
 }
 
 @Composable
@@ -208,7 +207,7 @@ private fun AlbumShelfTracks(
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Text(if (loading) "正在加载歌曲" else if (failed) "歌曲加载失败" else "暂无歌曲",
-                color = MiuixTheme.colorScheme.labelPrimaryVariant)
+                color = MiuixTheme.colorScheme.onSurfaceSecondary)
             if (failed) TextButton("重试", onClick = { reload++ })
         }
     } else {
@@ -224,7 +223,7 @@ private fun AlbumShelfTracks(
         val density = LocalDensity.current
         val listState = rememberLazyListState()
         val flingBehavior = rememberSnapFlingBehavior(listState, snapPosition = SnapPosition.Start)
-        val numberStyle = MiuixTheme.textStyles.bodyL.copy(
+        val numberStyle = MiuixTheme.textStyles.body1.copy(
             fontSize = 14.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Medium,
@@ -314,20 +313,20 @@ private fun AlbumShelfTrackRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(leadingWidth, TrackTrailingSlot), contentAlignment = Alignment.Center) {
-            if (current) AlbumShelfPlayingIcon(playing, color = scheme.labelPrimaryVariant)
-            else Text(number.toString(), color = scheme.labelPrimaryVariant,
+            if (current) AlbumShelfPlayingIcon(playing, color = scheme.onSurfaceSecondary)
+            else Text(number.toString(), color = scheme.onSurfaceSecondary,
                 style = numberStyle,
                 textAlign = TextAlign.Center, maxLines = 1)
         }
-        Text(song.name, Modifier.weight(1f), color = scheme.labelPrimary,
+        Text(song.name, Modifier.weight(1f), color = scheme.onSurface,
             fontSize = 15.sp, lineHeight = 21.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             onTextLayout = { onTextHeightChanged(it.size.height) })
         TrackRowTrailingAction(onClick = onMore) {
-            Icon(COUIIcons.More, contentDescription = "更多歌曲操作",
+            Icon(MiuixIcons.Symbol.More.toImageVector(), contentDescription = "更多歌曲操作",
                 modifier = Modifier.size(24.dp),
-                tint = scheme.labelPrimaryVariant)
+                tint = scheme.onSurfaceSecondary)
         }
     }
 }

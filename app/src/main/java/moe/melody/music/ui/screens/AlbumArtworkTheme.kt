@@ -18,9 +18,9 @@ import moe.melody.music.music.ArtworkColorCache
 import moe.melody.music.music.CoverSize
 import moe.melody.music.ui.effects.miuix.CardGlassStyle
 import moe.melody.music.ui.player.AlbumPalette
-import io.github.suqi8.coui.kmp.theme.Colors
-import io.github.suqi8.coui.kmp.theme.darkColorScheme
-import io.github.suqi8.coui.kmp.theme.lightColorScheme
+import top.yukonga.miuix.kmp.theme.Colors
+import top.yukonga.miuix.kmp.theme.darkColorScheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme
 
 internal data class AlbumArtwork(
     val bitmap: ImageBitmap,
@@ -65,19 +65,19 @@ internal fun albumControlColors(palette: AlbumPalette?, dark: Boolean): Colors {
         lerp(base.surface, dominant, 0.05f)
     }
     val surfaceVariant = if (dark) {
-        lerp(base.card, dominant, 0.18f)
+        lerp(base.surfaceVariant, dominant, 0.18f)
     } else {
-        lerp(base.card, dominant, 0.12f)
+        lerp(base.surfaceVariant, dominant, 0.12f)
     }
     val surfaceContainer = if (dark) {
-        lerp(base.cardBackground, dominant, 0.15f)
+        lerp(base.surfaceContainer, dominant, 0.15f)
     } else {
-        lerp(base.cardBackground, dominant, 0.10f)
+        lerp(base.surfaceContainer, dominant, 0.10f)
     }
     val surfaceContainerHigh = if (dark) {
-        lerp(base.cardPressed, dominant, 0.18f)
+        lerp(base.surfaceContainerHigh, dominant, 0.18f)
     } else {
-        lerp(base.cardPressed, dominant, 0.12f)
+        lerp(base.surfaceContainerHigh, dominant, 0.12f)
     }
     val surfaceContainerHighest = if (dark) {
         lerp(base.surfaceContainerHighest, dominant, 0.22f)
@@ -109,27 +109,49 @@ internal fun albumControlColors(palette: AlbumPalette?, dark: Boolean): Colors {
     return base.copy(
         primary = primary,
         onPrimary = onAccent,
-        labelOnColor = onAccent,
-        disable = lerp(primary, surface, 0.62f),
+        primaryVariant = lerp(primary, Color.Black, 0.14f),
+        onPrimaryVariant = onAccent,
+        disabledPrimary = lerp(primary, surface, 0.62f),
+        disabledOnPrimary = lerp(primary, surface, 0.85f),
+        disabledPrimaryButton = lerp(primary, surface, 0.62f),
         disabledOnPrimaryButton = lerp(primary, surface, 0.85f),
-        containerTheme = primaryContainer,
+        disabledPrimarySlider = lerp(primary, surface, 0.48f),
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = if (dark) Color.White else lerp(primary, Color.Black, 0.18f),
         secondary = secondary,
-        labelPrimary = Color.White,
+        onSecondary = Color.White,
         secondaryVariant = lerp(secondary, Color.Black, 0.14f),
+        onSecondaryVariant = Color.White,
+        disabledSecondary = lerp(secondary, surface, 0.62f),
+        disabledOnSecondary = lerp(secondary, surface, 0.85f),
         secondaryContainer = secondaryContainer,
-        cardBackground = lerp(secondaryContainer, surface, 0.35f),
-        primaryText = primary,
-        card = lerp(tertiaryContainer, surface, 0.35f),
+        onSecondaryContainer = base.onSurfaceContainer,
+        secondaryContainerVariant = lerp(secondaryContainer, surface, 0.35f),
+        onSecondaryContainerVariant = base.onSurfaceContainerVariant,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = primary,
+        tertiaryContainerVariant = lerp(tertiaryContainer, surface, 0.35f),
         background = surface,
-        labelSecondary = base.labelSecondary,
+        onBackground = base.onBackground,
+        onBackgroundVariant = base.onBackgroundVariant,
         surface = surface,
-        labelSecondaryVariant = base.labelSecondaryVariant,
-        labelTertiary = base.labelTertiary,
-        disabledNeutral = base.disabledNeutral,
-        cardPressed = surfaceContainerHigh,
+        onSurface = base.onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceSecondary = base.onSurfaceSecondary,
+        onSurfaceVariantSummary = base.onSurfaceVariantSummary,
+        onSurfaceVariantActions = base.onSurfaceVariantActions,
+        disabledOnSurface = base.disabledOnSurface,
+        surfaceContainer = surfaceContainer,
+        onSurfaceContainer = base.onSurfaceContainer,
+        onSurfaceContainerVariant = base.onSurfaceContainerVariant,
+        surfaceContainerHigh = surfaceContainerHigh,
+        onSurfaceContainerHigh = base.onSurfaceContainerHigh,
         surfaceContainerHighest = surfaceContainerHighest,
+        onSurfaceContainerHighest = base.onSurfaceContainerHighest,
         outline = lerp(base.outline, dominant, 0.20f),
-        divider = lerp(base.divider, dominant, 0.12f),
+        dividerLine = lerp(base.dividerLine, dominant, 0.12f),
+        sliderKeyPoint = primary,
+        sliderKeyPointForeground = lerp(primary, if (dark) Color.White else Color.Black, 0.14f),
         sliderBackground = lerp(base.sliderBackground, dominant, 0.15f),
     )
 }

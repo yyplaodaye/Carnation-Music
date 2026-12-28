@@ -26,5 +26,5 @@ rootProject.name = "Melody"
 include(":app")
 include(":hidden-api")
 
-include(":coui-nav")
-project(":coui-nav").projectDir = file("third_party/coui-nav")
+include(":miuix-nav")
+project(":miuix-nav").projectDir = file("third_party/miuix-nav")

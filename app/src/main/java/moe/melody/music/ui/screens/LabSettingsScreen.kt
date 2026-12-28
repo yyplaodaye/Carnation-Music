@@ -31,10 +31,10 @@ import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.ShizukuPermissionHelper
 import moe.melody.music.music.SuperIslandLyricBridge
 import moe.melody.music.ui.basic.OverlayDropdownMenu
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
 fun LabSettingsScreen(

@@ -2,7 +2,7 @@ package moe.melody.music.ui.screens
 
 import androidx.compose.runtime.Composable
 import moe.melody.music.music.StreamApi
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 
 // Recommendations and rankings share their page background, system-bar
 // contrast and fixed return-button appearance. Only the list content differs.

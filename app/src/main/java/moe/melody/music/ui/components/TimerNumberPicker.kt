@@ -37,11 +37,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import io.github.suqi8.coui.kmp.basic.NumberPickerDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
 
 @Stable
 internal class TimerNumberPickerState(initialValue: Int, val range: IntRange) {
@@ -161,8 +161,8 @@ internal fun TimerNumberPicker(
         if (itemHeightPx > 0) {
             val roundedPosition = state.position.roundToInt()
             val centerOffset = state.position - roundedPosition
-            val selectedColor = MiuixTheme.colorScheme.labelPrimary
-            val unselectedColor = MiuixTheme.colorScheme.labelPrimaryVariant
+            val selectedColor = MiuixTheme.colorScheme.onSurface
+            val unselectedColor = MiuixTheme.colorScheme.onSurfaceSecondary
             for (i in -2..2) {
                 val distance = i - centerOffset
                 val normalizedDistance = (abs(distance) / 1.5f).coerceIn(0f, 1f)
@@ -193,6 +193,6 @@ internal fun TimerNumberPicker(
 }
 
 internal val TimerDigitTextStyle
-    @Composable get() = MiuixTheme.textStyles.displayS.let {
+    @Composable get() = MiuixTheme.textStyles.title1.let {
         if (it.fontWeight == null) it.copy(fontWeight = FontWeight.SemiBold) else it
     }

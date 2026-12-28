@@ -53,16 +53,17 @@ import moe.melody.music.music.ListeningTotals
 import moe.melody.music.music.ListeningStats
 import moe.melody.music.music.NetCover
 import moe.melody.music.music.StreamApi
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.effects.miuix.cardGlass
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 
 internal fun listeningStreak(stats: ListeningStats, today: LocalDate): Int {
     val dates = stats.allDays.filter { it.durationMs > 0 }.mapTo(hashSetOf()) { it.date }
@@ -102,15 +103,15 @@ internal fun ProfilePeriodNavigator(title: String, canNext: Boolean, onPrevious:
     Row(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrevious, enabled = canPrevious, backgroundColor = Color.Transparent, minWidth = 36.dp, minHeight = 40.dp) {
-                Icon(COUIIcons.ChevronBackward, "上一期", Modifier.size(20.dp))
+                Icon(MiuixIcons.Symbol.ChevronBackward.toImageVector(), "上一期", Modifier.size(20.dp))
             }
             Text(title, Modifier.weight(1f, fill = centerTitle), fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = if (centerTitle) TextAlign.Center else TextAlign.Start,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(onClick = onNext, enabled = canNext, backgroundColor = Color.Transparent,
                 minWidth = 36.dp, minHeight = 40.dp) {
-                Icon(COUIIcons.ChevronForward, "下一期", Modifier.size(20.dp),
-                    tint = if (canNext) MiuixTheme.colorScheme.labelPrimary else MiuixTheme.colorScheme.disabledNeutral)
+                Icon(MiuixIcons.Symbol.ChevronForward.toImageVector(), "下一期", Modifier.size(20.dp),
+                    tint = if (canNext) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSecondaryVariant)
             }
         }
         trailing?.invoke()
@@ -137,7 +138,7 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     "日一二三四五六".forEach { day ->
                         Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.Center) {
-                            Text(day.toString(), fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary)
+                            Text(day.toString(), fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         }
                     }
                 }
@@ -165,8 +166,8 @@ internal fun ProfileCalendar(month: YearMonth, period: ListeningPeriod, today: L
                                                     listOf(Color.Transparent, Color.Black.copy(alpha = 0.48f)))))
                                             }
                                             Text("$number", Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp),
-                                                fontSize = 11.sp, fontWeight = if (date == today) FontWeight(550) else FontWeight.Normal,
-                                                color = if (image) Color.White else MiuixTheme.colorScheme.labelSecondary)
+                                                fontSize = 11.sp, fontWeight = if (date == today) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (image) Color.White else MiuixTheme.colorScheme.onSurfaceVariantSummary)
                                         }
                                     }
                                 }
@@ -188,7 +189,7 @@ internal fun ProfileMonthSummary(period: ListeningPeriod) {
         cornerRadius = 24.dp, insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp), colors = cardGlassColors()) {
         Column(Modifier.fillMaxWidth()) {
             Text("听歌时长", fontSize = 14.sp, lineHeight = 20.sp,
-                color = scheme.labelSecondary)
+                color = scheme.onSurfaceVariantSummary)
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -196,7 +197,7 @@ internal fun ProfileMonthSummary(period: ListeningPeriod) {
                 ProfileMonthDurationPart(if (period.durationMs in 1L..59_999L) "<1" else "${minutes % 60L}", "分钟")
             }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.labelPrimary.copy(alpha = 0.06f)))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.onSurface.copy(alpha = 0.06f)))
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ProfileMonthMetric("${period.listeningDays}", "听歌天数", Modifier.weight(1f))
@@ -211,9 +212,9 @@ internal fun ProfileMonthSummary(period: ListeningPeriod) {
 private fun ProfileMonthDurationPart(value: String, unit: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(value, Modifier.alignByBaseline(), fontSize = 30.sp, lineHeight = 36.sp,
-            fontWeight = FontWeight.SemiBold, color = MiuixTheme.colorScheme.labelPrimary)
+            fontWeight = FontWeight.SemiBold, color = MiuixTheme.colorScheme.onSurface)
         Text(unit, Modifier.alignByBaseline(), fontSize = 14.sp, lineHeight = 20.sp,
-            color = MiuixTheme.colorScheme.labelSecondary)
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }
 
@@ -223,7 +224,7 @@ private fun ProfileMonthMetric(value: String, label: String, modifier: Modifier)
         Text(value, Modifier.fillMaxWidth(), autoSize = TextAutoSize.StepBased(18.sp, 24.sp, 1.sp),
             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Text(label, fontSize = 12.sp, lineHeight = 20.sp,
-            color = MiuixTheme.colorScheme.labelSecondary)
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }
 

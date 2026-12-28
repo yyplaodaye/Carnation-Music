@@ -3,9 +3,9 @@ package moe.melody.music.ui.basic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassDropdownPreference
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 
 @Composable
 fun OverlayDropdownMenu(

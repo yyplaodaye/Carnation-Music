@@ -13,13 +13,13 @@ import androidx.compose.ui.unit.dp
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassDialogButton
-import moe.melody.music.ui.coui.GlassDialogButtonRole
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun ConfirmDialog(
@@ -73,7 +73,7 @@ fun ConfirmDialog(
                     GlassDialogButtonRole.Normal
                 },
             ) {
-                Text(cancelText, style = MiuixTheme.textStyles.buttonL)
+                Text(cancelText, style = MiuixTheme.textStyles.button)
             }
             if (destructive) {
                 GlassDialogButton(
@@ -84,7 +84,7 @@ fun ConfirmDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Destructive,
                 ) {
-                    Text(confirmText, style = MiuixTheme.textStyles.buttonL)
+                    Text(confirmText, style = MiuixTheme.textStyles.button)
                 }
             } else {
                 TextButton(

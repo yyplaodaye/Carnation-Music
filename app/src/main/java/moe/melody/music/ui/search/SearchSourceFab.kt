@@ -1,4 +1,4 @@
-package moe.melody.music.ui.search
+﻿package moe.melody.music.ui.search
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
@@ -10,22 +10,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import moe.melody.music.music.MusicFreePluginStore
 import moe.melody.music.music.MusicLibrary
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassDropdownPopup
-import moe.melody.music.ui.coui.GlassFloatingActionButton
-import moe.melody.music.ui.coui.GlassFloatingActionButtonDefaults
-import moe.melody.music.ui.coui.GlassNavigationBarDefaults
-import moe.melody.music.ui.coui.GlassPopupDefaults
-import moe.melody.music.ui.coui.GlassPopupItem
-import moe.melody.music.ui.coui.GlassPopupSizing
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Music
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
+import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
+import top.yukonga.miuix.kmp.glass.GlassPopupSizing
+import top.yukonga.miuix.kmp.glass.GlassFloatingActionButton
+import top.yukonga.miuix.kmp.glass.GlassFloatingActionButtonDefaults
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Music1
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val SearchSourceFabReserve: Dp = GlassFloatingActionButtonDefaults.Size + 12.dp
 
@@ -43,14 +45,14 @@ internal fun SearchSourceButton(
         backdrop = backdrop,
         material = GlassNavigationBarDefaults.material(),
         stroke = GlassNavigationBarDefaults.stroke(),
-        fill = MiuixTheme.colorScheme.cardBackground,
+        fill = MiuixTheme.colorScheme.surfaceContainer,
         modifier = modifier.onGloballyPositioned { onBounds(it.boundsInWindow()) },
     ) {
         Icon(
-            imageVector = COUIIcons.Music,
+            imageVector = MiuixIcons.Symbol.Music1.toImageVector(),
             contentDescription = null,
             modifier = Modifier.size(26.dp),
-            tint = MiuixTheme.colorScheme.labelPrimary,
+            tint = MiuixTheme.colorScheme.onSurface,
         )
     }
 }
@@ -65,15 +67,17 @@ internal fun BoxScope.SearchSourceMenu(
     val plugins by MusicFreePluginStore.plugins.collectAsState()
     val settings by MusicLibrary.settings.collectAsState()
 
-    val enabled = remember(plugins) { MusicFreePluginStore.enabledPlugins().filter { it.protocol != "lx" } }
+    val enabled = remember(plugins) { MusicFreePluginStore.enabledPlugins() }
     if (enabled.isEmpty()) return
     val currentId = settings.searchPluginId.takeIf { id -> enabled.any { it.id == id } }.orEmpty()
 
+    val upwardAnchor = anchorBounds.copy(
+        top = anchorBounds.bottom + with(LocalDensity.current) { 800.dp.toPx() },
+    )
     GlassDropdownPopup(
         show = show,
         onDismissRequest = onDismiss,
-        anchorBounds = anchorBounds,
-        preferAbove = true,
+        anchorBounds = upwardAnchor,
         backdrop = backdrop,
         sizing = GlassPopupSizing(
             maxHeight = GlassPopupDefaults.ItemMinHeight * 5 +

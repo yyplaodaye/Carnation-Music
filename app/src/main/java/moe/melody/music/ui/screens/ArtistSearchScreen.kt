@@ -60,13 +60,14 @@ import moe.melody.music.ui.utils.globalTabRowWidth
 import moe.melody.music.ui.utils.isTabRowWidthLimited
 import moe.melody.music.ui.utils.searchTopInsets
 import java.util.concurrent.atomic.AtomicInteger
-import moe.melody.music.ui.coui.GlassNavigationRailDefaults
-import moe.melody.music.ui.coui.GlassTabRow
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Album
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
+import top.yukonga.miuix.kmp.glass.GlassTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Album2
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private enum class ArtistSearchStage { Idle, Loading, Results }
 
@@ -246,7 +247,7 @@ fun ColumnScope.ArtistSearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(MiuixTheme.colorScheme.backgroundWithCard),
+                                        .background(MiuixTheme.colorScheme.surface),
                                 )
                             }
                         }
@@ -275,7 +276,7 @@ fun ColumnScope.ArtistSearchScreen(
                                         EmptyHint(
                                             text = "没有找到相关专辑",
                                             centered = true,
-                                            icon = COUIIcons.Album,
+                                            icon = MiuixIcons.Symbol.Album2.toImageVector(),
                                         )
                                     } else {
                                         LazyColumn(

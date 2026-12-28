@@ -51,11 +51,12 @@ import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Song
 import moe.melody.music.ui.utils.rememberSetting
 import moe.melody.music.music.StreamApi
-import io.github.suqi8.coui.kmp.basic.Checkbox
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 internal val TrackCoverSize = 48.dp
 
@@ -165,7 +166,7 @@ fun TrackRow(
                 if (selected || pressed) {
                     val bleed = selectionBleedStart.toPx()
                     drawRect(
-                        color = scheme.labelPrimary.copy(alpha = 0.10f),
+                        color = scheme.onSurface.copy(alpha = 0.10f),
                         topLeft = Offset(-bleed, 0f),
                         size = Size(size.width + bleed, size.height),
                     )
@@ -205,8 +206,8 @@ fun TrackRow(
             ) {
                 Text(
                     text = song.name,
-                    color = if (highlight || isCurrentSong) scheme.primary else scheme.labelPrimary,
-                    style = MiuixTheme.textStyles.headlineXS,
+                    color = if (highlight || isCurrentSong) scheme.primary else scheme.onSurface,
+                    style = MiuixTheme.textStyles.headline2,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -232,8 +233,8 @@ fun TrackRow(
                     Text(
                         text = if (showAlbum) song.subtitle else song.artistText,
                         modifier = Modifier.weight(1f),
-                        color = scheme.labelSecondary,
-                        style = MiuixTheme.textStyles.bodyS,
+                        color = scheme.onSurfaceVariantSummary,
+                        style = MiuixTheme.textStyles.footnote1,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -247,8 +248,8 @@ fun TrackRow(
                     Text(
                         text = formatTime(song.durationMs),
                         modifier = Modifier.width(TrackTrailingSlot),
-                        color = scheme.labelSecondary,
-                        style = MiuixTheme.textStyles.bodyXS,
+                        color = scheme.onSurfaceVariantActions,
+                        style = MiuixTheme.textStyles.footnote2,
                         textAlign = TextAlign.End,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -274,10 +275,10 @@ fun TrackRow(
                         contentAlignment = if (moreAlignEnd) Alignment.CenterEnd else Alignment.Center,
                     ) {
                         androidx.compose.foundation.Image(
-                            imageVector = COUIIcons.More,
+                            imageVector = MiuixIcons.Symbol.More.toImageVector(),
                             contentDescription = "更多",
                             modifier = Modifier.size(24.dp),
-                            colorFilter = ColorFilter.tint(scheme.labelSecondary),
+                            colorFilter = ColorFilter.tint(scheme.onSurfaceVariantActions),
                         )
                     }
                 }
@@ -296,7 +297,7 @@ private fun TrackNumberBadge(number: Int) {
     ) {
         Text(
             text = number.toString(),
-            color = MiuixTheme.colorScheme.labelSecondary,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,

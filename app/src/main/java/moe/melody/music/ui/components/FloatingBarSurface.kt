@@ -1,4 +1,4 @@
-package moe.melody.music.ui.components
+﻿package moe.melody.music.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,18 +11,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import moe.melody.music.ui.theme.rememberDynamicColorEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassMaterial
-import moe.melody.music.ui.coui.GlassNavigationBarDefaults
-import moe.melody.music.ui.coui.GlassShape
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.glassPanel
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
+import top.yukonga.miuix.kmp.glass.glassPanel
+import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun hyperSurfaceColor(): Color {
     val isLightTheme = !isAppDarkTheme()
 
-    if (rememberDynamicColorEnabled()) return MiuixTheme.colorScheme.cardBackground
+    if (rememberDynamicColorEnabled()) return MiuixTheme.colorScheme.surfaceContainer
     return if (isLightTheme) Color(0xFFFFFFFF).copy(0.88f) else Color(0xFF121212).copy(0.84f)
 }
 

@@ -12,6 +12,9 @@ import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.takeOrElse
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
@@ -46,6 +49,7 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import top.yukonga.miuix.kmp.basic.Icon
 import moe.melody.music.ui.components.StableTopAppBarInset
 import moe.melody.music.ui.components.stableTopAppBarHorizontalInsets
 import moe.melody.music.ui.components.HyperSheet
@@ -132,6 +136,7 @@ import moe.melody.music.ui.components.rememberArtworkNavigationButtonAppearance
 import moe.melody.music.ui.components.ArtworkTopBarSampleLayout
 import moe.melody.music.ui.components.TopBarIconDefaults
 import moe.melody.music.ui.components.rememberScrollingArtworkTopBarAppearance
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
 import moe.melody.music.ui.utils.StatusBarIconAppearance
 import moe.melody.music.ui.components.topBarContentColor
 import moe.melody.music.ui.theme.extractTopBarBackgroundColor
@@ -156,12 +161,45 @@ import moe.melody.music.ui.components.rememberPlaylistCoverPick
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import top.yukonga.miuix.kmp.utils.overScrollVertical
 import moe.melody.music.ui.utils.AlphabetSections
 import moe.melody.music.ui.utils.LibrarySortKey
 import moe.melody.music.ui.utils.LibrarySortTarget
 import moe.melody.music.ui.utils.hasAlphabetSections
 import moe.melody.music.ui.utils.songColumns
 import moe.melody.music.ui.utils.sortedForLibraryIndexed
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
+import top.yukonga.miuix.kmp.icon.symbol.FolderFill
+import top.yukonga.miuix.kmp.icon.symbol.Music2
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Playlist
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.draw.alpha
@@ -170,44 +208,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import moe.melody.music.ui.player.BottomBarAreaHeight
 import moe.melody.music.ui.effects.contentFade
 import moe.melody.music.ui.effects.rememberContentFade
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.PullToRefresh
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.GlassTopAppBar
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixScrollBehavior
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.TopAppBarDefaults
-import moe.melody.music.ui.coui.glassPopupAnchor
-import moe.melody.music.ui.coui.glassPopupAnchorContent
-import moe.melody.music.ui.coui.overScrollVertical
-import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import moe.melody.music.ui.coui.rememberLayerBackdrop
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Music
-import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
-import io.github.suqi8.coui.kmp.icon.extended.FolderFill
-import io.github.suqi8.coui.kmp.icon.extended.AddCircle
-import io.github.suqi8.coui.kmp.icon.extended.SelectAll
-import io.github.suqi8.coui.kmp.icon.extended.Tune
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import moe.melody.music.ui.coui.overscrollOffset
 
 private val SecondaryBottomGap = 20.dp
 
@@ -309,7 +309,7 @@ internal fun DetailPage(
         rememberArtworkTopBarContrast(backgroundArtwork, imageDim = wallpaperState.dim, canConfirm = navigationIdle)
     } else null
     val surfaceAppearance = if (adaptTopBarToBackground && (hideWallpaper || !wallpaperState.showing)) {
-        ArtworkButtonAppearance(topBarContentColor(MiuixTheme.colorScheme.backgroundWithCard) == Color.White)
+        ArtworkButtonAppearance(topBarContentColor(MiuixTheme.colorScheme.surface) == Color.White)
     } else null
     val backgroundStatusBarHeight = if (LocalSystemBarsHidden.current) 0f
         else WindowInsets.statusBarsIgnoringVisibility.getTop(density).toFloat()
@@ -493,10 +493,10 @@ internal fun DetailPage(
     val wallpaperBackground = wallpaperTopColor?.let { lerp(it, Color.Black, wallpaperState.dim) }
     val navigationTint = if (adaptTopBarToBackground) {
         surfaceAppearance?.iconColor ?: backgroundStatusBarStyle?.let { ArtworkButtonAppearance(it.lightIcons).iconColor }
-            ?: MiuixTheme.colorScheme.labelPrimary
+            ?: MiuixTheme.colorScheme.onSurface
     } else if (!hideWallpaper && wallpaperState.showing && wallpaperBackground != null) {
         topBarContentColor(wallpaperBackground)
-    } else MiuixTheme.colorScheme.labelPrimary
+    } else MiuixTheme.colorScheme.onSurface
     val navIcon: @Composable () -> Unit = {
         CompositionLocalProvider(LocalTopBarContentColor provides (navigationAppearance?.iconColor
             ?: if (adaptTopBarToBackground) navigationTint else null)) {
@@ -506,18 +506,18 @@ internal fun DetailPage(
             normal = {
                 TopBarSlotGlassButton(onClick = onBack, appearanceOverride = navigationAppearance) {
                     TopBarIcon(
-                        imageVector = COUIIcons.ChevronBackward,
+                        symbol = MiuixIcons.Symbol.ChevronBackward,
                         contentDescription = "返回",
-                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.labelPrimary,
+                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.onSurface,
                     )
                 }
             },
             selectingContent = {
                 TopBarSlotGlassButton(onClick = { (onExitMultiSelect ?: onBack)() }, appearanceOverride = navigationAppearance) {
                     TopBarIcon(
-                        imageVector = COUIIcons.Close,
+                        symbol = MiuixIcons.Symbol.Close1,
                         contentDescription = "退出多选",
-                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.labelPrimary,
+                        tint = navigationAppearance?.iconColor ?: MiuixTheme.colorScheme.onSurface,
                     )
                 }
             },
@@ -580,7 +580,7 @@ internal fun DetailPage(
         ) {
             Color.Transparent
         } else {
-            MiuixTheme.colorScheme.backgroundWithCard
+            MiuixTheme.colorScheme.surface
         },
         topBar = {
             CompositionLocalProvider(LocalTopBarContentColor provides (scrollingAppearance?.iconColor ?: navigationTint),
@@ -687,7 +687,7 @@ internal fun DetailPage(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .background(MiuixTheme.colorScheme.backgroundWithCard),
+                            .background(MiuixTheme.colorScheme.surface),
                     )
                     if (!hideWallpaper && wallpaperState.showing && fixedWallpaperBackdrop != null) {
                         Box(
@@ -905,12 +905,12 @@ fun PlaylistDetailScreen(
                 actions = listOf(
                     SelectionAction(
                         label = "添加到",
-                        icon = COUIIcons.AddCircle,
+                        icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
                         label = "加入队列",
-                        icon = COUIIcons.Playlist,
+                        icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
                         onBatchAddToQueue(picked)
@@ -918,14 +918,14 @@ fun PlaylistDetailScreen(
                     },
                     SelectionAction(
                         label = "删除",
-                        icon = COUIIcons.Delete,
+                        icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = scheme.error,
                         enabled = hasPicked,
                     ) { confirmDelete = true },
                 ),
                 selectAllAction = SelectionAction(
                     label = if (allSelected) "取消全选" else "全选",
-                    icon = COUIIcons.SelectAll.toTopBarVector(),
+                    icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
                 onExit = { exitSelect() },
@@ -958,9 +958,9 @@ fun PlaylistDetailScreen(
             onClick = { toggleSelectAll() },
         ) {
             TopBarIcon(
-                imageVector = COUIIcons.SelectAll,
+                symbol = MiuixIcons.Symbol.SelectAll,
                 contentDescription = if (allSelected) "取消全选" else "全选",
-                tint = (if (allSelected) scheme.primary else Color.Unspecified).takeOrElse { MiuixTheme.colorScheme.labelPrimary },
+                tint = (if (allSelected) scheme.primary else Color.Unspecified).takeOrElse { MiuixTheme.colorScheme.onSurface },
             )
         }
     }
@@ -970,7 +970,7 @@ fun PlaylistDetailScreen(
     val searchAction: @Composable () -> Unit = {
         TopBarSlotGlassButton(onClick = { onOpenSearch(songs) }) {
             TopBarIcon(
-                imageVector = COUIIcons.Search,
+                symbol = MiuixIcons.Symbol.Search,
                 contentDescription = "搜索歌单歌曲",
             )
         }
@@ -1006,7 +1006,7 @@ fun PlaylistDetailScreen(
                     cover = cover, title = playlist?.name ?: "歌单", subtitle = "歌单", summary = "${songs.size} 首歌曲",
                     onPlay = { if (songs.isNotEmpty()) onPlay(songs, 0) },
                     onShuffle = { if (songs.isNotEmpty()) onShuffle(songs) },
-                    actionIcon = COUIIcons.More, actionDescription = "歌单操作",
+                    actionIcon = MiuixIcons.Symbol.More.toImageVector(), actionDescription = "歌单操作",
                     onAction = { menuExpanded = true },
                     onCoverLongPress = { pickCover(playlistId) },
                     actionModifier = Modifier.glassPopupAnchor(menuAnchor, 24.dp, floating = true),
@@ -1023,7 +1023,7 @@ fun PlaylistDetailScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         LibraryEmptyState(
-                            icon = COUIIcons.Music,
+                            icon = MiuixIcons.Symbol.Music2.toImageVector(),
                             text = "歌单还没有歌曲",
                         )
                     }
@@ -1059,7 +1059,7 @@ fun PlaylistDetailScreen(
 
         GlassMenuSectionsPopup(
             expanded = menuExpanded, anchor = menuAnchor, backdrop = detailBackdrop,
-            anchorContent = { Icon(COUIIcons.More, "歌单操作", modifier = Modifier.size(24.dp), tint = colors.labelPrimary) },
+            anchorContent = { Icon(MiuixIcons.Symbol.More.toImageVector(), "歌单操作", modifier = Modifier.size(24.dp), tint = colors.onSurface) },
             onDismiss = { menuExpanded = false },
             sections = listOf(GlassMenuSection(options = listOfNotNull(
                 GlassMenuOption("更换封面") { pickCover(playlistId) },
@@ -1176,12 +1176,12 @@ fun FolderSongsScreen(
                 actions = listOf(
                     SelectionAction(
                         label = "添加到",
-                        icon = COUIIcons.AddCircle,
+                        icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
                         label = "加入队列",
-                        icon = COUIIcons.Playlist,
+                        icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
                         onBatchAddToQueue(picked)
@@ -1192,7 +1192,7 @@ fun FolderSongsScreen(
                             add(
                                 SelectionAction(
                                     label = "隐藏",
-                                    icon = COUIIcons.Hide,
+                                    icon = MiuixIcons.Symbol.Hide.toImageVector(),
                                     enabled = hasPicked,
                                 ) {
                                     confirmHide = true
@@ -1201,7 +1201,7 @@ fun FolderSongsScreen(
                             add(
                                 SelectionAction(
                                     label = "删除",
-                                    icon = COUIIcons.Delete,
+                                    icon = MiuixIcons.Symbol.Delete.toImageVector(),
                                     tint = scheme.error,
                                     enabled = hasPicked,
                                 ) {
@@ -1214,7 +1214,7 @@ fun FolderSongsScreen(
                 ),
                 selectAllAction = SelectionAction(
                     label = if (allSelected) "取消全选" else "全选",
-                    icon = COUIIcons.SelectAll.toTopBarVector(),
+                    icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
                 onExit = { exitSelect() },
@@ -1268,10 +1268,10 @@ fun FolderSongsScreen(
                 ),
             ) {
                 TopBarIcon(
-                    imageVector = COUIIcons.Tune,
+                    symbol = MiuixIcons.Symbol.Tune,
                     contentDescription = "排序方式",
                     modifier = Modifier.glassPopupAnchorContent(sortAnchor),
-                    tint = scheme.labelPrimary,
+                    tint = scheme.onSurface,
                 )
             }
         }
@@ -1295,10 +1295,10 @@ fun FolderSongsScreen(
                 onClick = { toggleSelectAll() },
             ) {
                 TopBarIcon(
-                    imageVector = COUIIcons.SelectAll,
+                    symbol = MiuixIcons.Symbol.SelectAll,
                     contentDescription = if (allSelected) "取消全选" else "全选",
                     tint = (if (allSelected) scheme.primary else Color.Unspecified)
-                        .takeOrElse { scheme.labelPrimary },
+                        .takeOrElse { scheme.onSurface },
                 )
             }
         },
@@ -1329,16 +1329,16 @@ fun FolderSongsScreen(
             ) {
                 EmptyCoverCard(
                     icon = if (isDownload) {
-                        COUIIcons.FileDownloads
+                        MiuixIcons.Symbol.FileDownloads.toImageVector()
                     } else {
-                        COUIIcons.FolderFill
+                        MiuixIcons.Symbol.FolderFill.toImageVector()
                     },
                     iconAlpha = 0.45f,
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(
                     text = folderName,
-                    color = scheme.labelPrimary,
+                    color = scheme.onSurface,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
@@ -1348,15 +1348,15 @@ fun FolderSongsScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "${songs.size} 首歌曲",
-                    color = scheme.labelSecondary,
-                    style = MiuixTheme.textStyles.bodyS,
+                    color = scheme.onSurfaceVariantSummary,
+                    style = MiuixTheme.textStyles.footnote1,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = folderPath,
-                    color = scheme.labelSecondary,
-                    style = MiuixTheme.textStyles.bodyXS,
+                    color = scheme.onSurfaceVariantSummary,
+                    style = MiuixTheme.textStyles.footnote2,
                     maxLines = 1,
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
@@ -1375,9 +1375,9 @@ fun FolderSongsScreen(
                 ) {
                     LibraryEmptyState(
                         icon = if (isDownload) {
-                            COUIIcons.FileDownloads
+                            MiuixIcons.Symbol.FileDownloads.toImageVector()
                         } else {
-                            COUIIcons.FolderFill
+                            MiuixIcons.Symbol.FolderFill.toImageVector()
                         },
                         text = "文件夹里还没有歌曲",
                     )
@@ -1414,9 +1414,9 @@ fun FolderSongsScreen(
         anchor = sortAnchor,
         anchorContent = {
             TopBarIcon(
-                imageVector = COUIIcons.Tune,
+                symbol = MiuixIcons.Symbol.Tune,
                 contentDescription = null,
-                tint = scheme.labelPrimary,
+                tint = scheme.onSurface,
             )
         },
         backdrop = backdrop,
@@ -1516,12 +1516,12 @@ fun FavoritesScreen(
                 actions = listOf(
                     SelectionAction(
                         label = "添加到",
-                        icon = COUIIcons.AddCircle,
+                        icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                         enabled = hasPicked,
                     ) { onBatchAddToPlaylist(picked) },
                     SelectionAction(
                         label = "加入队列",
-                        icon = COUIIcons.Playlist,
+                        icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                         enabled = hasPicked,
                     ) {
                         onBatchAddToQueue(picked)
@@ -1529,14 +1529,14 @@ fun FavoritesScreen(
                     },
                     SelectionAction(
                         label = "删除",
-                        icon = COUIIcons.Delete,
+                        icon = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = scheme.error,
                         enabled = hasPicked,
                     ) { confirmUnfavorite = true },
                 ),
                 selectAllAction = SelectionAction(
                     label = if (allSelected) "取消全选" else "全选",
-                    icon = COUIIcons.SelectAll.toTopBarVector(),
+                    icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) { toggleSelectAll() },
                 onExit = { exitSelect() },
@@ -1565,7 +1565,7 @@ fun FavoritesScreen(
     val searchAction: @Composable () -> Unit = {
         TopBarSlotGlassButton(onClick = { onOpenSearch(songs) }) {
             TopBarIcon(
-                imageVector = COUIIcons.Search,
+                symbol = MiuixIcons.Symbol.Search,
                 contentDescription = "搜索收藏歌曲",
             )
         }
@@ -1598,10 +1598,10 @@ fun FavoritesScreen(
                     onClick = { toggleSelectAll() },
                 ) {
                     TopBarIcon(
-                        imageVector = COUIIcons.SelectAll,
+                        symbol = MiuixIcons.Symbol.SelectAll,
                         contentDescription = if (allSelected) "取消全选" else "全选",
                         tint = (if (allSelected) scheme.primary else Color.Unspecified)
-                            .takeOrElse { scheme.labelPrimary },
+                            .takeOrElse { scheme.onSurface },
                     )
                 }
             },
@@ -1609,7 +1609,7 @@ fun FavoritesScreen(
                 MusicHeroHeader(cover = cover, title = "最爱歌曲", subtitle = "歌单", summary = "${songs.size} 首歌曲",
                     onPlay = { if (songs.isNotEmpty()) onPlay(songs, 0) },
                     onShuffle = { if (songs.isNotEmpty()) onShuffle(songs) },
-                    actionIcon = COUIIcons.More, actionDescription = "歌单操作",
+                    actionIcon = MiuixIcons.Symbol.More.toImageVector(), actionDescription = "歌单操作",
                     onAction = { menuExpanded = true }, onCoverLongPress = { pickCover(FavoritesPlaylistId) },
                     actionModifier = Modifier.glassPopupAnchor(menuAnchor, 24.dp, floating = true),
                     actionIconModifier = Modifier.glassPopupAnchorContent(menuAnchor))
@@ -1624,7 +1624,7 @@ fun FavoritesScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         LibraryEmptyState(
-                            icon = COUIIcons.FavoritesFill,
+                            icon = MiuixIcons.Symbol.FavoritesFill.toImageVector(),
                             text = "暂无收藏的歌曲",
                         )
                     }
@@ -1659,7 +1659,7 @@ fun FavoritesScreen(
         }
 
         GlassMenuSectionsPopup(expanded = menuExpanded, anchor = menuAnchor, backdrop = detailBackdrop,
-            anchorContent = { Icon(COUIIcons.More, "歌单操作", modifier = Modifier.size(24.dp), tint = colors.labelPrimary) },
+            anchorContent = { Icon(MiuixIcons.Symbol.More.toImageVector(), "歌单操作", modifier = Modifier.size(24.dp), tint = colors.onSurface) },
             onDismiss = { menuExpanded = false }, sections = listOf(GlassMenuSection(options = listOfNotNull(
                 GlassMenuOption("更换封面") { pickCover(FavoritesPlaylistId) },
                 if (customCover.isNotBlank()) GlassMenuOption("清除封面") {
@@ -1868,7 +1868,7 @@ fun AlbumScreen(
                     onPlay = { if (songs.isNotEmpty()) onPlay(songs, 0) },
                     onShuffle = { if (songs.isNotEmpty()) onShuffle(songs) },
                     actionIcon = if (isSaved) ImageVector.vectorResource(moe.melody.music.R.drawable.ic_collection_check)
-                        else COUIIcons.Add,
+                        else MiuixIcons.Symbol.Add.toImageVector(),
                     actionDescription = if (isSaved) "取消收藏专辑" else "收藏专辑",
                     onAction = { MusicLibrary.toggleSavedAlbum(album) }, selected = isSaved,
                     selectedActionColor = colors.primary,
@@ -1894,7 +1894,7 @@ fun AlbumScreen(
                             contentPadding = musicAlbumTrackPadding(columns))
                     }
                     }
-                    io.github.suqi8.coui.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = MusicDetailContentInset))
+                    top.yukonga.miuix.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = MusicDetailContentInset))
                 }
             }
         }
@@ -1919,8 +1919,8 @@ internal fun AlbumWikiSheet(
                     Text(
                         text = title,
                         modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
-                        color = scheme.labelPrimary,
-                        fontSize = MiuixTheme.textStyles.headlineS.fontSize,
+                        color = scheme.onSurface,
+                        fontSize = MiuixTheme.textStyles.title4.fontSize,
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -1930,7 +1930,7 @@ internal fun AlbumWikiSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(scheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
+                        .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp))
                         .heightIn(max = sheetMaxHeight)
                         .overScrollVertical()
                         .verticalScroll(rememberScrollState())
@@ -1938,7 +1938,7 @@ internal fun AlbumWikiSheet(
                 ) {
                     Text(
                         text = text,
-                        color = scheme.labelPrimaryVariant,
+                        color = scheme.onSurfaceSecondary,
                         fontSize = 15.sp,
                         lineHeight = 24.sp,
                     )
@@ -1969,7 +1969,7 @@ internal fun EmptyCoverCard(
                 contentDescription = null,
                 modifier = Modifier.size(46.dp),
                 colorFilter = ColorFilter.tint(
-                    MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = iconAlpha)
+                    MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = iconAlpha)
                 ),
             )
         }
@@ -2086,7 +2086,7 @@ fun OnlinePlaylistScreen(
                     summary = if (loading) "正在加载" else "${songs.size} 首歌曲",
                     onPlay = { if (songs.isNotEmpty()) onPlay(songs, 0) },
                     onShuffle = { if (songs.isNotEmpty()) onShuffle(songs) },
-                    actionIcon = (if (added) COUIIcons.FavoritesFill else COUIIcons.Add),
+                    actionIcon = (if (added) MiuixIcons.Symbol.FavoritesFill else MiuixIcons.Symbol.Add).toImageVector(),
                     actionDescription = if (added) "已添加歌单" else "添加歌单", onAction = { addToLibrary() },
                     selected = added, actionEnabled = !added && !adding && !loading && songs.isNotEmpty(),
                     loading = loading,

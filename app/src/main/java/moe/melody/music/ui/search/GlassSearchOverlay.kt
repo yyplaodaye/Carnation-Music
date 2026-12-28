@@ -66,11 +66,37 @@ import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.FabPosition
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.SearchClearButton
 import moe.melody.music.ui.basic.NativeTextField
 import moe.melody.music.ui.basic.SearchImeBridge
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
 import androidx.compose.runtime.DisposableEffect
 import moe.melody.music.ui.utils.searchTopInsets
+import top.yukonga.miuix.kmp.blur.BlendColorEntry
+import top.yukonga.miuix.kmp.blur.BlurDefaults
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.ProgressiveBlur
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glass
+import top.yukonga.miuix.kmp.glass.glassShadow
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.GlassDefaults
+import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import kotlinx.coroutines.delay
@@ -81,31 +107,6 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
-import io.github.suqi8.coui.kmp.basic.FabPosition
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
-import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
-import moe.melody.music.ui.coui.EdgeStroke
-import moe.melody.music.ui.coui.GlassDefaults
-import moe.melody.music.ui.coui.GlassMaterial
-import moe.melody.music.ui.coui.GlassSearchOverlayDefaults
-import moe.melody.music.ui.coui.GlassShadows
-import moe.melody.music.ui.coui.GlassShape
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.SearchClearButton
-import moe.melody.music.ui.coui.glass
-import moe.melody.music.ui.coui.glassShadow
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.Close
 
 private const val SEARCH_TOP_BAR_BLUR_RADIUS = 50f
 
@@ -326,7 +327,7 @@ internal fun GlassSearchOverlay(
                     shape = pillShape,
                     material = pillMaterial,
                     stroke = pillStroke,
-                    fill = colors.cardPressed,
+                    fill = colors.surfaceContainerHigh,
                     strength = { if (glassActive) pillStrength else 0f },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -341,16 +342,16 @@ internal fun GlassSearchOverlay(
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         Icon(
-                            imageVector = COUIIcons.Search,
+                            imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
-                            tint = colors.disabledNeutral,
+                            tint = colors.disabledOnSurface,
                         )
                         NativeTextField(
                             value = query,
                             onValueChange = onQueryChange,
                             hint = label,
-                            textStyle = MiuixTheme.textStyles.bodyL.copy(color = colors.labelPrimary),
+                            textStyle = MiuixTheme.textStyles.body1.copy(color = colors.onSurface),
                             singleLine = true,
                             enabled = expanded,
                             autoFocus = expanded,
@@ -389,7 +390,7 @@ internal fun GlassSearchOverlay(
                         shape = pillShape,
                         material = pillMaterial,
                         stroke = pillStroke,
-                        fill = colors.cardPressed,
+                        fill = colors.surfaceContainerHigh,
                         strength = { if (glassActive) pillStrength else 0f },
                         modifier = Modifier.size(44.dp),
                     ) {
@@ -399,7 +400,7 @@ internal fun GlassSearchOverlay(
                                 enabled = expanded,
                                 modifier = Modifier.size(44.dp),
                             ) {
-                                Icon(COUIIcons.Close, contentDescription = "Cancel", modifier = Modifier.size(28.dp), tint = colors.labelPrimary)
+                                Icon(MiuixIcons.Symbol.Close1.toImageVector(), contentDescription = "Cancel", modifier = Modifier.size(28.dp), tint = colors.onSurface)
                             }
                         }
                     }

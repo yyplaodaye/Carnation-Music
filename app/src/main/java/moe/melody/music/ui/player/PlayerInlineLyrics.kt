@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import moe.melody.music.music.LyricLine
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val InlineLyricVisibleLines = 2
 private val InlineLyricLineHeight = 32.sp
@@ -59,7 +59,7 @@ internal fun PlayerInlineLyrics(
     val layoutDirection = LocalLayoutDirection.current
     val lineHeight = InlineLyricLineHeight * textScale
     val rowHeight = with(density) { lineHeight.toDp() }
-    val textStyle = MiuixTheme.textStyles.bodyM.copy(
+    val textStyle = MiuixTheme.textStyles.body2.copy(
         fontSize = 16.sp * textScale,
         lineHeight = lineHeight,
         fontWeight = FontWeight.Medium,

@@ -16,9 +16,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import moe.melody.music.R
 import moe.melody.music.music.PlaybackController
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Phone
-import io.github.suqi8.coui.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AccessControl
+import top.yukonga.miuix.kmp.icon.symbol.Xiaomi
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 private const val FLOWMIX_PACKAGE = "cn.ykload.flowmix"
 
@@ -54,7 +55,7 @@ internal fun EqualizerPickerSheet(
     HyperSheet(visible = visible, onDismiss = onDismiss, bodyScroll = true) {
         SheetHeader("选择均衡器", standardTitle = true)
         SheetCard {
-            AppEntry(COUIIcons.Tune, "系统均衡器") {
+            AppEntry(MiuixIcons.Symbol.AccessControl.toImageVector(), "系统均衡器") {
                 onDismiss()
                 openSystemEqualizer(
                     context = context,
@@ -64,7 +65,7 @@ internal fun EqualizerPickerSheet(
             }
             if (showMiSound) {
                 AppEntry(
-                    icon = COUIIcons.Phone,
+                    icon = MiuixIcons.Symbol.Xiaomi.toImageVector(),
                     text = "小米音质音效设置",
                 ) {
                     onDismiss()

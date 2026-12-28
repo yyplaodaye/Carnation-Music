@@ -33,10 +33,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.melody.music.ui.utils.rememberSetting
-import io.github.suqi8.coui.kmp.basic.Icon
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Album
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private class CoverDecodeLimiter {
     private val lock = Any()
@@ -329,7 +330,7 @@ fun NetCover(
     placeholder: Boolean = true,
     fallbackUrl: String? = null,
     fadeIn: Boolean = true,
-    placeholderIcon: ImageVector = COUIIcons.Album,
+    placeholderIcon: ImageVector = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
     onImageState: ((ImageBitmap?, Float) -> Unit)? = null,
     onLoadedImage: ((String?, ImageBitmap?) -> Unit)? = null,
     contentScale: ContentScale = ContentScale.Crop,
@@ -399,7 +400,7 @@ fun NetCover(
                 modifier = Modifier
                     .fillMaxSize(0.46f)
                     .graphicsLayer { alpha = if (visibleImage == null) 1f else 1f - coverAlpha.value },
-                tint = MiuixTheme.colorScheme.labelPrimaryVariant.copy(alpha = 0.6f),
+                tint = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f),
             )
         }
         visibleImage?.let {

@@ -37,14 +37,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import moe.melody.music.music.SleepTimer
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.NumberPickerDefaults
-import io.github.suqi8.coui.kmp.basic.Switch
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import moe.melody.music.ui.coui.GlassCardDefaults
-import moe.melody.music.ui.coui.GlassShape
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.glass.GlassCardDefaults
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun SleepTimerSheet(
@@ -111,7 +111,7 @@ fun SleepTimerSheet(
                     .fillMaxWidth()
                     .height(cardHeight)
                     .clip(GlassShape(GlassCardDefaults.CornerRadius))
-                    .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
+                    .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
             ) {
                 Row(
                     modifier = Modifier
@@ -173,13 +173,13 @@ fun SleepTimerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(GlassShape(GlassCardDefaults.CornerRadius))
-                    .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
+                    .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "延长到单首歌曲播完",
-                    color = scheme.labelPrimary,
+                    color = scheme.onSurface,
                     fontSize = 16.sp,
                     modifier = Modifier.weight(1f),
                 )
@@ -258,7 +258,7 @@ private fun TimerSeparator() {
             .height(NumberPickerDefaults.ItemHeight),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = ":", fontSize = 20.sp, fontWeight = FontWeight(550))
+        Text(text = ":", fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }
 

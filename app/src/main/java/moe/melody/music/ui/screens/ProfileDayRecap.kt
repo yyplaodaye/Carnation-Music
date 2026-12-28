@@ -66,8 +66,8 @@ import moe.melody.music.music.ListeningStatsStore
 import moe.melody.music.music.ListeningTrajectoryGroup
 import moe.melody.music.music.NetCover
 import moe.melody.music.music.StreamApi
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private data class TimelineMarker(val event: ListeningEvent, val seconds: Float, val count: Int,
     val startMs: Long, val endMs: Long)
@@ -113,9 +113,9 @@ internal fun ProfileDayRecap(activity: ListeningDayActivity, active: Boolean) {
     val zone = ZoneId.systemDefault()
     val density = LocalDensity.current
     val timeFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }
-    val line = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.13f)
+    val line = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.13f)
     val accent = MiuixTheme.colorScheme.primary
-    val muted = MiuixTheme.colorScheme.labelSecondary
+    val muted = MiuixTheme.colorScheme.onSurfaceVariantSummary
     val text = rememberTextMeasurer()
     val axisStyle = TextStyle(fontSize = 12.sp, color = muted)
     Column(Modifier.fillMaxWidth()) {
@@ -258,9 +258,9 @@ internal fun ProfileDayRecap(activity: ListeningDayActivity, active: Boolean) {
                         Modifier.offset((x(marker) - 22f).dp, 58.dp).width(44.dp), fontSize = 12.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = muted)
                     if (marker.count > 1) Text("${marker.count}", Modifier.offset((x(marker) + 8f).dp, 2.dp)
-                        .background(MiuixTheme.colorScheme.containerTheme, RoundedCornerShape(8.dp))
+                        .background(MiuixTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp))
                         .padding(horizontal = 5.dp, vertical = 2.dp), fontSize = 12.sp,
-                        color = MiuixTheme.colorScheme.labelOnColor)
+                        color = MiuixTheme.colorScheme.onPrimaryContainer)
                 }
                 if (loadedWindow == request && groups.isEmpty() && !failed) {
                     Text(if (activity.day.plays == 0L) "当天还没有听歌记录" else "这个时段没有听歌记录",
@@ -292,7 +292,7 @@ internal fun ProfileDayRecap(activity: ListeningDayActivity, active: Boolean) {
 
 @Composable
 internal fun ProfileDaySongRow(track: ListeningTrack, active: Boolean, onClick: () -> Unit) {
-    val muted = MiuixTheme.colorScheme.labelSecondary
+    val muted = MiuixTheme.colorScheme.onSurfaceVariantSummary
     Row(Modifier.fillMaxWidth().clickable(enabled = active, onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         NetCover(StreamApi.coverUrl(track.song, CoverSize.SMALL.request).ifBlank { null }, Modifier.size(48.dp),

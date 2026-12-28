@@ -23,12 +23,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.material.GlassColorBlendMode
+import top.yukonga.miuix.kmp.material.GlassColorLayer
+import top.yukonga.miuix.kmp.material.GlassMaterial
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import androidx.compose.ui.unit.dp
-import moe.melody.music.ui.coui.GlassColorBlendMode
-import moe.melody.music.ui.coui.GlassColorLayer
-import moe.melody.music.ui.coui.GlassMaterial
-import moe.melody.music.ui.coui.MiuixTheme
 
 @Stable
 internal class ArtworkBackdropState {
@@ -259,7 +259,7 @@ internal fun rememberArtworkTopBarContrast(
     val currentPixels = rememberUpdatedState(pixels)
     val currentCanConfirm = rememberUpdatedState(canConfirm)
     val placeholder = rememberUpdatedState(MiuixTheme.colorScheme.secondaryContainer)
-    val surface = rememberUpdatedState(MiuixTheme.colorScheme.backgroundWithCard)
+    val surface = rememberUpdatedState(MiuixTheme.colorScheme.surface)
     return remember(backdrop, imageDim) {
         ArtworkTopBarContrast(backdrop, currentPixels, placeholder, imageDim, currentCanConfirm, surface)
     }
@@ -271,7 +271,7 @@ internal fun rememberArtworkStatusBarStyle(contrast: ArtworkTopBarContrast, heig
     val candidate = if (state.confirmed == null) contrast.statusBarStyle(height) else null
     SideEffect { state.confirm(candidate) }
     return state.confirmed ?: candidate
-        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
+        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
 }
 
 @Composable

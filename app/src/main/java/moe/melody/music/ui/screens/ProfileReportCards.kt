@@ -14,10 +14,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.melody.music.music.ListeningArtist
 import moe.melody.music.music.ListeningPeriod
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -40,7 +40,7 @@ internal fun ProfileTasteCard(period: ListeningPeriod) {
 @Composable
 private fun ProfileArtistTasteChip(artist: ListeningArtist, percentage: Long) {
     val background = MiuixTheme.colorScheme.secondaryContainer
-    val foreground = MiuixTheme.colorScheme.labelPrimary
+    val foreground = MiuixTheme.colorScheme.onSurface
     Card(cornerRadius = 20.dp, insideMargin = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
         colors = CardDefaults.defaultColors(color = background, contentColor = foreground)) {
         Text("${artist.name} $percentage%", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = foreground)

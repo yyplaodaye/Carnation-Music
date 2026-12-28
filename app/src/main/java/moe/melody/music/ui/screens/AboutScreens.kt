@@ -1,4 +1,4 @@
-package moe.melody.music.ui.screens
+﻿package moe.melody.music.ui.screens
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -41,21 +41,23 @@ import moe.melody.music.ui.effects.glass.AuroraBackground
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.horizontalContentPadding
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.SmallTitle
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurBlendMode
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.blur
-import io.github.suqi8.coui.kmp.blur.drawBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.textureBlur
-import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.BlendColorEntry
+import top.yukonga.miuix.kmp.blur.BlurBlendMode
+import top.yukonga.miuix.kmp.blur.BlurDefaults
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.blur
+import top.yukonga.miuix.kmp.blur.drawBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.blur.textureBlur
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private fun openUrl(context: Context, url: String) {
     val _ = runCatching {
@@ -152,7 +154,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                 Text(
                     text = "版本 $versionName",
                     fontSize = 14.sp,
-                    color = scheme.labelSecondary,
+                    color = scheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -287,8 +289,8 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                     Text(
                         text = "Melody 基于 Megurine 独立维护\n感谢上游作者与开源社区",
                         modifier = Modifier.fillMaxWidth(),
-                        color = scheme.labelSecondary,
-                        style = MiuixTheme.textStyles.buttonM,
+                        color = scheme.onBackgroundVariant,
+                        style = MiuixTheme.textStyles.subtitle,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -299,7 +301,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
 
 @Composable
 private fun rememberLogoBlend(): List<BlendColorEntry> {
-    val isDark = MiuixTheme.colorScheme.backgroundWithCard.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(
@@ -322,7 +324,7 @@ private fun AboutLogoIcon(backdrop: LayerBackdrop, modifier: Modifier = Modifier
     val advanced = LocalAdvancedMaterialEnabled.current
     val logoBlend = rememberLogoBlend()
     MelodyLogo(
-        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
+        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onBackground),
         modifier = modifier.then(
             if (advanced) {
                 Modifier.textureBlur(
@@ -350,8 +352,8 @@ private fun AboutLogoTitle(
     Text(
         text = text,
         fontSize = 35.sp,
-        fontWeight = FontWeight(550),
-        color = MiuixTheme.colorScheme.labelPrimary,
+        fontWeight = FontWeight.Bold,
+        color = MiuixTheme.colorScheme.onBackground,
         textAlign = TextAlign.Center,
         modifier = modifier.then(
             if (advanced) {
@@ -379,7 +381,7 @@ private fun AboutSection(
     val advanced = LocalAdvancedMaterialEnabled.current
     val shape = rememberSquircleShape(20.dp)
 
-    val tint = scheme.cardBackground.copy(alpha = 0.55f)
+    val tint = scheme.surfaceContainer.copy(alpha = 0.55f)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         SmallTitle(text = title, modifier = Modifier.offset(x = (-15).dp))
@@ -402,7 +404,7 @@ private fun AboutSection(
             insideMargin = PaddingValues(0.dp),
             colors = CardDefaults.defaultColors(
                 color = Color.Transparent,
-                contentColor = scheme.labelPrimary,
+                contentColor = scheme.onSurfaceContainer,
             ),
         ) {
             Column(

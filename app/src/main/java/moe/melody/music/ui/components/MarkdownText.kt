@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun MarkdownText(
@@ -38,14 +38,14 @@ fun MarkdownText(
                 line.startsWith("## ") -> Text(
                     text = inlineMarkdown(line.removePrefix("## "), color),
                     fontSize = 17.sp,
-                    fontWeight = FontWeight(550),
+                    fontWeight = FontWeight.Bold,
                     color = color,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
                 line.startsWith("# ") -> Text(
                     text = inlineMarkdown(line.removePrefix("# "), color),
                     fontSize = 19.sp,
-                    fontWeight = FontWeight(550),
+                    fontWeight = FontWeight.Bold,
                     color = color,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                 )
@@ -75,7 +75,7 @@ private fun inlineMarkdown(text: String, base: Color): AnnotatedString = buildAn
         append(text.substring(cursor, match.range.first))
         val value = match.value
         if (value.startsWith("**")) {
-            withStyle(SpanStyle(fontWeight = FontWeight(550))) {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                 append(value.removeSurrounding("**"))
             }
         } else {

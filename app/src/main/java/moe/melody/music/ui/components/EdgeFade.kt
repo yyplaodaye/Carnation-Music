@@ -1,4 +1,4 @@
-package moe.melody.music.ui.components
+﻿package moe.melody.music.ui.components
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache

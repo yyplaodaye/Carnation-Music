@@ -80,14 +80,15 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.components.TrackRowTrailingAction
 import moe.melody.music.ui.utils.songColumns
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.Album
-import io.github.suqi8.coui.kmp.icon.extended.Music
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Album2
+import top.yukonga.miuix.kmp.icon.symbol.Music2
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val ArtistContentInset = MusicDetailContentInset
 private val ArtistTitleInset = MusicDetailHeadingInset
@@ -206,7 +207,7 @@ fun ArtistScreen(
             hideWallpaper = true, activeBackdrop = detailBackdrop, listState = songListState,
             background = { MusicDetailBackground(colors.surface, detailBackdrop) },
             endAction = {
-                TopBarSlotGlassButton(onClick = onSearch) { TopBarIcon(COUIIcons.Search, "搜索艺人歌曲") }
+                TopBarSlotGlassButton(onClick = onSearch) { TopBarIcon(MiuixIcons.Symbol.Search, "搜索艺人歌曲") }
             },
             header = {
                 Column(Modifier.fillMaxWidth()) {
@@ -263,7 +264,7 @@ fun ArtistScreen(
                 AnimatedContent(targetState = albumLoading, label = "artistAlbums",
                     transitionSpec = { artistSectionTransition() }) { pending ->
                     if (pending) ArtistAlbumsSkeleton()
-                    else if (albums.isEmpty()) EmptyHint("暂无专辑", icon = COUIIcons.Album)
+                    else if (albums.isEmpty()) EmptyHint("暂无专辑", icon = MiuixIcons.Symbol.Album2.toImageVector())
                     else {
                         LazyRow(contentPadding = PaddingValues(horizontal = ArtistContentInset), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(albums.take(6), key = { "${it.id}\u0000${it.name}" }) { album ->
@@ -301,10 +302,10 @@ private fun ArtistFeaturedAlbumCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             NetCover(album.cover.ifBlank { null }, modifier = Modifier.size(72.dp), corner = 12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(album.year.ifBlank { "专辑" }, color = colors.labelSecondaryVariant, fontSize = 12.sp)
-                Text(album.name, color = colors.labelPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                Text(album.year.ifBlank { "专辑" }, color = colors.onSurfaceVariantSummary, fontSize = 12.sp)
+                Text(album.name, color = colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (album.size > 0) Text("${album.size} 首歌曲", color = colors.labelSecondary, fontSize = 13.sp)
+                if (album.size > 0) Text("${album.size} 首歌曲", color = colors.onSurfaceSecondary, fontSize = 13.sp)
             }
         }
     }
@@ -364,7 +365,7 @@ internal fun ArtistFollowAction(
                 contentDescription = if (liked) "取消收藏艺人" else "收藏艺人",
                 modifier = Modifier.size(24.dp),
                 colorFilter = ColorFilter.tint(
-                    if (liked) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary,
+                    if (liked) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
                 ),
             )
         }
@@ -391,7 +392,7 @@ private fun ArtistSongsPreview(
     onMore: (Song) -> Unit,
 ) {
     if (songs.isEmpty()) {
-        EmptyHint("暂无歌曲", icon = COUIIcons.Music)
+        EmptyHint("暂无歌曲", icon = MiuixIcons.Symbol.Music2.toImageVector())
         return
     }
     Column(Modifier.fillMaxWidth()) {
@@ -411,7 +412,7 @@ private fun ArtistSongsPreview(
                     contentPadding = musicDetailTrackPadding(columns),
                 )
             }
-            io.github.suqi8.coui.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = ArtistContentInset))
+            top.yukonga.miuix.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = ArtistContentInset))
         }
     }
 }
@@ -420,7 +421,7 @@ private fun LazyListScope.infoContent(brief: String) {
     item(key = "artist-info-brief") {
         Text(
             text = brief,
-            color = MiuixTheme.colorScheme.labelPrimaryVariant,
+            color = MiuixTheme.colorScheme.onSurfaceSecondary,
             fontSize = 14.sp,
             lineHeight = 22.sp,
             modifier = Modifier
@@ -464,8 +465,8 @@ internal fun AlbumGridCell(
         Text(
             text = album.name,
             modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.labelPrimary,
-            style = MiuixTheme.textStyles.bodyM,
+            color = MiuixTheme.colorScheme.onSurface,
+            style = MiuixTheme.textStyles.body2,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -475,8 +476,8 @@ internal fun AlbumGridCell(
             Text(
                 text = "${album.size}首",
                 modifier = Modifier.padding(top = 2.dp),
-                color = MiuixTheme.colorScheme.labelSecondary,
-                style = MiuixTheme.textStyles.bodyS.copy(fontSize = 12.sp),
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp),
                 maxLines = 1,
             )
         }

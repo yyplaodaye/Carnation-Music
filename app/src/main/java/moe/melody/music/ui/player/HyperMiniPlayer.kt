@@ -1,4 +1,4 @@
-package moe.melody.music.ui.player
+﻿package moe.melody.music.ui.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -68,13 +68,14 @@ import moe.melody.music.ui.utils.BottomFloatingHeight
 import moe.melody.music.ui.utils.BottomFloatingWidthFraction
 import moe.melody.music.ui.GlassCapsule
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Playlist
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.melody.music.ui.components.floatingBarShadow
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import androidx.compose.ui.graphics.vector.ImageVector
 
 val MiniPlayerHeight = BottomFloatingHeight
 const val MiniPlayerWidthFraction = BottomFloatingWidthFraction
@@ -392,7 +393,7 @@ internal fun MiniPlayerBarContent(
                 ) { text ->
                     Text(
                         text = text,
-                        color = MiuixTheme.colorScheme.labelPrimary,
+                        color = MiuixTheme.colorScheme.onSurface,
                         fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -416,8 +417,8 @@ internal fun MiniPlayerBarContent(
                 ) { text ->
                     Text(
                         text = text,
-                        color = MiuixTheme.colorScheme.labelSecondary,
-                        style = MiuixTheme.textStyles.bodyS,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = MiuixTheme.textStyles.footnote1,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (corridorWpx > 0f) Modifier.widthIn(max = corridorDp) else Modifier,
@@ -428,7 +429,7 @@ internal fun MiniPlayerBarContent(
         Spacer(Modifier.width(12.dp))
         PlayPauseButton(
             playing = state.isPlaying,
-            tint = MiuixTheme.colorScheme.labelPrimary,
+            tint = MiuixTheme.colorScheme.onSurface,
             boxSize = 36.dp,
             iconSize = 22.dp,
             onClick = { if (touchEnabled) state.togglePlayPause() },
@@ -441,7 +442,7 @@ internal fun MiniPlayerBarContent(
             contentAlignment = Alignment.Center,
         ) {
             MiniPlayerControl(
-                imageVector = COUIIcons.Playlist,
+                imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
                 description = "播放列表",
 
                 iconSize = 26.dp,
@@ -485,14 +486,14 @@ private fun MiniPlayerControl(
                     painter = painterResource(targetRes),
                     contentDescription = description,
                     modifier = Modifier.size(iconSize),
-                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
+                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                 )
             } else {
                 Image(
                     imageVector = requireNotNull(imageVector),
                     contentDescription = description,
                     modifier = Modifier.size(iconSize),
-                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
+                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                 )
             }
         }

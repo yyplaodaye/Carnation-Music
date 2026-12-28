@@ -79,30 +79,32 @@ import moe.melody.music.ui.components.MarkdownText
 import moe.melody.music.ui.effects.glass.AuroraBackground
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
-import io.github.suqi8.coui.kmp.basic.Button
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurBlendMode
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.textureBlur
-import moe.melody.music.ui.coui.GlassIconButton
-import moe.melody.music.ui.coui.GlassTopAppBar
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixScrollBehavior
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.glassPopupAnchor
-import moe.melody.music.ui.coui.glassPopupAnchorContent
-import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import moe.melody.music.ui.coui.rememberLayerBackdrop
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.BlendColorEntry
+import top.yukonga.miuix.kmp.blur.BlurBlendMode
+import top.yukonga.miuix.kmp.blur.BlurDefaults
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.blur.textureBlur
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun CheckUpdateScreen(
@@ -203,12 +205,12 @@ fun CheckUpdateScreen(
     Box(
         modifier = Modifier
             .matchParentSize()
-            .background(scheme.backgroundWithCard),
+            .background(scheme.surface),
     )
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout),
-        containerColor = scheme.backgroundWithCard,
+        containerColor = scheme.surface,
         topBar = {
             GlassTopBarBandHost(
                 backdrop = backdrop,
@@ -235,9 +237,9 @@ fun CheckUpdateScreen(
                     navigationIcon = {
                         GlassIconButton(onClick = onBack) {
                         TopBarIcon(
-                            imageVector = COUIIcons.ChevronBackward,
+                            symbol = MiuixIcons.Symbol.ChevronBackward,
                             contentDescription = null,
-                            tint = scheme.labelPrimary,
+                            tint = scheme.onSurface,
                         )
                         }
                     },
@@ -254,10 +256,10 @@ fun CheckUpdateScreen(
                             ),
                         ) {
                             TopBarIcon(
-                                imageVector = COUIIcons.More,
+                                symbol = MiuixIcons.Symbol.More,
                                 contentDescription = null,
                                 modifier = Modifier.glassPopupAnchorContent(moreAnchor),
-                                tint = scheme.labelPrimary,
+                                tint = scheme.onSurface,
                             )
                         }
                     },
@@ -289,21 +291,21 @@ fun CheckUpdateScreen(
                 ) {
                     MelodyLogo(
                         modifier = Modifier.size(82.dp),
-                        colorFilter = ColorFilter.tint(scheme.labelPrimary),
+                        colorFilter = ColorFilter.tint(scheme.onBackground),
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = "Melody",
                         fontSize = 32.sp,
-                        fontWeight = FontWeight(550),
-                        color = scheme.labelPrimary,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onBackground,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
                         text = "版本 $versionName" + if (flowTest) " · 更新测试版" else "",
                         fontSize = 14.sp,
-                        color = scheme.labelSecondary,
+                        color = scheme.onSurfaceVariantSummary,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -316,7 +318,7 @@ fun CheckUpdateScreen(
                             else -> "点击下方检查更新"
                         },
                         fontSize = 14.sp,
-                        color = scheme.labelSecondary,
+                        color = scheme.onSurfaceVariantSummary,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -381,9 +383,9 @@ fun CheckUpdateScreen(
         anchor = moreAnchor,
         anchorContent = {
             TopBarIcon(
-                imageVector = COUIIcons.More,
+                symbol = MiuixIcons.Symbol.More,
                 contentDescription = null,
-                tint = scheme.labelPrimary,
+                tint = scheme.onSurface,
             )
         },
 
@@ -429,7 +431,7 @@ private fun UpdateCard(info: UpdateInfo) {
     val scheme = MiuixTheme.colorScheme
     val shape = RoundedCornerShape(18.dp)
 
-    val cardText = if (isAppDarkTheme()) Color.White else scheme.labelPrimary
+    val cardText = if (isAppDarkTheme()) Color.White else scheme.onSurface
     val advanced = LocalAdvancedMaterialEnabled.current
     val cardBackdrop = rememberLayerBackdrop()
     val logoBlend = rememberCardLogoBlend()
@@ -456,7 +458,7 @@ private fun UpdateCard(info: UpdateInfo) {
 
             .height(516.dp)
             .clip(shape)
-            .background(scheme.backgroundWithCard),
+            .background(scheme.surface),
     ) {
         Box(
             modifier = Modifier
@@ -486,7 +488,7 @@ private fun UpdateCard(info: UpdateInfo) {
                     Text(
                         text = "更新日志",
                         fontSize = 20.sp,
-                        fontWeight = FontWeight(550),
+                        fontWeight = FontWeight.Bold,
                         color = cardText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
@@ -510,7 +512,7 @@ private fun UpdateCard(info: UpdateInfo) {
                     Text(
                         text = "Melody ${info.version}",
                         fontSize = 22.sp,
-                        fontWeight = FontWeight(550),
+                        fontWeight = FontWeight.Bold,
                         color = cardText,
                         textAlign = TextAlign.Center,
 
@@ -595,7 +597,7 @@ private fun NotesButton(
                 .blur(12.dp),
         )
         Icon(
-            imageVector = COUIIcons.ChevronForward,
+            imageVector = MiuixIcons.Symbol.ChevronForward.toImageVector(SymbolWeights.Demibold),
             contentDescription = null,
             modifier = Modifier.size(28.dp),
             tint = tint,
@@ -605,7 +607,7 @@ private fun NotesButton(
 
 @Composable
 private fun rememberCardLogoBlend(): List<BlendColorEntry> {
-    val isDark = MiuixTheme.colorScheme.backgroundWithCard.luminance() < 0.5f
+    val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     return remember(isDark) {
         if (isDark) {
             listOf(

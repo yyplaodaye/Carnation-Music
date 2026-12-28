@@ -40,10 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.TopAppBarDefaults
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ExpandedBarHorizontalPadding = 12.dp
 
@@ -118,9 +118,9 @@ fun GlassExpandedTopBar(
                         null
                     }
                 },
-                color = MiuixTheme.colorScheme.labelPrimary,
+                color = MiuixTheme.colorScheme.onSurface,
 
-                fontSize = MiuixTheme.textStyles.headlineM.fontSize,
+                fontSize = MiuixTheme.textStyles.title3.fontSize,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

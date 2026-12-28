@@ -46,44 +46,45 @@ import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.glass.GlassTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.icon.symbol.Share
+import top.yukonga.miuix.kmp.icon.symbol.Sort1
+import top.yukonga.miuix.kmp.icon.symbol.TimeLapse
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Checkbox
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.Switch
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import moe.melody.music.ui.coui.GlassDialogButton
-import moe.melody.music.ui.coui.GlassDialogButtonRole
-import moe.melody.music.ui.coui.GlassTabRow
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.glassPopupAnchor
-import moe.melody.music.ui.coui.glassPopupAnchorContent
-import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Timer
-import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.Share
-import io.github.suqi8.coui.kmp.icon.extended.Favorites
-import io.github.suqi8.coui.kmp.icon.extended.Refresh
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Link
-import io.github.suqi8.coui.kmp.icon.extended.Edit
-import io.github.suqi8.coui.kmp.icon.extended.Play
-import io.github.suqi8.coui.kmp.icon.extended.Sort
-import io.github.suqi8.coui.kmp.icon.extended.SelectAll
-import io.github.suqi8.coui.kmp.icon.extended.Tune
 
 internal enum class SourceFilter(val label: String, val health: SourceHealth?) {
     ALL("全部", null), AVAILABLE("可用", SourceHealth.AVAILABLE),
@@ -133,7 +134,7 @@ internal fun filterSources(
 private fun sourceHealthColor(health: SourceHealth): Color = when (health) {
     SourceHealth.AVAILABLE -> MiuixTheme.colorScheme.primary
     SourceHealth.ISSUE -> MiuixTheme.colorScheme.error
-    SourceHealth.UNTESTED -> MiuixTheme.colorScheme.labelSecondary
+    SourceHealth.UNTESTED -> MiuixTheme.colorScheme.onSurfaceVariantSummary
 }
 
 private val SourceRowPadding = 12.dp
@@ -155,8 +156,8 @@ internal fun SourceListControls(
     var showSort by remember { mutableStateOf(false) }
     val iconSize = TopBarIconDefaults.Size - 4.dp
     val titleStart = SectionTitleHorizontalPadding - 12.dp
-    val filterTint = if (enabled != SourceEnabledFilter.ALL || host != null) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary
-    val sortTint = if (sort != SourceListSort.PRIORITY) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelPrimary
+    val filterTint = if (enabled != SourceEnabledFilter.ALL || host != null) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+    val sortTint = if (sort != SourceListSort.PRIORITY) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
         if (!selecting) GlassTabRow(
             tabs = SourceFilter.entries.map { it.label }, selectedIndex = filter.ordinal,
@@ -165,7 +166,7 @@ internal fun SourceListControls(
         )
         Row(modifier = Modifier.fillMaxWidth().padding(start = titleStart, end = SourceRowPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(summary, modifier = Modifier.weight(1f), fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             if (!selecting) {
                 IconButton(
                     onClick = { showFilters = true },
@@ -173,7 +174,7 @@ internal fun SourceListControls(
                     minWidth = 44.dp, minHeight = 44.dp,
                     modifier = Modifier.glassPopupAnchor(filterAnchor, GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
                 ) {
-                    Icon(COUIIcons.Tune.toTopBarVector(), "筛选启用状态和来源站点",
+                    Icon(MiuixIcons.Symbol.Tune.toTopBarVector(), "筛选启用状态和来源站点",
                         modifier = Modifier.size(iconSize).glassPopupAnchorContent(filterAnchor), tint = filterTint)
                 }
                 IconButton(
@@ -182,7 +183,7 @@ internal fun SourceListControls(
                     minWidth = 44.dp, minHeight = 44.dp,
                     modifier = Modifier.glassPopupAnchor(sortAnchor, GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
                 ) {
-                    Icon(COUIIcons.Sort.toTopBarVector(), "排序音源",
+                    Icon(MiuixIcons.Symbol.Sort1.toTopBarVector(), "排序音源",
                         modifier = Modifier.size(iconSize).glassPopupAnchorContent(sortAnchor), tint = sortTint)
                 }
             }
@@ -197,33 +198,33 @@ internal fun SourceListControls(
     }
     GlassMenuSectionsPopup(
         expanded = showFilters, anchor = filterAnchor, backdrop = backdrop,
-        anchorContent = { Icon(COUIIcons.Tune.toTopBarVector(), null, modifier = Modifier.size(iconSize), tint = filterTint) },
+        anchorContent = { Icon(MiuixIcons.Symbol.Tune.toTopBarVector(), null, modifier = Modifier.size(iconSize), tint = filterTint) },
         onDismiss = { showFilters = false },
         sections = listOf(
             GlassMenuSection(SourceEnabledFilter.entries.map { option ->
                 GlassMenuOption(option.label, icon = when (option) {
-                    SourceEnabledFilter.ALL -> COUIIcons.SelectAll
-                    SourceEnabledFilter.ENABLED -> COUIIcons.Play
-                    SourceEnabledFilter.DISABLED -> COUIIcons.Close
-                }, selected = enabled == option) { onEnabledFilter(option) }
+                    SourceEnabledFilter.ALL -> MiuixIcons.Symbol.SelectAll
+                    SourceEnabledFilter.ENABLED -> MiuixIcons.Symbol.Play
+                    SourceEnabledFilter.DISABLED -> MiuixIcons.Symbol.Close1
+                }.toImageVector(), selected = enabled == option) { onEnabledFilter(option) }
             }),
-            GlassMenuSection(listOf(GlassMenuOption("全部来源站点", icon = COUIIcons.Link,
+            GlassMenuSection(listOf(GlassMenuOption("全部来源站点", icon = MiuixIcons.Symbol.Link.toImageVector(),
                 selected = host == null) { onHostFilter(null) }) +
-                hosts.map { option -> GlassMenuOption(option, icon = COUIIcons.Link,
+                hosts.map { option -> GlassMenuOption(option, icon = MiuixIcons.Symbol.Link.toImageVector(),
                     selected = host == option) { onHostFilter(option) } }),
         ),
     )
     GlassMenuSectionsPopup(
         expanded = showSort, anchor = sortAnchor, backdrop = backdrop,
-        anchorContent = { Icon(COUIIcons.Sort.toTopBarVector(), null, modifier = Modifier.size(iconSize), tint = sortTint) },
+        anchorContent = { Icon(MiuixIcons.Symbol.Sort1.toTopBarVector(), null, modifier = Modifier.size(iconSize), tint = sortTint) },
         onDismiss = { showSort = false },
         sections = listOf(GlassMenuSection(SourceListSort.entries.map { option ->
             GlassMenuOption(option.label, icon = when (option) {
-                SourceListSort.PRIORITY -> COUIIcons.Sort
-                SourceListSort.LATENCY -> COUIIcons.Timer
-                SourceListSort.NAME -> COUIIcons.Edit
-                SourceListSort.RECENT_TEST -> COUIIcons.Refresh
-            }, selected = sort == option) { onSort(option) }
+                SourceListSort.PRIORITY -> MiuixIcons.Symbol.Sort1
+                SourceListSort.LATENCY -> MiuixIcons.Symbol.TimeLapse
+                SourceListSort.NAME -> MiuixIcons.Symbol.Edit
+                SourceListSort.RECENT_TEST -> MiuixIcons.Symbol.Refresh
+            }.toImageVector(), selected = sort == option) { onSort(option) }
         })),
     )
 }
@@ -259,7 +260,7 @@ internal fun SourcePluginRow(
                 )
             } else {
                 Text(priority.toString().padStart(2, '0'), modifier = Modifier.width(SourceRankWidth),
-                    color = if (preferred) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelSecondary,
+                    color = if (preferred) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     fontSize = 12.sp)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -270,7 +271,7 @@ internal fun SourcePluginRow(
                 }
                 Text(listOf(plugin.author.takeIf { it.isNotBlank() }, "v${plugin.version}",
                     "已停用".takeUnless { plugin.enabled }).filterNotNull().joinToString(" · "),
-                    fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary,
+                    fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val result = plugin.lastTest
                 Text(
@@ -281,14 +282,14 @@ internal fun SourcePluginRow(
             }
             if (selecting) {
                 Text(if (plugin.enabled) "启用" else "停用", fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.labelSecondary)
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             } else {
                 Switch(checked = plugin.enabled, onCheckedChange = { onToggle() }, enabled = !busy)
                 TopBarSlotGlassButton(
                     onClick = { expanded = true },
                     modifier = Modifier.glassPopupAnchor(anchor, GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
                 ) {
-                    Icon(COUIIcons.More, "${plugin.displayName}更多操作",
+                    Icon(MiuixIcons.Symbol.More.toImageVector(), "${plugin.displayName}更多操作",
                         modifier = Modifier.size(20.dp).glassPopupAnchorContent(anchor))
                 }
             }
@@ -296,17 +297,17 @@ internal fun SourcePluginRow(
     }
     GlassMenuSectionsPopup(
         expanded = expanded, anchor = anchor, backdrop = backdrop,
-        anchorContent = { Icon(COUIIcons.More, null, modifier = Modifier.size(20.dp)) },
+        anchorContent = { Icon(MiuixIcons.Symbol.More.toImageVector(), null, modifier = Modifier.size(20.dp)) },
         onDismiss = { expanded = false },
         sections = listOf(
             GlassMenuSection(listOf(
-                GlassMenuOption("测试音源", icon = COUIIcons.Refresh, onClick = onTest),
-                GlassMenuOption("自定义名称", icon = COUIIcons.Edit, onClick = onRename),
-                GlassMenuOption("更新音源", icon = COUIIcons.Refresh, onClick = onRefresh),
-                GlassMenuOption("分享音源", icon = COUIIcons.Share, onClick = onShare),
-                GlassMenuOption("设为首选", icon = COUIIcons.Favorites, selected = preferred, onClick = onPreferred),
+                GlassMenuOption("测试音源", icon = MiuixIcons.Symbol.Refresh.toImageVector(), onClick = onTest),
+                GlassMenuOption("自定义名称", icon = MiuixIcons.Symbol.Edit.toImageVector(), onClick = onRename),
+                GlassMenuOption("更新音源", icon = MiuixIcons.Symbol.Refresh.toImageVector(), onClick = onRefresh),
+                GlassMenuOption("分享音源", icon = MiuixIcons.Symbol.Share.toImageVector(), onClick = onShare),
+                GlassMenuOption("设为首选", icon = MiuixIcons.Symbol.Favorites.toImageVector(), selected = preferred, onClick = onPreferred),
             )),
-            GlassMenuSection(listOf(GlassMenuOption("删除音源", icon = COUIIcons.Delete, onClick = onDelete))),
+            GlassMenuSection(listOf(GlassMenuOption("删除音源", icon = MiuixIcons.Symbol.Delete.toImageVector(), onClick = onDelete))),
         ),
     )
 }
@@ -324,7 +325,7 @@ internal fun SourceTestStatus(progress: SourceTestProgress) {
             fontSize = 14.sp, fontWeight = FontWeight.Medium,
         )
         Text("${progress.available} 个可用 · ${progress.issues} 个异常 · ${progress.incomplete} 个未完成检测",
-            fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary,
+            fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.padding(top = 4.dp))
         if (progress.activeNames.isNotEmpty()) Text(progress.activeNames.joinToString("、"),
             fontSize = 12.sp, color = MiuixTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
@@ -350,7 +351,7 @@ internal fun SourceTestDialog(
             title = "测试范围", backdrop = backdrop,
             entry = DropdownEntry(items = SourceTestScope.entries.map { option ->
                 DropdownItem(text = "${option.label}（${counts[option] ?: 0}）", selected = testScope == option,
-                    icon = { modifier -> Icon(COUIIcons.SelectAll, null, modifier.size(24.dp)) },
+                    icon = { modifier -> Icon(MiuixIcons.Symbol.SelectAll.toImageVector(), null, modifier.size(24.dp)) },
                     onClick = { testScope = option })
             }),
         )
@@ -360,7 +361,7 @@ internal fun SourceTestDialog(
             checked = searchOnly, onCheckedChange = { searchOnly = it })
         Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             GlassDialogButton(onClick = { handle.hideIme(); onDismiss() }, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
-                Text("取消", style = MiuixTheme.textStyles.buttonL)
+                Text("取消", style = MiuixTheme.textStyles.button)
             }
             TextButton(text = "开始测试", enabled = keyword.isNotBlank() && (counts[testScope] ?: 0) > 0,
                 onClick = { handle.hideIme(); onStart(testScope, keyword, searchOnly) }, modifier = Modifier.weight(1f),
@@ -380,16 +381,16 @@ internal fun SourceDetailsDialog(plugin: MusicFreePlugin?, backdrop: Backdrop?, 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("来源：${sourceHost(plugin)}", fontSize = 14.sp)
                 Text("更新于 ${formatSourceTestTime(plugin.updatedAt)}", fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.labelSecondary)
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                 Text(result?.summary ?: "尚未测试", fontSize = 14.sp,
                     color = sourceHealthColor(result?.health ?: SourceHealth.UNTESTED))
                 if (result != null) {
                     Text("搜索：${checkLabel(result.search)}\n播放地址：${checkLabel(result.playback)}\n检测时间：${formatSourceTestTime(result.checkedAt)}\n检测耗时：${result.durationMs} ms",
-                        fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary)
+                        fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
-                        Text("关闭", style = MiuixTheme.textStyles.buttonL)
+                        Text("关闭", style = MiuixTheme.textStyles.button)
                     }
                     TextButton("重新测试", onClick = onTest, modifier = Modifier.weight(1f), colors = ButtonDefaults.textButtonColorsPrimary())
                 }

@@ -35,12 +35,13 @@ import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.More
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val AlbumShelfCoverCorner = 12.dp
 
@@ -85,12 +86,12 @@ internal fun LibraryAlbumShelf(
             Spacer(Modifier.height(10.dp))
             Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(selected.artist, color = MiuixTheme.colorScheme.labelPrimaryVariant,
+                Text(selected.artist, color = MiuixTheme.colorScheme.onSurfaceSecondary,
                     fontSize = 13.sp, lineHeight = 18.sp, minLines = 1,
                     textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
-                Text(selected.name, color = MiuixTheme.colorScheme.labelPrimary,
-                    fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight(550), minLines = 1,
+                Text(selected.name, color = MiuixTheme.colorScheme.onSurface,
+                    fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, minLines = 1,
                     textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(20.dp))
@@ -113,14 +114,14 @@ internal fun LibraryRecentCard(song: Song, onClick: () -> Unit, onMore: () -> Un
             NetCover(cover, modifier = Modifier.fillMaxWidth().height(140.dp), corner = 12.dp,
                 contentDescription = song.name, maxSize = CoverSize.MEDIUM.decode)
             Row(Modifier.fillMaxWidth().padding(start = 6.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(song.name, modifier = Modifier.weight(1f), color = MiuixTheme.colorScheme.labelPrimary,
+                Text(song.name, modifier = Modifier.weight(1f), color = MiuixTheme.colorScheme.onSurface,
                     fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Icon(COUIIcons.More, contentDescription = "更多歌曲操作",
+                Icon(MiuixIcons.Symbol.More.toImageVector(), contentDescription = "更多歌曲操作",
                     modifier = Modifier.size(28.dp).clip(rememberSquircleShape(8.dp)).clickable(onClick = onMore).padding(4.dp),
-                    tint = MiuixTheme.colorScheme.labelSecondary)
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions)
             }
             Text(song.artistText, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp),
-                color = MiuixTheme.colorScheme.labelPrimaryVariant, fontSize = 12.sp,
+                color = MiuixTheme.colorScheme.onSurfaceSecondary, fontSize = 12.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

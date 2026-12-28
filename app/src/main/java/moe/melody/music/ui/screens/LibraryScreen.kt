@@ -75,25 +75,25 @@ import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.cardGlassColors
 import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
-import io.github.suqi8.coui.kmp.basic.BasicComponent
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardColors
-import io.github.suqi8.coui.kmp.basic.PullToRefresh
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import moe.melody.music.ui.coui.MiuixScrollBehavior
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.overScrollVertical
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.CloudFill
-import io.github.suqi8.coui.kmp.icon.extended.Hide
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
-import io.github.suqi8.coui.kmp.icon.extended.FolderFill
-import io.github.suqi8.coui.kmp.icon.extended.AddCircle
-import io.github.suqi8.coui.kmp.icon.extended.Playlist
-import moe.melody.music.ui.coui.overscrollOffset
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardColors
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AddCircle
+import top.yukonga.miuix.kmp.icon.symbol.CloudFill
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
+import top.yukonga.miuix.kmp.icon.symbol.FolderFill
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.Playlist
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 private val LibraryBottomGap = 12.dp
 
@@ -308,14 +308,14 @@ fun LibraryScreen(
                     add(
                         SelectionAction(
                             label = "添加到",
-                            icon = COUIIcons.AddCircle,
+                            icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
                             enabled = hasPicked,
                         ) { onBatchAddToPlaylist(picked) },
                     )
                     add(
                         SelectionAction(
                             label = "加入队列",
-                            icon = COUIIcons.Playlist,
+                            icon = MiuixIcons.Symbol.Playlist.toImageVector(),
                             enabled = hasPicked,
                         ) {
                             onBatchAddToQueue(picked)
@@ -327,7 +327,7 @@ fun LibraryScreen(
                         add(
                             SelectionAction(
                                 label = "隐藏",
-                                icon = COUIIcons.Hide,
+                                icon = MiuixIcons.Symbol.Hide.toImageVector(),
                                 enabled = hasPicked,
                             ) { confirmHideSongs = true },
                         )
@@ -335,7 +335,7 @@ fun LibraryScreen(
                     add(
                         SelectionAction(
                             label = "删除",
-                            icon = COUIIcons.Delete,
+                            icon = MiuixIcons.Symbol.Delete.toImageVector(),
                             tint = scheme.error,
                             enabled = hasPicked,
                         ) { confirmDelete = true },
@@ -609,9 +609,9 @@ fun LibraryScreen(
                     ) {
                         LibraryEmptyState(
                             icon = when (page) {
-                                0 -> COUIIcons.FileDownloads
-                                1 -> COUIIcons.CloudFill
-                                else -> COUIIcons.FolderFill
+                                0 -> MiuixIcons.Symbol.FileDownloads.toImageVector()
+                                1 -> MiuixIcons.Symbol.CloudFill.toImageVector()
+                                else -> MiuixIcons.Symbol.FolderFill.toImageVector()
                             },
                             text = when (page) {
                                 0 -> "没有本地歌曲"
@@ -716,13 +716,13 @@ private fun LazyListScope.folderPage(
                 startAction = {
                     Image(
                         imageVector = when {
-                            entry.isCloud -> COUIIcons.CloudFill
-                            entry.isDownload -> COUIIcons.FileDownloads
-                            else -> COUIIcons.FolderFill
+                            entry.isCloud -> MiuixIcons.Symbol.CloudFill.toImageVector()
+                            entry.isDownload -> MiuixIcons.Symbol.FileDownloads.toImageVector()
+                            else -> MiuixIcons.Symbol.FolderFill.toImageVector()
                         },
                         contentDescription = null,
                         modifier = Modifier.padding(end = 10.dp).size(24.dp),
-                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.labelPrimary),
+                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
                     )
                 },
             )

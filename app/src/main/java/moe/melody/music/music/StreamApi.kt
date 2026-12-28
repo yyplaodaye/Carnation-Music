@@ -382,33 +382,83 @@ object StreamApi {
         return result
     }
 
+    private val artistSearchPlatformCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Infer the underlying platform of a MusicFree plugin (e.g. 元力MG -> migu), caching per plugin id. */
+    internal suspend fun pluginMetadataPlatform(target: MusicFreePlugin): String {
+        val cached = artistSearchPlatformCache[target.id]
+        if (!cached.isNullOrBlank()) return cached
+        val fromName = MusicFreePlatforms.normalize(target.name)
+        if (MetadataApi.supports(fromName)) {
+            artistSearchPlatformCache[target.id] = fromName
+            return fromName
+        }
+        val script = "(function(){var p=window.__mfPlugins&&window.__mfPlugins[" +
+            JSONObject.quote(target.id) + "];return p&&p.platform?String(p.platform):'';})()"
+        val raw = runCatching {
+            MusicFreeRuntime.loadPlugin(target)
+            MusicFreeRuntime.evalShared(script, 3_000L)
+        }.getOrNull()
+        val declared = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull()
+            ?: raw?.trim()?.trim('"').orEmpty()
+        val pf = MusicFreePlatforms.normalize(declared)
+        if (MetadataApi.supports(pf)) {
+            artistSearchPlatformCache[target.id] = pf
+            return pf
+        }
+        return fromName
+    }
+
     suspend fun searchArtists(keyword: String, limit: Int = 20): List<SearchArtist> {
         val target = selectedSearchPlugin() ?: return emptyList()
-        val platform = MusicFreePlatforms.normalize(target.name)
-        if (MetadataApi.supports(platform)) {
-            val hits = MetadataApi.enrichArtists(platform, MetadataApi.searchArtists(platform, keyword, limit))
-            return hits.map { hit ->
+        val directItems = withTimeoutOrNull(6_000L) {
+            runCatching { SourceApi.search(target, keyword, "artist", 1) }.getOrDefault(emptyList())
+        }.orEmpty()
+        if (directItems.isNotEmpty()) {
+            val mapped = directItems.mapNotNull { item ->
+                val id = SourceApi.textOf(item, "id")
+                val name = SourceApi.textOf(item, "name", "title")
+                if (id.isBlank() || name.isBlank()) return@mapNotNull null
                 SearchArtist(
-                    id = hit.id,
-                    name = hit.name,
-                    avatar = CoverResolver.forArtist(platform, hit.avatar, CoverResolver.DETAIL),
-                    songCount = hit.songCount,
-                    mid = hit.mid,
+                    id = id,
+                    name = name,
+                    avatar = CoverUrls.fromSource(SourceApi.textOf(item, "avatar", "artwork")),
+                    songCount = SourceApi.textOf(item, "worksNum", "songCount").toIntOrNull() ?: 0,
+                    mid = SourceApi.textOf(item, "singerMID", "mid"),
                 )
+            }.take(limit)
+            if (mapped.isNotEmpty()) return mapped
+        }
+        val pf = pluginMetadataPlatform(target)
+        val candidates = buildList {
+            if (MetadataApi.supports(pf)) add(pf)
+            for (cand in listOf(
+                MusicFreePlatforms.MIGU,
+                MusicFreePlatforms.NETEASE,
+                MusicFreePlatforms.KUWO,
+                MusicFreePlatforms.KUGOU,
+                MusicFreePlatforms.QQ,
+            )) {
+                if (cand != pf) add(cand)
             }
         }
-        return SourceApi.search(target, keyword, "artist", 1).take(limit).mapNotNull { item ->
-            val id = SourceApi.textOf(item, "id")
-            val name = SourceApi.textOf(item, "title", "name")
-            if (id.isBlank() || name.isBlank()) return@mapNotNull null
-            SearchArtist(
-                id = id,
-                name = name,
-                avatar = CoverUrls.fromSource(SourceApi.textOf(item, "avatar", "artwork")),
-                songCount = SourceApi.textOf(item, "worksNum").toIntOrNull() ?: 0,
-                mid = SourceApi.textOf(item, "singerMID", "mid"),
-            )
+        for (platform in candidates) {
+            val hits = runCatching {
+                MetadataApi.enrichArtists(platform, MetadataApi.searchArtists(platform, keyword, limit))
+            }.getOrDefault(emptyList())
+            if (hits.isNotEmpty()) {
+                return hits.map { hit ->
+                    SearchArtist(
+                        id = hit.id,
+                        name = hit.name,
+                        avatar = CoverResolver.forArtist(platform, hit.avatar, CoverResolver.DETAIL),
+                        songCount = hit.songCount,
+                        mid = hit.mid,
+                    )
+                }
+            }
         }
+        return emptyList()
     }
 
     suspend fun searchAlbums(keyword: String, limit: Int = 20): List<SearchAlbum> {

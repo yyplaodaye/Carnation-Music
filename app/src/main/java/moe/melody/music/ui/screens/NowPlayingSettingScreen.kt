@@ -21,11 +21,11 @@ import moe.melody.music.ui.basic.OverlayDropdownMenu
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.preference.SliderPreference
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.preference.SliderPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
 internal fun TitlePositionRow(backdrop: LayerBackdrop?) {

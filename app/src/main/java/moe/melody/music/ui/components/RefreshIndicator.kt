@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.InfiniteProgressIndicator
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun RefreshIndicator(
@@ -29,7 +29,7 @@ fun RefreshIndicator(
         verticalArrangement = Arrangement.Center,
     ) {
         InfiniteProgressIndicator(
-            color = scheme.labelPrimaryVariant,
+            color = scheme.onSurfaceSecondary,
             size = size,
             strokeWidth = strokeWidth,
             orbitingDotSize = strokeWidth,
@@ -37,7 +37,7 @@ fun RefreshIndicator(
         Spacer(Modifier.height(10.dp))
         Text(
             text = text,
-            color = scheme.labelPrimaryVariant,
+            color = scheme.onSurfaceSecondary,
             fontSize = 12.sp,
         )
     }

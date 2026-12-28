@@ -49,13 +49,14 @@ import moe.melody.music.ui.effects.rememberContentFade
 import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.songColumns
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.FolderFill
-import io.github.suqi8.coui.kmp.icon.extended.Music
-import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
+import top.yukonga.miuix.kmp.icon.symbol.FolderFill
+import top.yukonga.miuix.kmp.icon.symbol.Music2
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun HiddenSongsScreen(
@@ -76,7 +77,7 @@ fun HiddenSongsScreen(
         backdrop = backdrop,
         entries = songs,
         key = { it.id },
-        emptyIcon = COUIIcons.Music,
+        emptyIcon = MiuixIcons.Symbol.Music2.toImageVector(),
         emptyText = "没有隐藏的歌曲",
         onRestore = { HiddenLibrary.unhideSong(it.id) },
     ) { song, rowModifier, columns, onLongPress ->
@@ -115,7 +116,7 @@ fun HiddenFoldersScreen(
         backdrop = backdrop,
         entries = folders,
         key = { it },
-        emptyIcon = COUIIcons.FolderFill,
+        emptyIcon = MiuixIcons.Symbol.FolderFill.toImageVector(),
         emptyText = "没有隐藏的文件夹",
         onRestore = { HiddenLibrary.unhideFolder(it) },
     ) { path, rowModifier, columns, onLongPress ->
@@ -297,13 +298,13 @@ private fun HiddenFolderRow(
         ) {
             Image(
                 imageVector = if (isDownload) {
-                    COUIIcons.FileDownloads
+                    MiuixIcons.Symbol.FileDownloads.toImageVector()
                 } else {
-                    COUIIcons.FolderFill
+                    MiuixIcons.Symbol.FolderFill.toImageVector()
                 },
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(scheme.labelPrimary),
+                colorFilter = ColorFilter.tint(scheme.onSurface),
             )
         }
         Column(
@@ -312,16 +313,16 @@ private fun HiddenFolderRow(
         ) {
             Text(
                 text = folderDisplayName(path),
-                color = scheme.labelPrimary,
-                style = MiuixTheme.textStyles.headlineXS,
+                color = scheme.onSurface,
+                style = MiuixTheme.textStyles.headline2,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = path,
-                color = scheme.labelSecondary,
-                style = MiuixTheme.textStyles.bodyS,
+                color = scheme.onSurfaceVariantSummary,
+                style = MiuixTheme.textStyles.footnote1,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

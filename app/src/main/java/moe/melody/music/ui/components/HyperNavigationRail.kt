@@ -10,17 +10,19 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassNavigationItem
-import moe.melody.music.ui.coui.GlassNavigationRail
-import moe.melody.music.ui.coui.GlassNavigationRailState
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.ListView
-import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
-import io.github.suqi8.coui.kmp.icon.extended.GridView
-import io.github.suqi8.coui.kmp.icon.extended.Settings
-import io.github.suqi8.coui.kmp.icon.extended.Recent
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassNavigationRail
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Item
+import top.yukonga.miuix.kmp.icon.symbol.MultiSplitScreen
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.InsuranceFinance
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 private const val TAB_COUNT = 4
 
@@ -39,16 +41,16 @@ internal fun HyperNavigationRail(
     val tabs = remember(melodyIcon) {
         listOf(
             melodyIcon to "首页",
-            COUIIcons.GridView to "曲库",
-            COUIIcons.Recent to "记录",
-            COUIIcons.Settings to "设置",
-            COUIIcons.Search to "搜索",
+            MiuixIcons.Symbol.MultiSplitScreen.toImageVector() to "曲库",
+            MiuixIcons.Symbol.InsuranceFinance.toImageVector() to "记录",
+            MiuixIcons.Symbol.Settings.toImageVector() to "设置",
+            MiuixIcons.Symbol.Search.toImageVector(SymbolWeights.Demibold) to "搜索",
         )
     }
     val secondary = remember {
         listOf(
-            COUIIcons.FavoritesFill to "收藏",
-            COUIIcons.ListView to "歌单",
+            MiuixIcons.Symbol.FavoritesFill.toImageVector() to "收藏",
+            MiuixIcons.Symbol.Item.toImageVector() to "歌单",
         )
     }
     val items = remember(tabs) {

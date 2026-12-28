@@ -1,4 +1,4 @@
-package moe.melody.music.ui.components
+﻿package moe.melody.music.ui.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -26,24 +26,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import moe.melody.music.ui.basic.AutoFocusImeEffect
 import moe.melody.music.ui.basic.DialogTextField
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassDialogButton
-import moe.melody.music.ui.coui.GlassDialogButtonRole
-import moe.melody.music.ui.coui.GlassPopupAnchor
-import moe.melody.music.ui.coui.GlassPopupItem
-import moe.melody.music.ui.coui.GlassTransformPopup
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.PopupLayout
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Edit
-import io.github.suqi8.coui.kmp.icon.extended.Import
-import io.github.suqi8.coui.kmp.icon.extended.Link
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import top.yukonga.miuix.kmp.glass.GlassTransformPopup
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Install
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.PopupLayout
 
 @Composable
 internal fun PlaylistAddMenuPopup(
@@ -113,7 +114,7 @@ private fun BoxScope.PlaylistAddTransformContent(
     ) {
         GlassPopupItem(
             text = "链接导入",
-            icon = COUIIcons.Link,
+            icon = MiuixIcons.Symbol.Link.toImageVector(),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 onDismiss()
@@ -122,7 +123,7 @@ private fun BoxScope.PlaylistAddTransformContent(
         )
         GlassPopupItem(
             text = "JSON 导入",
-            icon = COUIIcons.Import,
+            icon = MiuixIcons.Symbol.Install.toImageVector(),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 onDismiss()
@@ -131,7 +132,7 @@ private fun BoxScope.PlaylistAddTransformContent(
         )
         GlassPopupItem(
             text = "手动创建",
-            icon = COUIIcons.Edit,
+            icon = MiuixIcons.Symbol.Edit.toImageVector(),
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 onDismiss()
@@ -192,7 +193,7 @@ internal fun PlaylistLinkImportDialog(
                 hint = "粘贴歌单链接…",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
-                    color = scheme.labelPrimary,
+                    color = scheme.onSurface,
                 ),
                 handle = fieldHandle,
             )
@@ -212,7 +213,7 @@ internal fun PlaylistLinkImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.buttonL)
+                    Text("取消", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
                     text = if (busy) "导入中…" else "导入",
@@ -261,7 +262,7 @@ internal fun PlaylistJsonImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text(if (busy) "取消" else "关闭", style = MiuixTheme.textStyles.buttonL)
+                    Text(if (busy) "取消" else "关闭", style = MiuixTheme.textStyles.button)
                 }
             }
         }

@@ -2,7 +2,7 @@ package moe.melody.music.ui
 
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.runtime.Stable
-import moe.melody.music.ui.coui.GlassShape
+import top.yukonga.miuix.kmp.material.GlassShape
 
 @Stable
 fun GlassCapsule(): GlassShape = GlassShape(

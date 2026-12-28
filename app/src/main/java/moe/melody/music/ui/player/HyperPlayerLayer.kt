@@ -1,4 +1,4 @@
-package moe.melody.music.ui.player
+﻿package moe.melody.music.ui.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -54,11 +54,11 @@ import moe.melody.music.ui.components.floatingBarGlass
 import moe.melody.music.ui.components.floatingBarShadow
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.rememberImmersiveCoverAllowed
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.material.GlassShape
 import kotlin.math.roundToInt
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import moe.melody.music.ui.coui.GlassShape
 
 private const val ScreenCornerCutoff = 0.999f
 

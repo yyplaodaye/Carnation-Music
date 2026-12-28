@@ -1,4 +1,4 @@
-package moe.melody.music.ui.screens
+﻿package moe.melody.music.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,18 +40,18 @@ import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.MusicSettings
 import moe.melody.music.ui.components.EqualizerPickerSheet
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.SliderDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.VerticalSlider
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
+import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import io.github.suqi8.coui.kmp.basic.SliderDefaults
-import io.github.suqi8.coui.kmp.basic.Surface
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import moe.melody.music.ui.coui.GlassScrollableTabRow
-import moe.melody.music.ui.coui.GlassTabRowDefaults
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.VerticalSlider
 
 private val BandLabels = listOf("141", "234", "469", "844", "1.3k", "2.2k", "3.7k", "5.8k", "9k", "13.8k")
 
@@ -94,7 +94,7 @@ fun EqualizerScreen(
                     titleTrailing = {
                         Text(
                             text = "重置",
-                            style = MiuixTheme.textStyles.buttonM,
+                            style = MiuixTheme.textStyles.subtitle,
                             color = MiuixTheme.colorScheme.primary,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -151,16 +151,16 @@ fun EqualizerScreen(
                                 Text(
                                     text = BandLabels[band],
                                     modifier = Modifier.padding(top = 4.dp),
-                                    color = MiuixTheme.colorScheme.labelSecondary,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                     textAlign = TextAlign.Center,
-                                    style = MiuixTheme.textStyles.bodyXS,
+                                    style = MiuixTheme.textStyles.footnote2,
                                     maxLines = 1,
                                 )
                                 Text(
                                     text = gainLabel(gain),
                                     modifier = Modifier.padding(top = 4.dp),
                                     textAlign = TextAlign.Center,
-                                    style = MiuixTheme.textStyles.bodyXS,
+                                    style = MiuixTheme.textStyles.footnote2,
                                     maxLines = 1,
                                 )
                             }
@@ -312,7 +312,7 @@ private fun EffectTile(
         enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         color = if (selected) colors.primary else colors.secondaryContainer,
-        contentColor = if (selected) colors.onPrimary else colors.labelPrimary,
+        contentColor = if (selected) colors.onPrimary else colors.onSecondaryContainer,
         shadowElevation = 0.dp,
     ) {
         Box(
@@ -323,7 +323,7 @@ private fun EffectTile(
         ) {
             Text(
                 text = title,
-                style = MiuixTheme.textStyles.buttonM,
+                style = MiuixTheme.textStyles.subtitle,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
             )

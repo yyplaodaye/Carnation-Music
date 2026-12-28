@@ -9,13 +9,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import moe.melody.music.ui.coui.GlassCard
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Ok
-import io.github.suqi8.coui.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun CustomizeSheet(
@@ -38,9 +39,9 @@ internal fun CustomizeSheet(
                 modifier = Modifier.padding(start = 12.dp),
             ) {
                 Icon(
-                    imageVector = COUIIcons.Close,
+                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                     contentDescription = "关闭",
-                    tint = MiuixTheme.colorScheme.labelPrimary,
+                    tint = MiuixTheme.colorScheme.onSurface,
                 )
             }
         },
@@ -52,10 +53,10 @@ internal fun CustomizeSheet(
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Icon(
-                    imageVector = COUIIcons.Ok,
+                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                     contentDescription = "确认",
-                    tint = if (confirmEnabled) MiuixTheme.colorScheme.labelPrimary
-                        else MiuixTheme.colorScheme.disabledNeutral,
+                    tint = if (confirmEnabled) MiuixTheme.colorScheme.onSurface
+                        else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
                 )
             }
         },

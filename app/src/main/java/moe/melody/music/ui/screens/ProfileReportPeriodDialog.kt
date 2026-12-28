@@ -29,15 +29,16 @@ import java.time.YearMonth
 import moe.melody.music.ui.components.GlassDialog
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.IconButton
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun ProfileReportPeriodDialog(report: ProfileReportPeriod, today: LocalDate,
@@ -52,14 +53,14 @@ internal fun ProfileReportPeriodDialog(report: ProfileReportPeriod, today: Local
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { year-- }, enabled = year > firstYear,
                     backgroundColor = Color.Transparent, minWidth = 44.dp, minHeight = 44.dp) {
-                    Icon(COUIIcons.ChevronBackward, "上一年", Modifier.size(20.dp))
+                    Icon(MiuixIcons.Symbol.ChevronBackward.toImageVector(), "上一年", Modifier.size(20.dp))
                 }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text("${year}年", fontWeight = FontWeight.SemiBold)
                 }
                 IconButton(onClick = { year++ }, enabled = year < today.year,
                     backgroundColor = Color.Transparent, minWidth = 44.dp, minHeight = 44.dp) {
-                    Icon(COUIIcons.ChevronForward, "下一年", Modifier.size(20.dp))
+                    Icon(MiuixIcons.Symbol.ChevronForward.toImageVector(), "下一年", Modifier.size(20.dp))
                 }
             }
             if (!report.yearly) {
@@ -70,14 +71,14 @@ internal fun ProfileReportPeriodDialog(report: ProfileReportPeriod, today: Local
                             val enabled = month <= YearMonth.from(today)
                             val chosen = month == report.month
                             Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp))
-                                .background(if (chosen) scheme.containerTheme else Color.Transparent)
+                                .background(if (chosen) scheme.primaryContainer else Color.Transparent)
                                 .semantics { selected = chosen }
                                 .clickable(enabled = enabled, role = Role.Button) { onSelect(month) },
                                 contentAlignment = Alignment.Center) {
                                 Text("${month.monthValue}月", color = when {
-                                    chosen -> scheme.labelOnColor
-                                    enabled -> scheme.labelPrimary
-                                    else -> scheme.labelPrimary.copy(alpha = 0.38f)
+                                    chosen -> scheme.onPrimaryContainer
+                                    enabled -> scheme.onSurface
+                                    else -> scheme.onSurface.copy(alpha = 0.38f)
                                 }, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal)
                             }
                         }

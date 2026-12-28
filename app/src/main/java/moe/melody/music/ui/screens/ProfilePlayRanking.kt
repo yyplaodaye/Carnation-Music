@@ -26,11 +26,12 @@ import androidx.compose.ui.unit.sp
 import moe.melody.music.music.ListeningPeriod
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.ListeningTrack
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private enum class RankingMetric(val title: String) { PLAYS("次数"), DURATION("时长") }
 
@@ -68,7 +69,7 @@ internal fun ProfilePlayRankingCard(period: ListeningPeriod, active: Boolean) {
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(if (expanded) "收起排行" else "查看更多排行 · 前 ${tracks.size} 首", fontSize = 13.sp,
                     color = MiuixTheme.colorScheme.primary)
-                Icon(COUIIcons.ChevronForward, null,
+                Icon(MiuixIcons.Symbol.ChevronForward.toImageVector(), null,
                     Modifier.size(14.dp).rotate(if (expanded) 270f else 90f), tint = MiuixTheme.colorScheme.primary)
             }
         }

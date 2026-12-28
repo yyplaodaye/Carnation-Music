@@ -26,14 +26,14 @@ import moe.melody.music.ui.player.AlbumPaletteExtractor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
+import top.yukonga.miuix.kmp.nav.transition.NavMotion
+import top.yukonga.miuix.kmp.nav.transition.NavSettleSpec
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
-import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
-import io.github.suqi8.coui.kmp.nav.core.NavKey
-import io.github.suqi8.coui.kmp.nav.transition.NavMotion
-import io.github.suqi8.coui.kmp.nav.transition.NavSettleSpec
-import io.github.suqi8.coui.kmp.nav.transition.NavTransitions
-import io.github.suqi8.coui.kmp.nav.transition.navTransitionSource
-import moe.melody.music.ui.coui.MiuixTheme
 
 /** Describes the destination without coupling reusable cards to the activity's route classes. */
 internal data class MusicContainerKey(val type: String, val identity: List<String> = emptyList())
@@ -126,7 +126,7 @@ internal fun Modifier.musicContainerSource(
     destination: MusicContainerDestination,
     sourceKey: String,
     cornerRadius: Dp = 20.dp,
-    containerColor: Color = MiuixTheme.colorScheme.backgroundWithCard,
+    containerColor: Color = MiuixTheme.colorScheme.surface,
     shape: Shape? = null,
     enabled: Boolean = true,
     previewCover: String? = null,

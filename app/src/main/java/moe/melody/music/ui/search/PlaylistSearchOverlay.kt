@@ -36,7 +36,7 @@ import moe.melody.music.ui.effects.contentCrossfade
 import moe.melody.music.ui.screens.SongResultList
 import moe.melody.music.ui.screens.secondaryBottomInset
 import moe.melody.music.ui.utils.searchTopInsets
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private fun Song.matchesPlaylistKeyword(keyword: String): Boolean =
     name.contains(keyword, ignoreCase = true) ||
@@ -102,7 +102,7 @@ fun ColumnScope.PlaylistSearchScreen(
                         Box(
                             modifier = Modifier
                                 .matchParentSize()
-                                .background(MiuixTheme.colorScheme.backgroundWithCard),
+                                .background(MiuixTheme.colorScheme.surface),
                         )
                     }
                 }

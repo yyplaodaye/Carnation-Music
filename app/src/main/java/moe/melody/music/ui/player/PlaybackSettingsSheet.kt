@@ -21,9 +21,9 @@ import moe.melody.music.ui.basic.OverlayDropdownMenu
 import moe.melody.music.ui.components.HyperSheet
 import moe.melody.music.ui.components.SheetCard
 import moe.melody.music.ui.screens.qualityDropdownEntry
+import top.yukonga.miuix.kmp.preference.SliderPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 import kotlin.math.roundToInt
-import io.github.suqi8.coui.kmp.preference.SliderPreference
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
 
 @Composable
 internal fun PlaybackSettingsSheet(

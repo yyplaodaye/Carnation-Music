@@ -29,9 +29,9 @@ import moe.melody.music.music.NetCover
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.effects.miuix.cardGlass
 import moe.melody.music.ui.effects.miuix.cardGlassColors
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun ProfileCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
@@ -48,7 +48,7 @@ internal fun ProfileCardHeading(title: String, detail: String = "") {
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         if (detail.isNotBlank()) Text(detail, fontSize = 12.sp,
-            color = MiuixTheme.colorScheme.labelSecondary, maxLines = 2)
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary, maxLines = 2)
     }
 }
 
@@ -56,10 +56,10 @@ internal fun ProfileCardHeading(title: String, detail: String = "") {
 internal fun ProfileMetric(value: String, label: String, modifier: Modifier = Modifier, detail: String = "") {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(value, Modifier.fillMaxWidth(), autoSize = TextAutoSize.StepBased(14.sp, 28.sp, 1.sp),
-            fontWeight = FontWeight(550), maxLines = 1, softWrap = false)
-        Text(label, fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary)
+            fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        Text(label, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         if (detail.isNotBlank()) Text(detail, fontSize = 12.sp, maxLines = 2,
-            color = MiuixTheme.colorScheme.labelSecondary)
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }
 
@@ -72,21 +72,21 @@ internal fun ProfileSongRankingRow(rank: Int, track: ListeningTrack, active: Boo
         .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(rank.toString().padStart(2, '0'), Modifier.width(22.dp), fontSize = 13.sp,
-            color = if (rank <= 3) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.labelSecondary)
+            color = if (rank <= 3) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary)
         NetCover(StreamApi.coverUrl(track.song, CoverSize.SMALL.request).ifBlank { null },
             modifier = Modifier.size(44.dp), corner = 8.dp, maxSize = CoverSize.SMALL.decode,
             contentDescription = "${track.song.name}封面", active = active)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(track.song.name, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = FontWeight.Medium)
-            Text(track.song.artistText, fontSize = 12.sp, color = MiuixTheme.colorScheme.labelSecondary,
+            Text(track.song.artistText, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(horizontalAlignment = Alignment.End) {
             if (durationMetric != true) Text("${track.plays} 次", fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             if (durationMetric != false) Text(compactListeningDuration(track.durationMs), fontSize = 12.sp,
-                color = MiuixTheme.colorScheme.labelSecondary)
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         }
     }
 }
@@ -94,13 +94,13 @@ internal fun ProfileSongRankingRow(rank: Int, track: ListeningTrack, active: Boo
 @Composable
 internal fun ProfileRankingDivider() {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(start = 78.dp).height(0.5.dp)
-        .background(MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.07f)))
+        .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.07f)))
 }
 
 @Composable
 internal fun ProfileEmptyStats() {
     Text("播放喜欢的音乐后，这里会记录你的听歌足迹", fontSize = 13.sp,
-        color = MiuixTheme.colorScheme.labelSecondary, modifier = Modifier.padding(vertical = 12.dp))
+        color = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.padding(vertical = 12.dp))
 }
 
 internal fun compactListeningDuration(durationMs: Long): String {

@@ -54,12 +54,14 @@ import moe.melody.music.music.CoverSize
 import moe.melody.music.music.LyricLine
 import moe.melody.music.ui.utils.rememberSetting
 import moe.melody.music.ui.utils.saveCoverOnLongPress
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.squircle.squircleClip
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.PagerNavigationSpringSpec
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Notes
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AfterSalesPolicy
+import top.yukonga.miuix.kmp.squircle.squircleClip
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 
 private const val CoverFadeSpecMs = 320
 
@@ -387,7 +389,7 @@ internal fun PlayerCoverLayer(
                         Modifier
                     } else {
                         Modifier.background(
-                            MiuixTheme.colorScheme.cardBackground.copy(alpha = 0.6f)
+                            MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f)
                         )
                     }
                 )
@@ -532,7 +534,7 @@ private fun NoLyricsHint(onBack: (() -> Unit)? = null, loading: Boolean = false)
         verticalArrangement = Arrangement.Center,
     ) {
         Image(
-            imageVector = COUIIcons.Notes,
+            imageVector = MiuixIcons.Symbol.AfterSalesPolicy.toImageVector(SymbolWeights.Demibold),
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             colorFilter = ColorFilter.tint(PlayerPagePalette.primary.copy(alpha = 0.42f)),

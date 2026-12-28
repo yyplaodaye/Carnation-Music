@@ -28,13 +28,13 @@ import moe.melody.music.music.UpdateInfo
 import moe.melody.music.ui.viewmodels.StartupUpdateViewModel
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassDialogButton
-import moe.melody.music.ui.coui.GlassDialogButtonRole
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun StartupUpdatePrompt(
@@ -97,7 +97,7 @@ internal fun StartupUpdatePrompt(
                     onClick = model::dismiss,
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
-                ) { Text("稍后", style = MiuixTheme.textStyles.buttonL) }
+                ) { Text("稍后", style = MiuixTheme.textStyles.button) }
                 GlassDialogButton(
                     onClick = {
                         UpdateChecker.setStartupPromptEnabled(context, false)
@@ -105,7 +105,7 @@ internal fun StartupUpdatePrompt(
                     },
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
-                ) { Text("永不提示", style = MiuixTheme.textStyles.buttonL) }
+                ) { Text("永不提示", style = MiuixTheme.textStyles.button) }
             }
         }
     }

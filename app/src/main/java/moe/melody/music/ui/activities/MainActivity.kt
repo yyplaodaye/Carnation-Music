@@ -2,6 +2,17 @@ package moe.melody.music.ui.activities
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.takeOrElse
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassMotion
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glassPopupAnchor
+import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
+import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
+import top.yukonga.miuix.kmp.material.GlassDefaults
+import top.yukonga.miuix.kmp.material.GlassShadow
+import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
 
 import android.Manifest
 import android.content.ComponentName
@@ -274,56 +285,48 @@ import moe.melody.music.ui.utils.rememberWindowSizeDp
 import moe.melody.music.ui.utils.WindowFocusState
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import moe.melody.music.ui.basic.AutoFocusImeEffect
 import moe.melody.music.ui.basic.DialogTextField
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailState
+import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.NotInterested
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
+import top.yukonga.miuix.kmp.nav.core.NavDisplay
+import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
+import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
+import top.yukonga.miuix.kmp.nav.core.NavKey
 import moe.melody.music.ui.components.SheetCard
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
-import io.github.suqi8.coui.kmp.nav.core.NavDisplay
-import io.github.suqi8.coui.kmp.nav.core.NavDisplayEffects
-import io.github.suqi8.coui.kmp.nav.core.NavKey
-import io.github.suqi8.coui.kmp.nav.core.navBackStackOf
-import io.github.suqi8.coui.kmp.nav.core.rememberNavSystemCornerRadius
-import io.github.suqi8.coui.kmp.nav.transition.NavTransitions
-import moe.melody.music.ui.coui.GlassDefaults
-import moe.melody.music.ui.coui.GlassDialogButton
-import moe.melody.music.ui.coui.GlassDialogButtonRole
-import moe.melody.music.ui.coui.GlassIconButton
-import moe.melody.music.ui.coui.GlassMotion
-import moe.melody.music.ui.coui.GlassNavigationRailDefaults
-import moe.melody.music.ui.coui.GlassNavigationRailState
-import moe.melody.music.ui.coui.GlassShadow
-import moe.melody.music.ui.coui.GlassShadows
-import moe.melody.music.ui.coui.GlassTopAppBar
-import moe.melody.music.ui.coui.GlassTopAppBarDefaults
-import moe.melody.music.ui.coui.MiuixScrollBehavior
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.PagerNavigationSpringSpec
-import moe.melody.music.ui.coui.glassPopupAnchor
-import moe.melody.music.ui.coui.glassPopupAnchorContent
-import moe.melody.music.ui.coui.rememberGlassNavigationRailState
-import moe.melody.music.ui.coui.rememberGlassPopupAnchor
-import moe.melody.music.ui.coui.rememberLayerBackdrop
-import moe.melody.music.ui.coui.springAnimateToPage
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Search
-import io.github.suqi8.coui.kmp.icon.extended.More
-import io.github.suqi8.coui.kmp.icon.extended.Close
-import io.github.suqi8.coui.kmp.icon.extended.Delete
-import io.github.suqi8.coui.kmp.icon.extended.Blocklist
-import io.github.suqi8.coui.kmp.icon.extended.Add
-import io.github.suqi8.coui.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.nav.core.navBackStackOf
 
 private val TAB_TITLES = listOf("首页", "曲库", "记录", "设置")
 
@@ -810,7 +813,7 @@ fun MelodyApp() {
     var moreSong by remember { mutableStateOf<Song?>(null) }
     var moreDelete by remember { mutableStateOf<((Song) -> Unit)?>(null) }
     var moreDeleteLabel by remember { mutableStateOf("删除歌曲") }
-    var moreDeleteIcon by remember { mutableStateOf<ImageVector>(COUIIcons.Delete) }
+    var moreDeleteIcon by remember { mutableStateOf<ImageVector>(MiuixIcons.Symbol.Delete.toImageVector()) }
     var moreFromFavorites by remember { mutableStateOf(false) }
     var moreFromPlayer by remember { mutableStateOf(false) }
     var commentsSong by remember { mutableStateOf<Song?>(null) }
@@ -992,7 +995,7 @@ fun MelodyApp() {
         label: String,
         fromFavorites: Boolean = false,
         fromPlayer: Boolean = false,
-        deleteIcon: ImageVector = COUIIcons.Delete,
+        deleteIcon: ImageVector = MiuixIcons.Symbol.Delete.toImageVector(),
     ) {
         hideKeyboard()
         if (song.isCloud) {
@@ -1137,7 +1140,7 @@ fun MelodyApp() {
         }
     }
 
-    val backgroundColor = MiuixTheme.colorScheme.backgroundWithCard
+    val backgroundColor = MiuixTheme.colorScheme.surface
     val exploreBackground = remember { mutableStateOf<Brush?>(null) }
 
     val wallpaperDisplay by WallpaperManager.displayFlow.collectAsState(
@@ -1162,7 +1165,7 @@ fun MelodyApp() {
         backgroundColor = backgroundColor,
         onDrawUnderlay = underlay@{
             if (!wallpaperDisplay.hasImage) return@underlay
-            drawLayer(wallpaperBackdrop.graphicsLayer)
+            with(wallpaperBackdrop) { drawLayer(graphicsLayer) }
         },
     )
 
@@ -1361,7 +1364,7 @@ fun MelodyApp() {
     ) {
     @Composable
     fun NavPage(content: @Composable (LayerBackdrop) -> Unit) {
-        val pageSurface = MiuixTheme.colorScheme.backgroundWithCard
+        val pageSurface = MiuixTheme.colorScheme.surface
         val pageLayer = rememberLayerBackdrop(backgroundColor = pageSurface)
         val entryKey = LocalNavTransitionScope.current.entryKey
         val previewCover = containerPreviewCovers[entryKey]
@@ -1437,7 +1440,7 @@ fun MelodyApp() {
             onBack = {
                 if (selectionActive) exitSelection() else popRoute()
             },
-            transition = NavTransitions.CouiDefault,
+            transition = NavTransitions.MiuixDefault,
             effects = NavDisplayEffects(
                 enableCornerClip = !albumShelfOpen,
 
@@ -1479,7 +1482,7 @@ fun MelodyApp() {
                             TopBarIcon(
                                 imageVector = selectAll.icon,
                                 contentDescription = selectAll.label,
-                                tint = (selectAll.tint).takeOrElse { MiuixTheme.colorScheme.labelPrimary },
+                                tint = (selectAll.tint).takeOrElse { MiuixTheme.colorScheme.onSurface },
                             )
                         }
 
@@ -1496,7 +1499,7 @@ fun MelodyApp() {
                             TopBarIcon(
                                 imageVector = extra.icon,
                                 contentDescription = extra.label,
-                                tint = MiuixTheme.colorScheme.labelPrimary,
+                                tint = MiuixTheme.colorScheme.onSurface,
                             )
                         }
                     }
@@ -1609,9 +1612,9 @@ fun MelodyApp() {
                             exitSelection()
                         }) {
                             TopBarIcon(
-                                imageVector = COUIIcons.Close,
+                                symbol = MiuixIcons.Symbol.Close1,
                                 contentDescription = "取消多选",
-                                tint = MiuixTheme.colorScheme.labelPrimary,
+                                tint = MiuixTheme.colorScheme.onSurface,
                             )
                         }
                     },
@@ -1920,7 +1923,7 @@ fun MelodyApp() {
                                 listOfNotNull(bar?.selectAllAction, bar?.singleAction).forEach { action ->
                                     TopBarSlotGlassButton(onClick = { action.onClick() }) {
                                         TopBarIcon(imageVector = action.icon, contentDescription = action.label,
-                                            tint = action.tint.takeOrElse { MiuixTheme.colorScheme.labelPrimary })
+                                            tint = action.tint.takeOrElse { MiuixTheme.colorScheme.onSurface })
                                     }
                                 }
                             }
@@ -1932,14 +1935,14 @@ fun MelodyApp() {
                                     searchMode = SearchMode.Library
                                     searchExpanded = true
                                 }) {
-                                    TopBarIcon(COUIIcons.Search, "搜索音乐", tint = MiuixTheme.colorScheme.labelPrimary)
+                                    TopBarIcon(MiuixIcons.Symbol.Search, "搜索音乐", tint = MiuixTheme.colorScheme.onSurface)
                                 }
                                 if (current.selectedTab != 2) TopBarSlotGlassButton(
                                     onClick = { librarySortMenuExpanded = !librarySortMenuExpanded },
                                     modifier = Modifier.glassPopupAnchor(librarySortAnchor, GlassTopAppBarDefaults.ButtonSize / 2, floating = true),
                                 ) {
-                                    TopBarIcon(COUIIcons.More, "显示与排序",
-                                        modifier = Modifier.glassPopupAnchorContent(librarySortAnchor), tint = MiuixTheme.colorScheme.labelPrimary)
+                                    TopBarIcon(MiuixIcons.Symbol.More, "显示与排序",
+                                        modifier = Modifier.glassPopupAnchorContent(librarySortAnchor), tint = MiuixTheme.colorScheme.onSurface)
                                 }
                             }
                         },
@@ -2013,7 +2016,7 @@ fun MelodyApp() {
                             selectionBar?.selectAllAction?.let { action ->
                                 TopBarSlotGlassButton(onClick = { action.onClick() }) {
                                     TopBarIcon(imageVector = action.icon, contentDescription = action.label,
-                                        tint = action.tint.takeOrElse { MiuixTheme.colorScheme.labelPrimary })
+                                        tint = action.tint.takeOrElse { MiuixTheme.colorScheme.onSurface })
                                 }
                             }
                         },
@@ -2030,10 +2033,10 @@ fun MelodyApp() {
                                 ),
                             ) {
                                 TopBarIcon(
-                                    imageVector = COUIIcons.Add,
+                                    symbol = MiuixIcons.Symbol.Add,
                                     contentDescription = "添加歌单",
                                     modifier = Modifier.glassPopupAnchorContent(addMenuAnchor),
-                                    tint = MiuixTheme.colorScheme.labelPrimary,
+                                    tint = MiuixTheme.colorScheme.onSurface,
                                 )
                             }
                         },
@@ -2429,7 +2432,7 @@ fun MelodyApp() {
                                 { s -> MusicLibrary.removeFavorite(s.id) },
                                 "取消收藏",
                                 fromFavorites = true,
-                                deleteIcon = COUIIcons.Blocklist,
+                                deleteIcon = MiuixIcons.Symbol.NotInterested.toImageVector(),
                             )
                         },
                         onSelectionChange = { selectionBar = it },
@@ -2569,7 +2572,7 @@ fun MelodyApp() {
                                 { s -> MusicLibrary.removeFavorite(s.id) },
                                 "取消收藏",
                                 fromFavorites = true,
-                                deleteIcon = COUIIcons.Blocklist,
+                                deleteIcon = MiuixIcons.Symbol.NotInterested.toImageVector(),
                             )
                         } else {
                             openMore(song, null, "删除歌曲")
@@ -3005,9 +3008,9 @@ fun MelodyApp() {
                 anchor = addMenuAnchor,
                 anchorContent = {
                     TopBarIcon(
-                        imageVector = COUIIcons.Add,
+                        symbol = MiuixIcons.Symbol.Add,
                         contentDescription = null,
-                        tint = MiuixTheme.colorScheme.labelPrimary,
+                        tint = MiuixTheme.colorScheme.onSurface,
                     )
                 },
                 backdrop = activeBackdrop,
@@ -3061,8 +3064,8 @@ fun MelodyApp() {
                 anchor = librarySortAnchor,
                 anchorContent = {
                     TopBarIcon(
-                        imageVector = COUIIcons.More,
-                        contentDescription = null, tint = MiuixTheme.colorScheme.labelPrimary,
+                        symbol = MiuixIcons.Symbol.More,
+                        contentDescription = null, tint = MiuixTheme.colorScheme.onSurface,
                     )
                 },
                 backdrop = activeBackdrop,
@@ -3074,7 +3077,7 @@ fun MelodyApp() {
                         }
                     }),
                     GlassMenuSection(options = listOf(
-                        GlassMenuOption(label = "排序方式", icon = COUIIcons.Tune, submenu = sortSections),
+                        GlassMenuOption(label = "排序方式", icon = MiuixIcons.Symbol.Tune.toImageVector(), submenu = sortSections),
                     )),
                 ),
             )
@@ -3478,10 +3481,10 @@ private fun DockSlot(
                     backdrop = searchBackdrop,
                 ) {
                     Icon(
-                        imageVector = COUIIcons.Search,
+                        imageVector = MiuixIcons.Symbol.Search.toImageVector(SymbolWeights.Demibold),
                         contentDescription = "搜索",
                         modifier = Modifier.size(26.dp),
-                        tint = MiuixTheme.colorScheme.labelPrimary.copy(alpha = 0.8f),
+                        tint = MiuixTheme.colorScheme.onSurfaceContainer.copy(alpha = 0.8f),
                     )
                 }
             }
@@ -3547,7 +3550,7 @@ private fun CreatePlaylistDialog(
                 hint = "歌单名称",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
-                    color = MiuixTheme.colorScheme.labelPrimary,
+                    color = MiuixTheme.colorScheme.onSurface,
                 ),
                 handle = fieldHandle,
             )
@@ -3565,7 +3568,7 @@ private fun CreatePlaylistDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.buttonL)
+                    Text("取消", style = MiuixTheme.textStyles.button)
                 }
                 TextButton(
                     text = confirmText,
@@ -3604,14 +3607,14 @@ private fun QualitySheet(
                     ) {
                         Text(
                             text = quality.label,
-                            color = if (quality == current) scheme.primary else scheme.labelPrimary,
+                            color = if (quality == current) scheme.primary else scheme.onSurface,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f),
                         )
                         Text(
                             text = quality.bitrateText,
-                            color = if (quality == current) scheme.primary else scheme.labelPrimaryVariant,
+                            color = if (quality == current) scheme.primary else scheme.onSurfaceSecondary,
                             fontSize = 13.sp,
                         )
                     }

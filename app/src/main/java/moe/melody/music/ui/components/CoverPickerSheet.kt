@@ -47,11 +47,12 @@ import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.screens.LibraryEmptyState
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Album
-import io.github.suqi8.coui.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val CoverPickerRowHeight = 60.dp
 private val CoverPickerLoadingHeight = 220.dp
@@ -89,7 +90,7 @@ fun CoverPickerSheet(
         progressiveBlur = true,
         startAction = {
             TopBarGlassAction(
-                imageVector = COUIIcons.Close,
+                symbol = MiuixIcons.Symbol.Close1,
                 description = "关闭",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
@@ -126,7 +127,7 @@ fun CoverPickerSheet(
                             RefreshIndicator(text = "正在搜索封面")
                         }
                         candidates.isEmpty() -> LibraryEmptyState(
-                            icon = COUIIcons.Album,
+                            icon = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
                             text = "没有可选封面",
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -134,7 +135,7 @@ fun CoverPickerSheet(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
+                                .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
                         ) {
                             LazyColumn(
                                 state = listState,
@@ -186,7 +187,7 @@ fun CoverPickerSheet(
                                         ) {
                                             Text(
                                                 text = candidate.song.name,
-                                                color = scheme.labelPrimary,
+                                                color = scheme.onSurface,
                                                 fontSize = 17.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
@@ -194,7 +195,7 @@ fun CoverPickerSheet(
                                             )
                                             Text(
                                                 text = "${candidate.song.artistText} - ${candidate.song.albumText}",
-                                                color = scheme.labelSecondary,
+                                                color = scheme.onSurfaceVariantSummary,
                                                 fontSize = 13.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

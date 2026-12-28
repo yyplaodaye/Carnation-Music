@@ -15,10 +15,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.InfiniteProgressIndicator
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.OverlayDialog
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun LoadingDialog(show: Boolean, text: String) {
@@ -27,7 +27,7 @@ fun LoadingDialog(show: Boolean, text: String) {
 
     OverlayDialog(
         show = show,
-        backgroundColor = MiuixTheme.colorScheme.backgroundWithCard,
+        backgroundColor = MiuixTheme.colorScheme.surface,
 
         enableWindowDim = true,
         onDismissRequest = {},
@@ -42,7 +42,7 @@ fun LoadingDialog(show: Boolean, text: String) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 InfiniteProgressIndicator(
-                    color = MiuixTheme.colorScheme.labelPrimary,
+                    color = MiuixTheme.colorScheme.onSurface,
                     size = 23.dp,
                     strokeWidth = 2.3.dp,
                     orbitingDotSize = 2.3.dp,
@@ -50,7 +50,7 @@ fun LoadingDialog(show: Boolean, text: String) {
                 Spacer(Modifier.width(18.dp))
                 Text(
                     text = label,
-                    color = MiuixTheme.colorScheme.labelPrimary,
+                    color = MiuixTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                 )

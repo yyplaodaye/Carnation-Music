@@ -34,15 +34,16 @@ import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.BottomDockInset
 import moe.melody.music.ui.utils.BottomFloatingHeight
 import moe.melody.music.ui.utils.BottomFloatingWidthFraction
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.blur.Backdrop
-import moe.melody.music.ui.coui.GlassNavigationBar
-import moe.melody.music.ui.coui.GlassNavigationItem
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.GridView
-import io.github.suqi8.coui.kmp.icon.extended.Settings
-import io.github.suqi8.coui.kmp.icon.extended.Recent
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.MultiSplitScreen
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.InsuranceFinance
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val BottomNavIconScale = 27f / 25f
 
@@ -211,9 +212,9 @@ internal fun HyperBottomBar(
     val tabIcons = remember(melodyIcon) {
         listOf(
             melodyIcon.scaledBottomBarIcon(),
-            COUIIcons.GridView.scaledBottomBarIcon(),
-            COUIIcons.Recent.scaledBottomBarIcon(),
-            COUIIcons.Settings.scaledBottomBarIcon(),
+            MiuixIcons.Symbol.MultiSplitScreen.toImageVector().scaledBottomBarIcon(),
+            MiuixIcons.Symbol.InsuranceFinance.toImageVector().scaledBottomBarIcon(),
+            MiuixIcons.Symbol.Settings.toImageVector().scaledBottomBarIcon(),
         )
     }
     val allItems = remember(tabIcons) {
@@ -327,7 +328,7 @@ internal fun HyperBottomBar(
                             icons = tabIcons,
                             index = currentIndex,
                             iconAlpha = iconAlpha,
-                            tint = MiuixTheme.colorScheme.labelPrimary,
+                            tint = MiuixTheme.colorScheme.onSurfaceContainer,
                             modifier = Modifier.align(Alignment.Center),
                         )
                     }

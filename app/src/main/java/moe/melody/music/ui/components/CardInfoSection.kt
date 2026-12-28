@@ -19,10 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.suqi8.coui.kmp.basic.HorizontalDivider
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun CardInfoSection(
@@ -45,15 +45,15 @@ fun CardInfoSection(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
-                tint = MiuixTheme.colorScheme.labelSecondary,
+                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
             )
             Spacer(Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = MiuixTheme.colorScheme.labelPrimaryVariant,
+                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
                     fontSize = 17.sp,
-                    fontWeight = FontWeight(550),
+                    fontWeight = FontWeight.Bold,
 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -62,7 +62,7 @@ fun CardInfoSection(
                 Spacer(Modifier.height(5.dp))
                 Text(
                     text = subtitle,
-                    color = MiuixTheme.colorScheme.labelSecondary,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     fontSize = 14.sp,
                 )
             }
@@ -96,9 +96,9 @@ private fun CardInfoActionText(action: CardInfoAction) {
     val scheme = MiuixTheme.colorScheme
     Text(
         text = action.label,
-        color = if (action.enabled) scheme.primary else scheme.labelSecondary.copy(alpha = 0.5f),
+        color = if (action.enabled) scheme.primary else scheme.onSurfaceVariantSummary.copy(alpha = 0.5f),
         fontSize = 16.sp,
-        fontWeight = FontWeight(550),
+        fontWeight = FontWeight.Bold,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(

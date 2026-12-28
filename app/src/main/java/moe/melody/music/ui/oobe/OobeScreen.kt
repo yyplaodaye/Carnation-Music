@@ -84,32 +84,33 @@ import kotlinx.coroutines.launch
 import moe.melody.music.ui.effects.glass.AuroraBackground
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.isAppDarkTheme
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.BlendColorEntry
+import top.yukonga.miuix.kmp.blur.BlurBlendMode
+import top.yukonga.miuix.kmp.blur.BlurDefaults
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.blur.textureBlur
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.material.RuntimeShader
+import top.yukonga.miuix.kmp.material.asBrush
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
+import top.yukonga.miuix.kmp.nav.core.NavDisplay
+import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.core.navBackStackOf
+import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
+import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.nav.transition.navTransitionSource
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.PI
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurBlendMode
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.textureBlur
-import io.github.suqi8.coui.kmp.nav.core.LocalNavTransitionScope
-import io.github.suqi8.coui.kmp.nav.core.NavDisplay
-import io.github.suqi8.coui.kmp.nav.core.NavDisplayEffects
-import io.github.suqi8.coui.kmp.nav.core.NavKey
-import io.github.suqi8.coui.kmp.nav.core.navBackStackOf
-import io.github.suqi8.coui.kmp.nav.core.rememberNavSystemCornerRadius
-import io.github.suqi8.coui.kmp.nav.transition.NavSwipeDirection
-import io.github.suqi8.coui.kmp.nav.transition.NavTransitions
-import io.github.suqi8.coui.kmp.nav.transition.navTransitionSource
-import io.github.suqi8.coui.kmp.shader.RuntimeShader
-import io.github.suqi8.coui.kmp.shader.asBrush
-import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.rememberLayerBackdrop
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
 
 private const val OobeRevision = 1
 
@@ -241,7 +242,7 @@ private fun WelcomeNavigation(
             onBack = {},
             effects = NavDisplayEffects(
                 cornerClipRadius = rememberNavSystemCornerRadius(),
-                backdropColor = MiuixTheme.colorScheme.backgroundWithCard,
+                backdropColor = MiuixTheme.colorScheme.surface,
             ),
         ) {
             entry<LaunchRoute.Welcome> {
@@ -361,7 +362,7 @@ private fun OobeWelcomeScreen(
                 Image(
                     painter = painterResource(R.drawable.melody_logo),
                     contentDescription = null,
-                    colorFilter = if (capture == null) ColorFilter.tint(scheme.labelPrimary) else null,
+                    colorFilter = if (capture == null) ColorFilter.tint(scheme.onBackground) else null,
                     modifier = Modifier.requiredSize(OobeMarkSize).then(
                         capture?.let {
                             Modifier.textureBlur(
@@ -395,8 +396,8 @@ private fun OobeWelcomeScreen(
                                 )
                             } ?: Modifier,
                         ),
-                    color = scheme.labelPrimary,
-                    fontWeight = FontWeight(550),
+                    color = scheme.onBackground,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 35.sp,
                     textAlign = TextAlign.Center,
                 )
@@ -451,7 +452,7 @@ private fun OobeWelcomeScreen(
                             )
                         }
                         Icon(
-                            painter = rememberVectorPainter(COUIIcons.ChevronForward),
+                            painter = rememberVectorPainter(MiuixIcons.Symbol.ChevronForward.toImageVector()),
                             contentDescription = null,
                             modifier = Modifier.size(36.dp),
                             tint = Color.White,

@@ -1,7 +1,7 @@
 package moe.melody.music.ui.theme
 
 import androidx.compose.runtime.ProvidableCompositionLocal
-import io.github.suqi8.coui.kmp.theme.Colors
+import top.yukonga.miuix.kmp.theme.Colors
 
 
 

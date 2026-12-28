@@ -63,21 +63,21 @@ import moe.melody.music.ui.utils.ThemeModeSystem
 import moe.melody.music.ui.utils.resolveDarkTheme
 import moe.melody.music.ui.utils.savedThemeMode
 import moe.melody.music.ui.utils.themePreferences
+import top.yukonga.miuix.kmp.basic.BasicComponentColors
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import top.yukonga.miuix.kmp.squircle.squircleBorder
+import top.yukonga.miuix.kmp.squircle.squircleClip
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import io.github.suqi8.coui.kmp.basic.BasicComponentColors
-import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.DropdownEntry
-import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import io.github.suqi8.coui.kmp.preference.SwitchPreference
-import io.github.suqi8.coui.kmp.squircle.squircleBorder
-import io.github.suqi8.coui.kmp.squircle.squircleClip
-import moe.melody.music.ui.coui.MiuixTheme
 
 @Composable
 fun PlayerSettingsScreen(
@@ -316,8 +316,8 @@ private fun ThemeModePreview(
             text = if (dark) "深色模式" else "浅色模式",
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             color = if (isSelected) MiuixTheme.colorScheme.primary
-            else MiuixTheme.colorScheme.labelPrimaryVariant,
-            style = MiuixTheme.textStyles.bodyM,
+            else MiuixTheme.colorScheme.onSurfaceSecondary,
+            style = MiuixTheme.textStyles.body2,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )

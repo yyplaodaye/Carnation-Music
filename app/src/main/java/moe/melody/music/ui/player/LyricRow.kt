@@ -46,7 +46,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import moe.melody.music.music.LyricLine
-import io.github.suqi8.coui.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Text
 
 internal const val LyricRowRestingAlpha = 0.58f
 

@@ -16,16 +16,16 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.launch
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TooltipState
-import io.github.suqi8.coui.kmp.basic.rememberTooltipState
-import moe.melody.music.ui.coui.GlassIconButton
-import moe.melody.music.ui.coui.MiuixTheme
-import moe.melody.music.ui.coui.RichTooltip
-import moe.melody.music.ui.coui.TooltipBox
-import moe.melody.music.ui.coui.TooltipDefaults
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.basic.RichTooltip
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TooltipBox
+import top.yukonga.miuix.kmp.basic.TooltipDefaults
+import top.yukonga.miuix.kmp.basic.TooltipState
+import top.yukonga.miuix.kmp.basic.rememberTooltipState
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun rememberRightAlignedTooltipPositionProvider(): PopupPositionProvider {
@@ -74,7 +74,7 @@ internal fun AppTooltip(
                 Text(
                     text = text,
                     color = TooltipDefaults.richTooltipColors().contentColor,
-                    style = MiuixTheme.textStyles.bodyM,
+                    style = MiuixTheme.textStyles.body2,
                 )
             }
         },
@@ -100,9 +100,9 @@ fun AppTooltipIconButton(
             },
         ) {
             TopBarIcon(
-                imageVector = COUIIcons.Info,
+                symbol = MiuixIcons.Symbol.Info,
                 contentDescription = contentDescription,
-                tint = MiuixTheme.colorScheme.labelPrimary,
+                tint = MiuixTheme.colorScheme.onSurface,
             )
         }
     }

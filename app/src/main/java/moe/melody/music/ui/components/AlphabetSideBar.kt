@@ -52,12 +52,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import moe.melody.music.ui.effects.miuix.rememberSquircleShape
 import moe.melody.music.ui.utils.AlphabetSections
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Text
-import moe.melody.music.ui.coui.MiuixTheme
-import io.github.suqi8.coui.kmp.icon.COUIIcons
-import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val AlphabetSideBarWidth = 20.dp
 
@@ -305,7 +306,7 @@ private fun AlphabetIndicator(
 
                 is AlphabetSideBarItem.Section -> AlphabetText(
                     text = item.value,
-                    style = MiuixTheme.textStyles.displayS.copy(fontWeight = FontWeight(550)),
+                    style = MiuixTheme.textStyles.title1.copy(fontWeight = FontWeight.Bold),
                     color = MiuixTheme.colorScheme.primary,
                 )
 
@@ -318,7 +319,7 @@ private fun AlphabetIndicator(
 @Composable
 private fun AlphabetGlyph(rotate: Float, size: Dp, tint: Color) {
     androidx.compose.foundation.Image(
-        imageVector = COUIIcons.ChevronBackward,
+        imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
         contentDescription = null,
         modifier = Modifier
             .size(size)
@@ -335,12 +336,12 @@ private fun AlphabetCell(
     textScale: Float,
     showScrollTop: Boolean,
 ) {
-    val selectedColor = if (MiuixTheme.colorScheme.backgroundWithCard.luminance() > 0.5f) {
+    val selectedColor = if (MiuixTheme.colorScheme.surface.luminance() > 0.5f) {
         Color.Black
     } else {
         Color.White
     }
-    val cellColor = if (selected) selectedColor else MiuixTheme.colorScheme.labelSecondary
+    val cellColor = if (selected) selectedColor else MiuixTheme.colorScheme.onSurfaceVariantActions
 
     Box(
         modifier = Modifier.width(AlphabetSideBarWidth).height(size),
@@ -361,7 +362,7 @@ private fun AlphabetCell(
 
             is AlphabetSideBarItem.Section, null -> AlphabetText(
                 text = item?.value ?: "·",
-                style = MiuixTheme.textStyles.bodyXS.let {
+                style = MiuixTheme.textStyles.footnote2.let {
                     it.copy(
                         fontSize = it.fontSize * textScale,
                         lineHeight = if (it.lineHeight.isSpecified) {
