@@ -125,55 +125,31 @@ internal fun PlaylistLinkImportDialog(
         onDismiss()
     }
 
-    GlassDialog(title = "链接导入",
+    GlassDialog(
+        title = "链接导入",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
+        negativeText = "取消",
+        negativeEnabled = !busy,
+        onNegative = dismiss,
+        positiveText = if (busy) "导入中…" else "导入",
+        positiveEnabled = link.isNotBlank() && !busy,
+        onPositive = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            hideIme()
+            onImport(link.trim())
+        },
+        hasBodyContent = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogTextField(
                 value = link,
                 onValueChange = { link = it },
                 hint = "粘贴歌单链接…",
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    color = scheme.labelPrimary,
-                ),
                 handle = fieldHandle,
             )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-
-                        dismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text("取消", style = COUITheme.textStyles.buttonL)
-                }
-                TextButton(
-                    text = if (busy) "导入中…" else "导入",
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        hideIme()
-                        onImport(link.trim())
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = link.isNotBlank() && !busy,
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
+            LoadingDialog(show = busy && !status.isNullOrBlank(), text = status.orEmpty())
         }
-
-        LoadingDialog(show = busy && !status.isNullOrBlank(), text = status.orEmpty())
     }
 }
 
@@ -186,29 +162,12 @@ internal fun PlaylistJsonImportDialog(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    GlassDialog(title = "JSON 导入",
+    GlassDialog(
+        title = "JSON 导入",
         show = show,
         onDismissRequest = { if (!busy) onDismiss() },
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text(if (busy) "取消" else "关闭", style = COUITheme.textStyles.buttonL)
-                }
-            }
-        }
-
-        LoadingDialog(show = busy && !status.isNullOrBlank(), text = status.orEmpty())
-    }
+        positiveText = if (busy) "取消" else "关闭",
+        onPositive = onDismiss,
+        hasBodyContent = false,
+    )
 }

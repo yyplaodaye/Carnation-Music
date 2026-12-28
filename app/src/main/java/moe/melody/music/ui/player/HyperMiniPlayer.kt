@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -393,7 +394,8 @@ internal fun MiniPlayerBarContent(
                     Text(
                         text = text,
                         color = COUITheme.colorScheme.labelPrimary,
-                        fontSize = 15.sp,
+                        style = COUITheme.textStyles.bodyL,
+                        fontWeight = FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (corridorWpx > 0f) Modifier.widthIn(max = corridorDp) else Modifier,
@@ -443,8 +445,7 @@ internal fun MiniPlayerBarContent(
             MiniPlayerControl(
                 imageVector = COUIIcons.Playlist,
                 description = "播放列表",
-
-                iconSize = 26.dp,
+                iconSize = 22.dp,
                 enabled = touchEnabled,
                 onClick = { onOpenQueue() },
             )

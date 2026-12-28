@@ -320,6 +320,7 @@ import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.icon.extended.More
 import io.github.suqi8.coui.kmp.icon.extended.Tune
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarAccessory
 import moe.melody.music.ui.coui.GlassShadow
 import moe.melody.music.ui.coui.GlassShadows
 import moe.melody.music.ui.coui.GlassDefaults
@@ -2699,25 +2700,26 @@ fun MelodyApp() {
                             }
                         },
                         onOpenQueue = { showQueueSheet = true },
-                        widthFraction = MiniPlayerWidthFraction,
-                        width = if (!wideScreen) dockMiniWidth else null,
-                        queueExpand = { 1f - dockBarShrink },
+                        widthFraction = 1f,
+                        width = null,
+                        queueExpand = { 1f },
                         modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                             .offset {
                                 IntOffset(
-                                    x = (if (!wideScreen) dockMiniOffsetX else 0.dp).roundToPx(),
+                                    x = 0,
                                     y = miniPlayerShift.roundToPx(),
                                 )
                             }
                             .padding(
-                                bottom = if (wideScreen) {
-                                    MiniPlayerToNavBarSpacing + 12.dp
-                                } else {
-                                    BottomBarAreaHeight + MiniPlayerToNavBarSpacing -
-                                        (BottomFloatingHeight + MiniPlayerToNavBarSpacing) * dockDrop
+                                bottom = when {
+                                    wideScreen -> 88.dp + MiniPlayerToNavBarSpacing + 12.dp
+                                    pageRoute != null -> BottomDockInset + 8.dp
+                                    else -> 88.dp + BottomDockInset + MiniPlayerToNavBarSpacing -
+                                        (112.dp + MiniPlayerToNavBarSpacing) * dockDrop
                                 },
-                            ),
-                    )
+                            ),                    )
                 }
             }
 
@@ -3417,22 +3419,8 @@ private fun DockSlot(
     searchBackdrop: Backdrop?,
 ) {
     val tab = selectedTab.intValue
+    val hapticSearch = LocalHapticFeedback.current
 
-    val searchSlot = (searchSize + gap) * searchFraction
-    val navExpandedWidth = width?.let { w ->
-        (w - searchSlot).coerceAtLeast(navCollapsedWidth)
-    }
-    val navWidth = if (navExpandedWidth != null) {
-        navExpandedWidth - (navExpandedWidth - navCollapsedWidth).coerceAtLeast(0.dp) * shrink
-    } else {
-        null
-    }
-
-    val navOffsetX = if (width != null && navWidth != null) {
-        (navWidth - width) / 2
-    } else {
-        0.dp
-    }
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         HyperBottomBar(
             selectedTab = tab,
@@ -3440,52 +3428,27 @@ private fun DockSlot(
             onExpandCollapsed = onExpandCollapsed,
             hyperBackdrop = hyperBackdrop,
             widthFraction = widthFraction,
-            width = navWidth,
-            expandedWidth = navExpandedWidth,
-            collapse = shrink,
-            offsetX = navOffsetX,
+            width = null,
+            expandedWidth = null,
+            collapse = 0f,
+            offsetX = 0.dp,
             offsetY = offsetY,
-            collapsed = shrink > 0.96f,
+            collapsed = false,
             presence = presence,
-            trailingAction = null,
-        )
-        if (searchFraction > 0.001f) {
-            val searchPresence = searchFraction.coerceIn(0f, 1f)
-            val density = LocalDensity.current
-
-            val shadowOutsets = remember(density) { density.dockShadowOutsets(GlassShadows.Regular) }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = dockInset, bottom = BottomDockInset)
-                    .size(searchSize)
-                    .graphicsLayer {
-                        outsets = shadowOutsets
-                        translationY = offsetY()
-                        scaleX = searchPresence
-                        scaleY = searchPresence
-                        alpha = searchPresence
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                val haptic = LocalHapticFeedback.current
-                GlassIconButton(
+            expansionVisible = searchFraction > 0.5f,
+            trailingAction = {
+                FloatingNavigationBarAccessory(
                     onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        hapticSearch.performHapticFeedback(HapticFeedbackType.Confirm)
                         onSearch()
                     },
-                    size = searchSize,
-                    backdrop = searchBackdrop,
-                ) {
-                    Icon(
-                        imageVector = COUIIcons.Search,
-                        contentDescription = "搜索",
-                        modifier = Modifier.size(26.dp),
-                        tint = COUITheme.colorScheme.labelPrimary.copy(alpha = 0.8f),
-                    )
-                }
-            }
-        }
+                    icon = COUIIcons.Search,
+                    contentDescription = "搜索",
+                    materialEffect = false,
+                    color = COUITheme.colorScheme.cardBackground,
+                )
+            },
+        )
     }
 }
 
@@ -3533,46 +3496,30 @@ private fun CreatePlaylistDialog(
         onConfirm(value)
     }
 
-    GlassDialog(title = title,
+    GlassDialog(
+        title = title,
         show = show,
         onDismissRequest = dismiss,
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
+        negativeText = "取消",
+        onNegative = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            dismiss()
+        },
+        positiveText = confirmText,
+        positiveEnabled = name.isNotBlank(),
+        onPositive = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            fieldHandle.hideIme()
+            confirm(name.trim())
+        },
+        hasBodyContent = true,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            DialogTextField(
-                value = name,
-                onValueChange = { name = it },
-                hint = "歌单名称",
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    color = COUITheme.colorScheme.labelPrimary,
-                ),
-                handle = fieldHandle,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        dismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text("取消", style = COUITheme.textStyles.buttonL)
-                }
-                TextButton(
-                    text = confirmText,
-                    onClick = { confirm(name.trim()) },
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        DialogTextField(
+            value = name,
+            onValueChange = { name = it },
+            hint = "歌单名称",
+            handle = fieldHandle,
+        )
     }
 }
 

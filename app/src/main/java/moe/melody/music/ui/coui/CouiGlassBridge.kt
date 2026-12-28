@@ -1,4 +1,5 @@
 package moe.melody.music.ui.coui
+import androidx.compose.ui.platform.LocalDensity
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
@@ -61,6 +62,10 @@ import io.github.suqi8.coui.kmp.icon.extended.Ok
 import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.layout.BottomSheetDefaults
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.theme.LocalDismissState
+import androidx.compose.ui.text.font.FontWeight
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.window.WindowBottomSheet
 import io.github.suqi8.coui.kmp.window.WindowListPopup
@@ -367,33 +372,30 @@ fun CouiAnchorMenuPopup(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     preferAbove: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
+    val provider = remember(anchor, density, preferAbove) {
+        anchorPositionProvider({ anchor.bounds }, density, preferAbove = preferAbove)
+    }
     WindowListPopup(
         show = show,
-        popupPositionProvider = remember(density, preferAbove) { anchorPositionProvider({ anchor.bounds }, density, preferAbove) },
+        popupPositionProvider = provider,
         onDismissRequest = onDismiss,
-        maxHeight = 420.dp,
-        minWidth = 200.dp,
         popupModifier = modifier,
-    ) {
-        ListPopupColumn {
-            Column(modifier = Modifier.fillMaxWidth(), content = content)
-        }
-    }
+        content = { ListPopupColumn(content = content) },
+    )
 }
 
 @Composable
 fun GlassTransformPopup(
-    show: Boolean,
-    onDismissRequest: () -> Unit,
     anchor: GlassPopupAnchor,
-    backdrop: Backdrop? = null,
-    anchorContent: @Composable () -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit,
+    show: Boolean,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
 ) {
-    CouiAnchorMenuPopup(anchor = anchor, show = show, onDismiss = onDismissRequest, content = content)
+    CouiAnchorMenuPopup(anchor = anchor, show = show, onDismiss = onDismiss, modifier = modifier, content = content)
 }
 
 @Composable
@@ -402,43 +404,33 @@ fun GlassPopupItem(
     icon: ImageVector? = null,
     selected: Boolean = false,
     enabled: Boolean = true,
+    alert: Boolean = false,
+    reserveIconSlot: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = if (enabled) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelTertiary,
-            )
-            Spacer(Modifier.width(12.dp))
-        }
-        Text(
-            text = text,
-            modifier = Modifier.weight(1f),
-            color = if (enabled) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelTertiary,
-            style = COUITheme.textStyles.bodyL,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (selected) {
-            Spacer(Modifier.width(12.dp))
-            Icon(
-                imageVector = COUIIcons.Ok,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = COUITheme.colorScheme.primaryText,
-            )
-        }
+    val dismiss = LocalDismissState.current
+    val itemIcon: (@Composable (Modifier) -> Unit)? = icon?.let { iv ->
+        { slotModifier: Modifier -> Icon(imageVector = iv, contentDescription = null, modifier = slotModifier) }
     }
+    DropdownImpl(
+        item = DropdownItem(
+            text = text,
+            enabled = enabled,
+            selected = selected,
+            icon = itemIcon,
+            alert = alert,
+            dismissOnClick = true,
+        ),
+        optionSize = 1,
+        isSelected = selected,
+        index = 0,
+        reserveIconSlot = reserveIconSlot,
+        enabled = enabled,
+        onSelectedIndexChange = {
+            dismiss?.invoke()
+            onClick()
+        },
+    )
 }
 
 // ---------------------------------------------------------------------------

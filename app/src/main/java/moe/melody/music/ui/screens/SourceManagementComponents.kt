@@ -341,31 +341,42 @@ internal fun SourceTestDialog(
     var keyword by remember(show) { mutableStateOf("周杰伦") }
     var searchOnly by remember(show) { mutableStateOf(false) }
     val handle = rememberNativeTextFieldHandle()
-    GlassDialog(show = show,
-        onDismissRequest = onDismiss,
-        backdrop = backdrop,
+    GlassDialog(
+        show = show,
+        onDismissRequest = { handle.hideIme(); onDismiss() },
         title = "测试音源",
-        summary = "检测歌曲搜索、播放地址解析与音频连通性。单次失败可重测，不会自动删除音源。"
+        summary = "检测歌曲搜索、播放地址解析与音频连通性。单次失败可重测，不会自动删除音源。",
+        negativeText = "取消",
+        onNegative = { handle.hideIme(); onDismiss() },
+        positiveText = "开始测试",
+        positiveEnabled = keyword.isNotBlank() && (counts[testScope] ?: 0) > 0,
+        onPositive = { handle.hideIme(); onStart(testScope, keyword, searchOnly) },
+        hasBodyContent = true,
     ) {
-        OverlayDropdownMenu(
-            title = "测试范围", backdrop = backdrop,
-            entry = DropdownEntry(items = SourceTestScope.entries.map { option ->
-                DropdownItem(text = "${option.label}（${counts[option] ?: 0}）", selected = testScope == option,
-                    icon = { modifier -> Icon(COUIIcons.SelectAll, null, modifier.size(24.dp)) },
-                    onClick = { testScope = option })
-            }),
-        )
-        DialogTextField(value = keyword, onValueChange = { keyword = it }, handle = handle,
-            hint = "测试搜索关键词", modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
-        SwitchPreference(title = "仅检测搜索", summary = "关闭后最多尝试 3 首歌曲的播放地址",
-            checked = searchOnly, onCheckedChange = { searchOnly = it })
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassDialogButton(onClick = { handle.hideIme(); onDismiss() }, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
-                Text("取消", style = COUITheme.textStyles.buttonL)
-            }
-            TextButton(text = "开始测试", enabled = keyword.isNotBlank() && (counts[testScope] ?: 0) > 0,
-                onClick = { handle.hideIme(); onStart(testScope, keyword, searchOnly) }, modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColorsPrimary())
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OverlayDropdownMenu(
+                title = "测试范围",
+                entry = DropdownEntry(items = SourceTestScope.entries.map { option ->
+                    DropdownItem(
+                        text = "${option.label}（${counts[option] ?: 0}）",
+                        selected = testScope == option,
+                        onClick = { testScope = option },
+                    )
+                }),
+            )
+            DialogTextField(
+                value = keyword,
+                onValueChange = { keyword = it },
+                handle = handle,
+                hint = "测试搜索关键词",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SwitchPreference(
+                title = "仅检测搜索",
+                summary = "关闭后最多尝试 3 首歌曲的播放地址",
+                checked = searchOnly,
+                onCheckedChange = { searchOnly = it },
+            )
         }
     }
 }
@@ -373,15 +384,20 @@ internal fun SourceTestDialog(
 @Composable
 internal fun SourceDetailsDialog(plugin: MusicFreePlugin?, backdrop: Backdrop?, onDismiss: () -> Unit, onTest: () -> Unit) {
     val result = plugin?.lastTest
-    GlassDialog(show = plugin != null,
+    GlassDialog(
+        show = plugin != null,
         onDismissRequest = onDismiss,
-        backdrop = backdrop,
         title = plugin?.displayName,
-        summary = plugin?.let { "${it.author.ifBlank { "未知作者" }} · v${it.version}" }
+        summary = plugin?.let { "${it.author.ifBlank { "未知作者" }} · v${it.version}" },
+        negativeText = "关闭",
+        onNegative = onDismiss,
+        positiveText = "重新测试",
+        onPositive = onTest,
+        hasBodyContent = plugin != null,
     ) {
         if (plugin != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("来源：${sourceHost(plugin)}", fontSize = 14.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("来源：${sourceHost(plugin)}", fontSize = 14.sp, color = COUITheme.colorScheme.labelSecondary)
                 Text("更新于 ${formatSourceTestTime(plugin.updatedAt)}", fontSize = 12.sp,
                     color = COUITheme.colorScheme.labelSecondaryVariant)
                 Text(result?.summary ?: "尚未测试", fontSize = 14.sp,
@@ -389,12 +405,6 @@ internal fun SourceDetailsDialog(plugin: MusicFreePlugin?, backdrop: Backdrop?, 
                 if (result != null) {
                     Text("搜索：${checkLabel(result.search)}\n播放地址：${checkLabel(result.playback)}\n检测时间：${formatSourceTestTime(result.checkedAt)}\n检测耗时：${result.durationMs} ms",
                         fontSize = 12.sp, color = COUITheme.colorScheme.labelSecondaryVariant)
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f), role = GlassDialogButtonRole.Normal) {
-                        Text("关闭", style = COUITheme.textStyles.buttonL)
-                    }
-                    TextButton("重新测试", onClick = onTest, modifier = Modifier.weight(1f), colors = ButtonDefaults.textButtonColorsPrimary())
                 }
             }
         }

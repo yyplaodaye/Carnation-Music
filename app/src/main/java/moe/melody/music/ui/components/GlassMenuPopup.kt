@@ -1,18 +1,13 @@
 package moe.melody.music.ui.components
 
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
-import io.github.suqi8.coui.kmp.basic.HorizontalDivider
-import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.DropdownGroupDivider
+import io.github.suqi8.coui.kmp.basic.DropdownHeaderItem
 import io.github.suqi8.coui.kmp.blur.Backdrop
 import kotlinx.coroutines.delay
 import moe.melody.music.ui.coui.CouiAnchorMenuPopup
@@ -30,6 +25,7 @@ internal data class GlassMenuOption(
     val icon: ImageVector? = null,
     val selected: Boolean = false,
     val submenu: List<GlassMenuSection> = emptyList(),
+    val alert: Boolean = label.startsWith("删除"),
     val onClick: () -> Unit = {},
 )
 
@@ -40,7 +36,7 @@ internal fun GlassMenuPopup(
     expanded: Boolean,
     anchor: GlassPopupAnchor,
     anchorContent: @Composable () -> Unit,
-    backdrop: Backdrop?,
+    backdrop: Backdrop? = null,
     onDismiss: () -> Unit,
     items: List<GlassMenuEntry>,
 ) {
@@ -56,7 +52,7 @@ internal fun GlassMenuSectionsPopup(
     expanded: Boolean,
     anchor: GlassPopupAnchor,
     anchorContent: @Composable () -> Unit,
-    backdrop: Backdrop?,
+    backdrop: Backdrop? = null,
     onDismiss: () -> Unit,
     sections: List<GlassMenuSection>,
 ) {
@@ -66,21 +62,24 @@ internal fun GlassMenuSectionsPopup(
 }
 
 @Composable
-private fun ColumnScope.RenderMenuSections(sections: List<GlassMenuSection>) {
-    sections.forEachIndexed { index, section ->
+private fun RenderMenuSections(sections: List<GlassMenuSection>) {
+    val nonEmpty = sections.filter { it.options.isNotEmpty() }
+    val totalItems = nonEmpty.sumOf { it.options.size }
+    val showDividers = totalItems >= 3 && nonEmpty.size > 1
+
+    nonEmpty.forEachIndexed { sectionIndex, section ->
+        val hasAnyIcon = section.options.any { it.icon != null }
         section.options.forEach { option ->
             if (option.submenu.isNotEmpty()) {
-                SmallTitle(
-                    text = option.label,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
-                    insideMargin = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
-                )
+                DropdownHeaderItem(option.label)
                 option.submenu.forEach { sub ->
                     sub.options.forEach { subOption ->
                         GlassPopupItem(
                             text = subOption.label,
                             icon = subOption.icon,
                             selected = subOption.selected,
+                            alert = subOption.alert,
+                            reserveIconSlot = sub.options.any { it.icon != null },
                             onClick = subOption.onClick,
                         )
                     }
@@ -90,14 +89,14 @@ private fun ColumnScope.RenderMenuSections(sections: List<GlassMenuSection>) {
                     text = option.label,
                     icon = option.icon,
                     selected = option.selected,
+                    alert = option.alert,
+                    reserveIconSlot = hasAnyIcon,
                     onClick = option.onClick,
                 )
             }
         }
-        if (index < sections.lastIndex) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+        if (showDividers && sectionIndex < nonEmpty.lastIndex) {
+            DropdownGroupDivider()
         }
     }
 }

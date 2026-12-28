@@ -385,7 +385,7 @@ internal fun GlassSearchOverlay(
                                 enabled = expanded,
                                 modifier = Modifier.size(44.dp),
                             ) {
-                                Icon(COUIIcons.Close, contentDescription = "Cancel", modifier = Modifier.size(28.dp), tint = colors.labelPrimary)
+                                Icon(COUIIcons.Close, contentDescription = "Cancel", modifier = Modifier.size(22.dp), tint = colors.labelPrimary)
                             }
                         }
                     }

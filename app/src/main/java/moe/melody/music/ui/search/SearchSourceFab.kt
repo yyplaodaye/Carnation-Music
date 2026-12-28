@@ -79,8 +79,6 @@ internal fun BoxScope.SearchSourceMenu(
             anchorPositionProvider({ anchorBounds }, density, preferAbove = true)
         },
         onDismissRequest = onDismiss,
-        maxHeight = 320.dp,
-        minWidth = 200.dp,
     ) {
         ListPopupColumn {
             enabled.forEach { plugin ->

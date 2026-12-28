@@ -499,16 +499,15 @@ fun SourceSettingsScreen(
             onConfirm = { MusicFreePluginStore.rename(plugin.id, it); showRenameDialog = false })
     }
     SourceOptionsDialog(optionsSection, settings, popupBackdrop, onDismiss = { optionsSection = null })
-    GlassDialog(show = showHelp,
+    GlassDialog(
+        show = showHelp,
         onDismissRequest = { showHelp = false },
-        backdrop = popupBackdrop,
         title = "在线音源使用说明",
-        summary = "全部音源默认展示，可按状态、启用状态、来源站点筛选。右上角菜单可测试音源。\n\n长按任一音源进入管理模式，展示全部音源的使用优先级。点击选择音源后可批量测试、启用、停用或删除；长按拖动可调整使用顺序。首个已启用音源作为首选音源。\n\n可用性测试只检查样本歌曲的搜索和播放地址；一次失败不代表永久不可用。"
-    ) {
-        GlassDialogButton(onClick = { showHelp = false }, modifier = Modifier.fillMaxWidth(), role = GlassDialogButtonRole.Normal) {
-            Text("知道了", style = COUITheme.textStyles.buttonL)
-        }
-    }
+        summary = "全部音源默认展示，可按状态、启用状态、来源站点筛选。右上角菜单可测试音源。\n\n长按任一音源进入管理模式，展示全部音源的使用优先级。点击选择音源后可批量测试、启用、停用或删除；长按拖动可调整使用顺序。首个已启用音源作为首选音源。\n\n可用性测试只检查样本歌曲的搜索和播放地址；一次失败不代表永久不可用。",
+        positiveText = "知道了",
+        onPositive = { showHelp = false },
+        hasBodyContent = false,
+    )
     SourceImportDialog(
         show = showImport, busy = importing, backdrop = popupBackdrop, onDismiss = { showImport = false },
         onLoad = { raw ->
@@ -549,10 +548,13 @@ private fun SourceOptionsDialog(
     var previousSection by remember { mutableStateOf(SourceOptionsSection.PLAYLIST) }
     LaunchedEffect(section) { if (section != null) previousSection = section }
     val shownSection = section ?: previousSection
-    GlassDialog(show = section != null,
+    GlassDialog(
+        show = section != null,
         onDismissRequest = onDismiss,
-        backdrop = backdrop,
-        title = if (shownSection == SourceOptionsSection.PLAYLIST) "歌单偏好" else "播放设置"
+        title = if (shownSection == SourceOptionsSection.PLAYLIST) "歌单偏好" else "播放设置",
+        positiveText = "完成",
+        onPositive = onDismiss,
+        hasBodyContent = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
             if (shownSection == SourceOptionsSection.PLAYLIST) {
@@ -660,9 +662,6 @@ private fun SourceOptionsDialog(
                 }
             }
         }
-        GlassDialogButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), role = GlassDialogButtonRole.Normal) {
-            Text("完成", style = COUITheme.textStyles.buttonL)
-        }
     }
 }
 
@@ -736,54 +735,31 @@ private fun SourceImportDialog(
         onDismiss()
     }
 
-    GlassDialog(title = "获取音源",
+    GlassDialog(
+        title = "获取音源",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
+        negativeText = "取消",
+        negativeEnabled = !busy,
+        onNegative = dismiss,
+        positiveText = "获取",
+        positiveEnabled = link.isNotBlank() && !busy,
+        onPositive = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            hideIme()
+            onLoad(link.trim())
+        },
+        hasBodyContent = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogTextField(
                 value = link,
                 onValueChange = { link = it },
                 hint = "在这里输入 MusicFree 音源链接...",
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    color = scheme.labelPrimary,
-                ),
                 handle = fieldHandle,
             )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        dismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text("取消", style = COUITheme.textStyles.buttonL)
-                }
-                TextButton(
-                    text = "获取",
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        hideIme()
-                        onLoad(link.trim())
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = link.isNotBlank() && !busy,
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
+            LoadingDialog(show = busy, text = "正在导入音源......")
         }
-
-        LoadingDialog(show = busy, text = "正在导入音源......")
     }
 }
 
@@ -820,56 +796,34 @@ private fun RenameSourceDialog(
         focusManager.clearFocus()
     }
 
-    GlassDialog(title = "自定义名称",
+    GlassDialog(
+        title = "自定义名称",
         show = show,
         onDismissRequest = {
             hideIme()
             onDismiss()
         },
         onDismissFinished = onDismissFinished,
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
+        negativeText = "取消",
+        onNegative = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            hideIme()
+            onDismiss()
+        },
+        positiveText = "确定",
+        onPositive = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            hideIme()
+            onConfirm(name.trim())
+        },
+        hasBodyContent = true,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            DialogTextField(
-                value = name,
-                onValueChange = { name = it },
-                hint = "请输入音源名称",
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    color = scheme.labelPrimary,
-                ),
-                handle = fieldHandle,
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        hideIme()
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text("取消", style = COUITheme.textStyles.buttonL)
-                }
-                TextButton(
-                    text = "确定",
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        hideIme()
-                        onConfirm(name.trim())
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
-        }
+        DialogTextField(
+            value = name,
+            onValueChange = { name = it },
+            hint = "请输入音源名称",
+            handle = fieldHandle,
+        )
     }
 }
 

@@ -16,7 +16,7 @@ import io.github.suqi8.coui.kmp.theme.COUITheme
 import moe.melody.music.ui.utils.isAppDarkTheme
 
 @Composable
-internal fun hyperSurfaceColor(): Color = COUITheme.colorScheme.backgroundWithCard
+internal fun hyperSurfaceColor(): Color = COUITheme.colorScheme.cardBackground
 
 @Composable
 internal fun Modifier.floatingBarGlass(
@@ -26,7 +26,7 @@ internal fun Modifier.floatingBarGlass(
 ): Modifier = this
     .clip(shape)
     .background(hyperSurfaceColor())
-    .border(0.5.dp, COUITheme.colorScheme.divider, shape)
+    
 
 @Composable
 internal fun Modifier.floatingBarShadow(alphaScale: Float = 1f): Modifier {

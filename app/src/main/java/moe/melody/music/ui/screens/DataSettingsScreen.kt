@@ -602,13 +602,67 @@ private fun WebDavConfigDialog(
 
     AutoFocusImeEffect(urlHandle, show)
 
-    GlassDialog(show = show,
+    GlassDialog(
+        show = show,
         onDismissRequest = { if (!connecting) close() },
         title = "WebDAV 服务器",
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
+        negativeText = "取消",
+        negativeEnabled = !connecting,
+        onNegative = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            close()
+        },
+        neutralText = if (current.webdavUrl.isNotBlank()) "移除" else null,
+        neutralEnabled = !connecting,
+        onNeutral = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            if (!removeArmed) {
+                removeArmed = true
+                Toast.makeText(context, "再次点击清空内容", Toast.LENGTH_SHORT).show()
+            } else {
+                removeArmed = false
+                hideIme()
+                url = ""
+                username = ""
+                password = ""
+                onRemove()
+                Toast.makeText(context, "已清空服务器信息", Toast.LENGTH_SHORT).show()
+            }
+        },
+        positiveText = if (connecting) "连接中" else "确定",
+        positiveEnabled = !connecting,
+        onPositive = {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            if (url.isBlank()) {
+                Toast.makeText(context, "请先填写服务器地址", Toast.LENGTH_SHORT).show()
+                return@GlassDialog
+            }
+            removeArmed = false
+            hideIme()
+            connecting = true
+            scope.launch {
+                val result = WebDavApi.checkConnection(url, username, password)
+                connecting = false
+                result.fold(
+                    onSuccess = {
+                        onSave(url.trim(), username, password)
+                        Toast.makeText(context, "添加成功", Toast.LENGTH_SHORT).show()
+                        onDismiss()
+                    },
+                    onFailure = { error ->
+                        Toast.makeText(
+                            context,
+                            "连接失败：${error.message ?: "请检查服务器信息"}",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                )
+            }
+        },
+        hasBodyContent = true,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            FieldLabel(text = "服务器地址")
+FieldLabel(text = "服务器地址")
             DialogTextField(
                 value = url,
                 onValueChange = {
@@ -657,88 +711,6 @@ private fun WebDavConfigDialog(
                 password = true,
                 modifier = Modifier.padding(bottom = 14.dp),
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        close()
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = !connecting,
-                    role = GlassDialogButtonRole.Normal,
-                ) {
-                    Text("取消", style = COUITheme.textStyles.buttonL)
-                }
-
-                if (current.webdavUrl.isNotBlank()) {
-                    TextButton(
-                        text = "移除",
-                        enabled = !connecting,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                            if (!removeArmed) {
-                                removeArmed = true
-                                Toast.makeText(context, "再次点击清空内容", Toast.LENGTH_SHORT).show()
-                            } else {
-                                removeArmed = false
-                                hideIme()
-                                url = ""
-                                username = ""
-                                password = ""
-
-                                onRemove()
-                                Toast.makeText(context, "已清空服务器信息", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = scheme.secondaryVariant,
-                            disabledColor = scheme.disabledSecondaryVariant,
-                            textColor = scheme.error,
-                            disabledTextColor = scheme.error.copy(alpha = 0.5f),
-                        ),
-                    )
-                }
-                TextButton(
-                    text = if (connecting) "连接中" else "确定",
-                    enabled = !connecting,
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        if (url.isBlank()) {
-                            Toast.makeText(context, "请先填写服务器地址", Toast.LENGTH_SHORT).show()
-                            return@TextButton
-                        }
-                        removeArmed = false
-                        hideIme()
-                        connecting = true
-                        scope.launch {
-                            val result = WebDavApi.checkConnection(url, username, password)
-                            connecting = false
-                            result.fold(
-                                onSuccess = {
-                                    onSave(url.trim(), username, password)
-                                    Toast.makeText(context, "添加成功", Toast.LENGTH_SHORT).show()
-                                    onDismiss()
-                                },
-                                onFailure = { error ->
-                                    Toast.makeText(
-                                        context,
-                                        "连接失败：${error.message ?: "请检查服务器信息"}",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                },
-                            )
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
         }
     }
 }

@@ -69,40 +69,22 @@ internal fun StartupUpdatePrompt(
 
     val info = state.info
     val sizeText = info?.apkSizeBytes?.takeIf { it > 0 }?.let { " · %.1f MB".format(it / (1024f * 1024f)) }.orEmpty()
-    GlassDialog(show = state.visible && canShow && lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
+    GlassDialog(
+        show = state.visible && canShow && lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
         title = "发现新版本",
         summary = info?.let {
             if (UpdateChecker.isFlowTest()) "Melody ${it.version}$sizeText\n测试更新流程：下载真实安装包，完成后不会自动安装。"
             else "Melody ${it.version}$sizeText\n现在下载并更新应用？"
         },
         onDismissRequest = model::dismiss,
-        backdrop = backdrop.takeIf { LocalAdvancedMaterialEnabled.current }
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            TextButton(
-                text = "下载",
-                onClick = { info?.let(::download) },
-                colors = ButtonDefaults.textButtonColorsPrimary(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassDialogButton(
-                    onClick = model::dismiss,
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) { Text("稍后", style = COUITheme.textStyles.buttonL) }
-                GlassDialogButton(
-                    onClick = {
-                        UpdateChecker.setStartupPromptEnabled(context, false)
-                        model.dismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Normal,
-                ) { Text("永不提示", style = COUITheme.textStyles.buttonL) }
-            }
-        }
-    }
+        negativeText = "永不提示",
+        onNegative = {
+            UpdateChecker.setStartupPromptEnabled(context, false)
+            model.dismiss()
+        },
+        positiveText = "下载",
+        positiveEnabled = info != null,
+        onPositive = { info?.let(::download) },
+        hasBodyContent = false,
+    )
 }
