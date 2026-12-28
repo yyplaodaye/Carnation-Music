@@ -26,15 +26,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurDefaults
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.blur.BlendColorEntry
+import io.github.suqi8.coui.kmp.blur.BlurDefaults
+import io.github.suqi8.coui.kmp.blur.ProgressiveBlur
+import io.github.suqi8.coui.kmp.blur.progressiveTextureBlur
+import io.github.suqi8.coui.kmp.theme.COUITheme
 object GlassTopBarBandDefaults {
     const val BlurRadius: Float = 80f
 
@@ -119,7 +118,7 @@ fun GlassTopBarBand(
     strength: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    val surface = MiuixTheme.colorScheme.surface
+    val surface = COUITheme.colorScheme.backgroundWithCard
     if (advanced) {
         val blendColors = remember(surface) {
             listOf(BlendColorEntry(surface.copy(alpha = 0.2f)))

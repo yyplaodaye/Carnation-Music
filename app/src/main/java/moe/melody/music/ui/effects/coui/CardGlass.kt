@@ -1,6 +1,5 @@
-package moe.melody.music.ui.effects.miuix
+package moe.melody.music.ui.effects.coui
 
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -22,13 +22,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import moe.melody.music.music.WallpaperManager
 import moe.melody.music.music.WallpaperState
-import top.yukonga.miuix.kmp.basic.CardColors
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.blur.blur
-import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.squircle.addSquircleRect
-import top.yukonga.miuix.kmp.squircle.isSquircleEnabled
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.CardColors
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.blur.blur
+import io.github.suqi8.coui.kmp.blur.drawBackdrop
+import io.github.suqi8.coui.kmp.squircle.addSquircleRect
+import io.github.suqi8.coui.kmp.squircle.isSquircleEnabled
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Immutable
 data class CardGlassStyle(
@@ -95,10 +95,10 @@ fun rememberSquircleShape(cornerRadius: Dp): Shape {
 @Composable
 fun Modifier.cardGlass(shape: Shape): Modifier {
     val style = LocalCardGlassStyle.current.value
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val backdrop = LocalActiveBackdrop.current
     val advanced = LocalAdvancedMaterialEnabled.current
-    val tint = scheme.surfaceContainer.copy(alpha = style.alpha)
+    val tint = scheme.cardBackground.copy(alpha = style.alpha)
     return if (advanced && backdrop != null && style.blurPx > 0.01f) {
         this.drawBackdrop(
             backdrop = backdrop,
@@ -115,7 +115,7 @@ fun Modifier.cardGlass(shape: Shape): Modifier {
 fun cardGlassColors(): CardColors = if (LocalCardGlassStyle.current.value.enabled) {
     CardDefaults.defaultColors(
         color = Color.Transparent,
-        contentColor = MiuixTheme.colorScheme.onSurfaceContainer,
+        contentColor = COUITheme.colorScheme.labelPrimary,
     )
 } else {
     CardDefaults.defaultColors()

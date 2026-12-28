@@ -62,7 +62,7 @@ import moe.melody.music.music.Playlist
 import moe.melody.music.music.PlaylistCardOrder
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import moe.melody.music.ui.components.SelectionAction
 import moe.melody.music.ui.components.SelectionBarState
 import moe.melody.music.ui.components.toTopBarVector
@@ -72,22 +72,22 @@ import moe.melody.music.ui.components.musicContainerSource
 import moe.melody.music.ui.basic.chipBounce
 import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.utils.isAppDarkTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import moe.melody.music.ui.utils.playlistColumns
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
-import moe.melody.music.ui.effects.miuix.rememberSquircleShape
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Image
-import top.yukonga.miuix.kmp.icon.symbol.Rename
-import top.yukonga.miuix.kmp.icon.symbol.SelectAll
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Checkbox
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Rename
+import io.github.suqi8.coui.kmp.icon.extended.Image
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.SelectAll
 
 // Favorites share card ordering while keeping their existing storage and screen.
 internal const val FavoritesPlaylistId = MusicLibrary.FAVORITES_PLAYLIST_ID
@@ -115,7 +115,7 @@ fun PlaylistScreen(
     val allPlaylists = remember(playlists, favoritePlaylist, playlistCardOrder) {
         PlaylistCardOrder.arrange(playlists, favoritePlaylist, playlistCardOrder)
     }
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val playlistCols = playlistColumns()
     val haptic = LocalHapticFeedback.current
     val pickCover = rememberPlaylistCoverPick()
@@ -149,7 +149,7 @@ fun PlaylistScreen(
                 actions = listOf(
                     SelectionAction(
                         label = "设置封面",
-                        icon = MiuixIcons.Symbol.Image.toImageVector(),
+                        icon = COUIIcons.Image,
                         enabled = picked.size == 1,
                     ) {
                         picked.singleOrNull()?.let { pickCover(it.id) }
@@ -157,7 +157,7 @@ fun PlaylistScreen(
                     },
                     SelectionAction(
                         label = "重命名",
-                        icon = MiuixIcons.Symbol.Rename.toImageVector(),
+                        icon = COUIIcons.Rename,
                         enabled = picked.size == 1 && picked.single().id != FavoritesPlaylistId,
                     ) {
                         picked.singleOrNull()?.takeUnless { it.id == FavoritesPlaylistId }?.let { onRename(it) }
@@ -165,7 +165,7 @@ fun PlaylistScreen(
                     },
                     SelectionAction(
                         label = "删除",
-                        icon = MiuixIcons.Symbol.Delete.toImageVector(),
+                        icon = COUIIcons.Delete,
                         tint = scheme.error,
                         enabled = deletable.isNotEmpty(),
                     ) {
@@ -183,7 +183,7 @@ fun PlaylistScreen(
                 ),
                 selectAllAction = SelectionAction(
                     label = if (allSelected) "取消全选" else "全选",
-                    icon = MiuixIcons.Symbol.SelectAll.toTopBarVector(),
+                    icon = COUIIcons.SelectAll.toTopBarVector(),
                     tint = if (allSelected) scheme.primary else Color.Unspecified,
                 ) {
                     selectedIds = if (allSelected) emptySet() else allPlaylists.map { it.id }.toSet()
@@ -227,7 +227,7 @@ fun PlaylistScreen(
         modifier = insetModifier
             .fillMaxSize()
             .contentFade(contentFade)
-            .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset })
+            .overScrollVertical()
             .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove)
             .then(
                 scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) }
@@ -321,7 +321,7 @@ internal fun PlaylistCard(
     dragModifier: Modifier = Modifier,
     coverAspectRatio: Float = 1f,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val cover = remember(playlist.cover, playlist.songs) {
         playlist.cover.ifBlank {
             playlist.songs.firstOrNull()?.let {
@@ -340,7 +340,7 @@ internal fun PlaylistCard(
             destination = if (playlist.id == FavoritesPlaylistId) MusicContainerDestination.Favorites
                 else MusicContainerDestination.Playlist(playlist.id),
             sourceKey = "playlist:${playlist.id}", cornerRadius = 20.dp, shape = cardShape,
-            containerColor = scheme.surfaceContainer,
+            containerColor = scheme.cardBackground,
             enabled = !selectionMode,
             previewCover = cover,
         )
@@ -387,7 +387,7 @@ internal fun PlaylistCard(
             Text(
                 text = playlist.name,
                 modifier = Modifier.padding(start = 6.dp, top = 12.dp),
-                color = scheme.onSurface,
+                color = scheme.labelPrimary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -396,7 +396,7 @@ internal fun PlaylistCard(
             Text(
                 text = "${playlist.songs.size} 首",
                 modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 6.dp),
-                color = scheme.onSurfaceSecondary,
+                color = scheme.labelSecondary,
                 fontSize = 12.sp,
             )
         }

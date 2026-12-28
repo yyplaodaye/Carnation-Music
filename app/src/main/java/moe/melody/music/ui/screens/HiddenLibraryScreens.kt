@@ -46,18 +46,16 @@ import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.effects.ContentFadeMillis
 import moe.melody.music.ui.effects.contentFade
 import moe.melody.music.ui.effects.rememberContentFade
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.rememberSquircleShape
 import moe.melody.music.ui.utils.songColumns
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
-import top.yukonga.miuix.kmp.icon.symbol.FolderFill
-import top.yukonga.miuix.kmp.icon.symbol.Music2
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Music
+import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
+import io.github.suqi8.coui.kmp.icon.extended.FolderFill
 @Composable
 fun HiddenSongsScreen(
     onBack: () -> Unit,
@@ -77,7 +75,7 @@ fun HiddenSongsScreen(
         backdrop = backdrop,
         entries = songs,
         key = { it.id },
-        emptyIcon = MiuixIcons.Symbol.Music2.toImageVector(),
+        emptyIcon = COUIIcons.Music,
         emptyText = "没有隐藏的歌曲",
         onRestore = { HiddenLibrary.unhideSong(it.id) },
     ) { song, rowModifier, columns, onLongPress ->
@@ -116,7 +114,7 @@ fun HiddenFoldersScreen(
         backdrop = backdrop,
         entries = folders,
         key = { it },
-        emptyIcon = MiuixIcons.Symbol.FolderFill.toImageVector(),
+        emptyIcon = COUIIcons.FolderFill,
         emptyText = "没有隐藏的文件夹",
         onRestore = { HiddenLibrary.unhideFolder(it) },
     ) { path, rowModifier, columns, onLongPress ->
@@ -266,7 +264,7 @@ private fun HiddenFolderRow(
     onLongPress: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val isDownload = path.trimEnd('/').equals(downloadFolderPath(), ignoreCase = true)
     val tileShape = rememberSquircleShape(12.dp)
     Row(
@@ -298,13 +296,13 @@ private fun HiddenFolderRow(
         ) {
             Image(
                 imageVector = if (isDownload) {
-                    MiuixIcons.Symbol.FileDownloads.toImageVector()
+                    COUIIcons.FileDownloads
                 } else {
-                    MiuixIcons.Symbol.FolderFill.toImageVector()
+                    COUIIcons.FolderFill
                 },
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(scheme.onSurface),
+                colorFilter = ColorFilter.tint(scheme.labelPrimary),
             )
         }
         Column(
@@ -313,16 +311,16 @@ private fun HiddenFolderRow(
         ) {
             Text(
                 text = folderDisplayName(path),
-                color = scheme.onSurface,
-                style = MiuixTheme.textStyles.headline2,
+                color = scheme.labelPrimary,
+                style = COUITheme.textStyles.headlineXS,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = path,
-                color = scheme.onSurfaceVariantSummary,
-                style = MiuixTheme.textStyles.footnote1,
+                color = scheme.labelSecondaryVariant,
+                style = COUITheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

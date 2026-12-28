@@ -58,25 +58,25 @@ import moe.melody.music.ui.components.GlassMenuSection
 import moe.melody.music.ui.components.GlassMenuSectionsPopup
 import moe.melody.music.ui.components.TopBarIcon
 import moe.melody.music.ui.components.RefreshIndicator
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
-import top.yukonga.miuix.kmp.glass.glassPopupAnchor
-import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
-import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.springAnimateToPage
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
+import moe.melody.music.ui.coui.GlassSegmentedTabRow
+import moe.melody.music.ui.coui.glassPopupAnchor
+import moe.melody.music.ui.coui.glassPopupAnchorContent
+import moe.melody.music.ui.coui.rememberGlassPopupAnchor
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import moe.melody.music.ui.coui.springAnimateToPage
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.More
 
 private enum class ProfileTab(val title: String) { CALENDAR("日历"), STATISTICS("统计"), REPORT("报告") }
 private enum class ProfileRange(val title: String) { WEEK("周"), MONTH("月"), YEAR("年") }
@@ -138,7 +138,7 @@ fun ProfileScreen(topInset: Dp, bottomInset: Dp, contentStartInset: Dp, contentE
     val lists = List(tabs.size) { rememberLazyListState() }
     val advanced = LocalAdvancedMaterialEnabled.current
     // Only the scrolling pages are captured. The floating tabs never sample themselves.
-    val backdrop = rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface)
+    val backdrop = rememberLayerBackdrop(backgroundColor = COUITheme.colorScheme.backgroundWithCard)
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(active, today) { if (active) ListeningStatsStore.refresh() }
     Box(Modifier.fillMaxSize()) {
@@ -211,7 +211,7 @@ private fun ProfilePage(tab: ProfileTab, today: LocalDate, stats: ListeningStats
         finally { if (currentCoroutineContext().isActive) refreshing = false }
     }
     val scrollModifier = if (currentPage) Modifier
-        .overScrollVertical(onOffsetChanged = { scrollBehavior.state.overscrollOffset = it }) else Modifier
+        .overScrollVertical() else Modifier
     PullToRefresh(isRefreshing = refreshing, onRefresh = {
         if (active && currentPage && !refreshing) {
             refreshing = true
@@ -304,11 +304,11 @@ private fun ProfileRangeMenu(range: ProfileRange, backdrop: Backdrop, onSelect: 
     val anchor = rememberGlassPopupAnchor()
     IconButton(onClick = { expanded = true }, backgroundColor = Color.Transparent, minWidth = 44.dp, minHeight = 44.dp,
         modifier = Modifier.glassPopupAnchor(anchor, 22.dp, floating = true)) {
-        TopBarIcon(MiuixIcons.Symbol.More, "统计范围，当前${range.title}",
+        TopBarIcon(COUIIcons.More, "统计范围，当前${range.title}",
             modifier = Modifier.glassPopupAnchorContent(anchor))
     }
     GlassMenuSectionsPopup(expanded = expanded, anchor = anchor, backdrop = backdrop,
-        anchorContent = { TopBarIcon(MiuixIcons.Symbol.More, null) }, onDismiss = { expanded = false },
+        anchorContent = { TopBarIcon(COUIIcons.More, null) }, onDismiss = { expanded = false },
         sections = listOf(GlassMenuSection(ProfileRange.entries.map { option ->
             GlassMenuOption(option.title, selected = range == option) { onSelect(option) }
         })))

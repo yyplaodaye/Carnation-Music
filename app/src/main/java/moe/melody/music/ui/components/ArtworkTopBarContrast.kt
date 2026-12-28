@@ -23,12 +23,9 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.material.GlassColorBlendMode
-import top.yukonga.miuix.kmp.material.GlassColorLayer
-import top.yukonga.miuix.kmp.material.GlassMaterial
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import androidx.compose.ui.unit.dp
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Stable
 internal class ArtworkBackdropState {
@@ -258,8 +255,8 @@ internal fun rememberArtworkTopBarContrast(
     }
     val currentPixels = rememberUpdatedState(pixels)
     val currentCanConfirm = rememberUpdatedState(canConfirm)
-    val placeholder = rememberUpdatedState(MiuixTheme.colorScheme.secondaryContainer)
-    val surface = rememberUpdatedState(MiuixTheme.colorScheme.surface)
+    val placeholder = rememberUpdatedState(COUITheme.colorScheme.secondaryContainer)
+    val surface = rememberUpdatedState(COUITheme.colorScheme.backgroundWithCard)
     return remember(backdrop, imageDim) {
         ArtworkTopBarContrast(backdrop, currentPixels, placeholder, imageDim, currentCanConfirm, surface)
     }
@@ -271,7 +268,7 @@ internal fun rememberArtworkStatusBarStyle(contrast: ArtworkTopBarContrast, heig
     val candidate = if (state.confirmed == null) contrast.statusBarStyle(height) else null
     SideEffect { state.confirm(candidate) }
     return state.confirmed ?: candidate
-        ?: ArtworkStatusBarStyle(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
+        ?: ArtworkStatusBarStyle(COUITheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
 }
 
 @Composable
@@ -306,11 +303,7 @@ internal data class ArtworkButtonAppearance(val lightIcons: Boolean) {
     val surfaceColor: Color get() = if (lightIcons) Color(0xFF15151A) else Color(0xFFF6F6F8)
     val fill: Color get() = surfaceColor.copy(alpha = 0.88f)
 
-    fun material() = GlassMaterial(
-        blurRadius = 20.dp,
-        first = GlassColorLayer(fill, GlassColorBlendMode.SrcOver),
-    )
-}
+    }
 
 @Stable
 internal class ArtworkButtonAppearanceState {

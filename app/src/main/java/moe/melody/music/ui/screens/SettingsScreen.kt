@@ -58,7 +58,7 @@ fun SettingsScreen(
     contentStartInset: Dp = 0.dp,
     contentEndInset: Dp = 0.dp,
     // Bridge only: the outer GlassTopAppBar is still Miuix until the app shell is migrated.
-    scrollBehavior: top.yukonga.miuix.kmp.basic.ScrollBehavior? = null,
+    scrollBehavior: io.github.suqi8.coui.kmp.basic.ScrollBehavior? = null,
     onOpenWallpaper: () -> Unit = {},
     onOpenPlayerSettings: () -> Unit = {},
     onOpenPlayInterfaceSettings: () -> Unit = {},

@@ -77,18 +77,16 @@ import moe.melody.music.music.MusicFreeRuntime
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.theme.artworkCardSurface
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.ChevronForward
+import io.github.suqi8.coui.kmp.icon.extended.ChevronBackward
 private val ReportBlue = Color(0xFF278BEA)
 
 @Composable
@@ -108,21 +106,21 @@ internal fun ProfileListeningReport(period: ListeningPeriod, report: ProfileRepo
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onSwitchPeriod, enabled = active && !share.sharing, backgroundColor = Color.Transparent, minWidth = 44.dp, minHeight = 44.dp) {
-                        Icon(MiuixIcons.Symbol.ChevronBackward.toImageVector(), "切换到${report.type.other().title}", Modifier.size(20.dp))
+                        Icon(COUIIcons.ChevronBackward, "切换到${report.type.other().title}", Modifier.size(20.dp))
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(report.type.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     }
                     IconButton(onClick = onSwitchPeriod, enabled = active && !share.sharing, backgroundColor = Color.Transparent,
                         minWidth = 44.dp, minHeight = 44.dp) {
-                        Icon(MiuixIcons.Symbol.ChevronForward.toImageVector(), "切换到${report.type.other().title}", Modifier.size(20.dp))
+                        Icon(COUIIcons.ChevronForward, "切换到${report.type.other().title}", Modifier.size(20.dp))
                     }
                 }
                 // Record the whole measured report body, excluding navigation and share controls.
                 Column(Modifier.fillMaxWidth().then(share.captureModifier), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                     if (showOverview) {
-                        val muted = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        val strong = SpanStyle(color = MiuixTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        val muted = COUITheme.colorScheme.labelSecondaryVariant
+                        val strong = SpanStyle(color = COUITheme.colorScheme.labelPrimary, fontWeight = FontWeight.Bold)
                         Text(buildAnnotatedString {
                             withLink(LinkAnnotation.Clickable("report-period", linkInteractionListener = {
                                 if (active && !share.sharing) showPeriodDialog = true
@@ -142,7 +140,7 @@ internal fun ProfileListeningReport(period: ListeningPeriod, report: ProfileRepo
                     }
                     if (period.durationMs == 0L) {
                         Text("${report.durationPhrase}还没有听歌记录。\n播放喜欢的音乐，留下新的音乐记忆。", fontSize = 15.sp,
-                            lineHeight = 25.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                            lineHeight = 25.sp, color = COUITheme.colorScheme.labelSecondaryVariant)
                     } else if (showAlbums) {
                         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                             period.topAlbums.take(3).forEachIndexed { index, album ->
@@ -199,7 +197,7 @@ private fun reportHours(durationMs: Long): String = if (durationMs in 1L..359_99
 
 @Composable
 private fun reportArtworkColor(song: Song?, active: Boolean): Color {
-    val fallback = MiuixTheme.colorScheme.secondaryContainer
+    val fallback = COUITheme.colorScheme.secondaryContainer
     val url = song?.let { StreamApi.coverUrl(it, CoverSize.SMALL.request).ifBlank { null } }
     val dominant = key(url) {
         val cached = url?.let { cover -> CoverLoader.cached(cover, CoverSize.SMALL.decode)?.let {
@@ -224,7 +222,7 @@ private fun ReportAlbumSentence(album: ListeningAlbum, rank: Int, report: Profil
     active: Boolean, onOpen: () -> Unit) {
     val background = reportArtworkColor(album.song, active)
     val nameColor = if (background.luminance() < 0.40f) Color.White else Color(0xFF252525)
-    val strong = SpanStyle(color = MiuixTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+    val strong = SpanStyle(color = COUITheme.colorScheme.labelPrimary, fontWeight = FontWeight.Bold)
     val name = album.song.album.takeIf { it.isNotBlank() && it != "未知专辑" } ?: album.song.name
     val inline = mapOf("cover" to InlineTextContent(Placeholder(24.sp, 24.sp, PlaceholderVerticalAlign.TextCenter)) {
         NetCover(StreamApi.coverUrl(album.song, CoverSize.SMALL.request).ifBlank { null },
@@ -245,7 +243,7 @@ private fun ReportAlbumSentence(album: ListeningAlbum, rank: Int, report: Profil
         append(if (rank == 1) "，${report.durationPhrase}累计聆听 " else "，听了 ")
         withStyle(strong) { append(reportHours(album.durationMs)) }
         append("。")
-    }, fontSize = 20.sp, lineHeight = 34.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, inlineContent = inline)
+    }, fontSize = 20.sp, lineHeight = 34.sp, color = COUITheme.colorScheme.labelSecondaryVariant, inlineContent = inline)
 }
 
 @Composable
@@ -287,11 +285,11 @@ private fun ReportArtistSentence(period: ListeningPeriod, active: Boolean, onOpe
             }
         }
         append("，一起度过 ")
-        withStyle(SpanStyle(color = MiuixTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+        withStyle(SpanStyle(color = COUITheme.colorScheme.labelPrimary, fontWeight = FontWeight.Bold)) {
             append(if (artist.durationMs < 60_000L) "不足 1 分钟" else "${artist.durationMs / 60_000L} 分钟")
         }
         append("。")
-    }, fontSize = 20.sp, lineHeight = 34.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, inlineContent = inline)
+    }, fontSize = 20.sp, lineHeight = 34.sp, color = COUITheme.colorScheme.labelSecondaryVariant, inlineContent = inline)
 }
 
 @Composable
@@ -317,11 +315,11 @@ private fun ReportSongSentence(period: ListeningPeriod, report: ProfileReportPer
             }
         }
         append("，${report.durationPhrase}听了 ")
-        withStyle(SpanStyle(color = MiuixTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+        withStyle(SpanStyle(color = COUITheme.colorScheme.labelPrimary, fontWeight = FontWeight.Bold)) {
             append("${track.plays} 次")
         }
         append("。")
-    }, fontSize = 20.sp, lineHeight = 34.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, inlineContent = inline)
+    }, fontSize = 20.sp, lineHeight = 34.sp, color = COUITheme.colorScheme.labelSecondaryVariant, inlineContent = inline)
 }
 
 @Composable
@@ -375,11 +373,11 @@ private fun ReportLateNightSentence(period: ListeningPeriod, active: Boolean, on
             }
         }
         append("。\n${local.monthValue} 月 ${local.dayOfMonth} 日 ")
-        withStyle(SpanStyle(color = MiuixTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) {
+        withStyle(SpanStyle(color = COUITheme.colorScheme.labelPrimary, fontWeight = FontWeight.Bold)) {
             append(local.format(DateTimeFormatter.ofPattern("HH:mm")))
         }
         append("，音乐还在陪着你。")
-    }, fontSize = 20.sp, lineHeight = 34.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, inlineContent = inline)
+    }, fontSize = 20.sp, lineHeight = 34.sp, color = COUITheme.colorScheme.labelSecondaryVariant, inlineContent = inline)
 }
 
 private data class PosterTile(val album: ListeningAlbum, val column: Int, val top: Float, val bottom: Float)

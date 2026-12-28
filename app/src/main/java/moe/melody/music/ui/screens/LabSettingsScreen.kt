@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.ShizukuPermissionHelper
 import moe.melody.music.music.SuperIslandLyricBridge
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 
 @Composable
 fun LabSettingsScreen(

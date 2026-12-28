@@ -31,8 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.viewinterop.AndroidView
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.theme.COUITheme
 @Stable
 class NativeTextFieldHandle {
     internal var editText: EditText? = null
@@ -147,10 +146,10 @@ fun NativeTextField(
     onFocusChanged: ((Boolean) -> Unit)? = null,
     bare: Boolean = false,
 ) {
-    val scheme = MiuixTheme.colorScheme
-    val textColor = textStyle.color.takeIf { it != Color.Unspecified } ?: scheme.onSurface
+    val scheme = COUITheme.colorScheme
+    val textColor = textStyle.color.takeIf { it != Color.Unspecified } ?: scheme.labelPrimary
     val fieldFill = scheme.secondaryContainer
-    val hintColor = if (bare) scheme.onSurfaceVariantActions else scheme.onSecondaryContainer
+    val hintColor = if (bare) scheme.labelTertiary else scheme.labelPrimary
     val accent = scheme.primary
 
     val doneState = rememberUpdatedState(onDone)
@@ -356,7 +355,7 @@ fun DialogTextField(
         modifier = modifier.fillMaxWidth(),
         hint = hint,
         textStyle = if (textStyle.color == Color.Unspecified) {
-            textStyle.copy(color = MiuixTheme.colorScheme.onSurface)
+            textStyle.copy(color = COUITheme.colorScheme.labelPrimary)
         } else {
             textStyle
         },

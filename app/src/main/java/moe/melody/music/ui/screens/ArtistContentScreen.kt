@@ -36,8 +36,8 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.utils.artistAlbumColumns
 import moe.melody.music.ui.utils.songColumns
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 
 @Composable
 internal fun ArtistContentScreen(

@@ -58,7 +58,7 @@ import moe.melody.music.music.runCatchingCancellable
 import moe.melody.music.ui.components.ConfirmDialog
 import moe.melody.music.ui.effects.contentCrossfade
 import moe.melody.music.ui.components.RefreshIndicator
-import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
+import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import moe.melody.music.ui.basic.SearchImeBridge
 import moe.melody.music.ui.search.SearchBarBlockHeight
@@ -73,12 +73,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
-import top.yukonga.miuix.kmp.glass.GlassTabRow
-import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
-import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import moe.melody.music.ui.coui.GlassNavigationRailDefaults
+import moe.melody.music.ui.coui.GlassTabRow
+import moe.melody.music.ui.coui.GlassTabRowDefaults
+import moe.melody.music.ui.coui.GlassTopAppBarDefaults
 import java.util.concurrent.atomic.AtomicInteger
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun ColumnScope.HyperSearchScreen(
@@ -473,7 +473,7 @@ fun ColumnScope.HyperSearchScreen(
                             Box(
                                 modifier = Modifier
                                     .matchParentSize()
-                                    .background(MiuixTheme.colorScheme.surface),
+                                    .background(COUITheme.colorScheme.backgroundWithCard),
                             )
                         }
                     }

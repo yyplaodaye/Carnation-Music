@@ -1,13 +1,6 @@
 package moe.melody.music.ui
 
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.runtime.Stable
-import top.yukonga.miuix.kmp.material.GlassShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 
-@Stable
-fun GlassCapsule(): GlassShape = GlassShape(
-    CornerSize(50),
-    CornerSize(50),
-    CornerSize(50),
-    CornerSize(50),
-)
+fun GlassCapsule(): Shape = RoundedCornerShape(percent = 50)

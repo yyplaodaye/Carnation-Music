@@ -53,36 +53,33 @@ import moe.melody.music.ui.components.GlassDialog
 import moe.melody.music.ui.components.HyperSheet
 import moe.melody.music.ui.components.SheetCard
 import moe.melody.music.ui.components.SheetHeader
-import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
 import moe.melody.music.ui.components.TopBarIcon
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.player.PlayerArtwork
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.BasicComponentColors
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.BasicComponentColors
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import moe.melody.music.ui.basic.AutoFocusImeEffect
 import moe.melody.music.ui.basic.DialogTextField
-import top.yukonga.miuix.kmp.basic.rememberTooltipState
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.rememberTooltipState
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassDialogButton
-import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.BackupData
-import top.yukonga.miuix.kmp.icon.symbol.Info
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SliderPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import moe.melody.music.ui.components.GlassDialogButton
+import moe.melody.music.ui.components.GlassDialogButtonRole
+import moe.melody.music.ui.coui.GlassIconButton
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.SliderPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Info
+import io.github.suqi8.coui.kmp.icon.extended.Backup
 @Composable
 fun DataSettingsScreen(
     onBack: () -> Unit,
@@ -152,10 +149,10 @@ fun DataSettingsScreen(
                     },
                 ) {
                     TopBarIcon(
-                        symbol = MiuixIcons.Symbol.Info,
-                        contentDescription = "说明",
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
+                        imageVector = COUIIcons.Info,
+        contentDescription = "说明",
+        tint = COUITheme.colorScheme.labelPrimary
+    )
                 }
             }
             }
@@ -334,8 +331,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(cloudCacheBytes),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                fontSize = COUITheme.textStyles.bodyM.fontSize,
+                                color = COUITheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -349,8 +346,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(matchedDataBytes),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                fontSize = COUITheme.textStyles.bodyM.fontSize,
+                                color = COUITheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -364,8 +361,8 @@ fun DataSettingsScreen(
                         endActions = {
                             Text(
                                 text = formatCacheSize(cacheBytes),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                fontSize = COUITheme.textStyles.bodyM.fontSize,
+                                color = COUITheme.colorScheme.labelTertiary,
                             )
                         },
                         onClick = {
@@ -533,17 +530,17 @@ private fun BackupEntry(
     ) {
         Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Image(
-                imageVector = MiuixIcons.Symbol.BackupData.toImageVector(),
+                imageVector = COUIIcons.Backup,
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
+                colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
             )
         }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = backup.timeLabel,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -552,7 +549,7 @@ private fun BackupEntry(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = backup.name,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                color = COUITheme.colorScheme.labelSecondary,
                 fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -563,8 +560,8 @@ private fun BackupEntry(
 
 @Composable
 private fun errorTitleColors() = BasicComponentColors(
-    color = MiuixTheme.colorScheme.error,
-    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
+    color = COUITheme.colorScheme.error,
+    disabledColor = COUITheme.colorScheme.error.copy(alpha = 0.5f),
 )
 
 @Composable
@@ -589,7 +586,7 @@ private fun WebDavConfigDialog(
     val urlHandle = rememberNativeTextFieldHandle()
     val userHandle = rememberNativeTextFieldHandle()
     val passHandle = rememberNativeTextFieldHandle()
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
 
     fun hideIme() {
         urlHandle.hideIme()
@@ -605,12 +602,10 @@ private fun WebDavConfigDialog(
 
     AutoFocusImeEffect(urlHandle, show)
 
-    GlassDialog(
-        show = show,
+    GlassDialog(show = show,
         onDismissRequest = { if (!connecting) close() },
         title = "WebDAV 服务器",
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
-        material = glassSurfaceMaterial(),
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             FieldLabel(text = "服务器地址")
@@ -623,7 +618,7 @@ private fun WebDavConfigDialog(
                 hint = "https://example.com/dav",
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = 16.sp,
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                 ),
                 handle = urlHandle,
                 onDone = { close() },
@@ -639,7 +634,7 @@ private fun WebDavConfigDialog(
                 hint = "用户名由服务商指定",
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = 16.sp,
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                 ),
                 handle = userHandle,
                 onDone = { close() },
@@ -655,7 +650,7 @@ private fun WebDavConfigDialog(
                 hint = "请填写授权密码",
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = 16.sp,
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                 ),
                 handle = passHandle,
                 onDone = { close() },
@@ -677,7 +672,7 @@ private fun WebDavConfigDialog(
                     enabled = !connecting,
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("取消", style = COUITheme.textStyles.buttonL)
                 }
 
                 if (current.webdavUrl.isNotBlank()) {
@@ -752,8 +747,8 @@ private fun WebDavConfigDialog(
 private fun FieldLabel(text: String) {
     Text(
         text = text,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-        style = MiuixTheme.textStyles.footnote1,
+        color = COUITheme.colorScheme.labelSecondaryVariant,
+        style = COUITheme.textStyles.bodyS,
         modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
     )
 }

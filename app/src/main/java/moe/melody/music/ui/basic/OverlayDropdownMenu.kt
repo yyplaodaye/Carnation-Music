@@ -1,11 +1,10 @@
 package moe.melody.music.ui.basic
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.preference.WindowDropdownPreference
 
 @Composable
 fun OverlayDropdownMenu(
@@ -19,7 +18,7 @@ fun OverlayDropdownMenu(
     onExpandedChange: ((Boolean) -> Unit)? = null,
 ) {
     OverlayDropdownMenu(
-        entries = remember(entry) { listOf(entry) },
+        entries = listOf(entry),
         title = title,
         modifier = modifier,
         summary = summary,
@@ -41,19 +40,12 @@ fun OverlayDropdownMenu(
     startAction: @Composable (() -> Unit)? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
 ) {
-    val items = remember(entries) { entries.filter { it.enabled }.flatMap { it.items } }
-    val labels = remember(items) { items.map { it.text } }
-    val selectedIndex = remember(items) { items.indexOfFirst { it.selected } }
-
-    GlassDropdownPreference(
-        onSelectedIndexChange = { index -> items.getOrNull(index)?.onClick?.invoke() },
-        items = labels,
-        selectedIndex = selectedIndex,
+    WindowDropdownPreference(
+        entries = entries,
         title = title,
-        backdrop = backdrop,
         modifier = modifier,
-        enabled = enabled,
         summary = summary,
+        enabled = enabled,
         startAction = startAction,
         onExpandedChange = onExpandedChange,
     )

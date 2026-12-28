@@ -53,9 +53,9 @@ import moe.melody.music.music.MusicSettings
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.ui.basic.OverlayDropdownMenu
 import moe.melody.music.ui.components.ConfirmDialog
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.cardGlassColors
 import moe.melody.music.ui.utils.ThemeModeDark
 import moe.melody.music.ui.utils.ThemeModeKey
 import moe.melody.music.ui.utils.ThemeModeLight
@@ -63,21 +63,21 @@ import moe.melody.music.ui.utils.ThemeModeSystem
 import moe.melody.music.ui.utils.resolveDarkTheme
 import moe.melody.music.ui.utils.savedThemeMode
 import moe.melody.music.ui.utils.themePreferences
-import top.yukonga.miuix.kmp.basic.BasicComponentColors
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.squircle.squircleBorder
-import top.yukonga.miuix.kmp.squircle.squircleClip
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.BasicComponentColors
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.squircle.squircleBorder
+import io.github.suqi8.coui.kmp.squircle.squircleClip
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 @Composable
 fun PlayerSettingsScreen(
@@ -305,7 +305,7 @@ private fun ThemeModePreview(
                 .fillMaxWidth()
                 .squircleBorder(
                     width = 3.dp,
-                    color = if (isSelected) MiuixTheme.colorScheme.primary else Color.Transparent,
+                    color = if (isSelected) COUITheme.colorScheme.primary else Color.Transparent,
                     cornerRadius = 26.dp,
                 )
                 .padding(6.dp),
@@ -315,9 +315,9 @@ private fun ThemeModePreview(
         Text(
             text = if (dark) "深色模式" else "浅色模式",
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            color = if (isSelected) MiuixTheme.colorScheme.primary
-            else MiuixTheme.colorScheme.onSurfaceSecondary,
-            style = MiuixTheme.textStyles.body2,
+            color = if (isSelected) COUITheme.colorScheme.primary
+            else COUITheme.colorScheme.labelSecondary,
+            style = COUITheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
@@ -329,7 +329,7 @@ private fun ThemeModeIllustration(
     dark: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val primary = MiuixTheme.colorScheme.primary
+    val primary = COUITheme.colorScheme.primary
 
     val wide = LocalIsWideScreen.current
     Canvas(
@@ -619,8 +619,8 @@ private fun lyricDateText(millis: Long): String {
 
 @Composable
 private fun lyricErrorTitleColors() = BasicComponentColors(
-    color = MiuixTheme.colorScheme.error,
-    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
+    color = COUITheme.colorScheme.error,
+    disabledColor = COUITheme.colorScheme.error.copy(alpha = 0.5f),
 )
 
 @Composable

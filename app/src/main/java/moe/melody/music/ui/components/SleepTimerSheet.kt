@@ -37,21 +37,20 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import moe.melody.music.music.SleepTimer
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
-import top.yukonga.miuix.kmp.basic.Switch
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.glass.GlassCardDefaults
-import top.yukonga.miuix.kmp.material.GlassShape
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.NumberPickerDefaults
+import io.github.suqi8.coui.kmp.basic.Switch
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.suqi8.coui.kmp.basic.CardDefaults
 @Composable
 fun SleepTimerSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val timerState by SleepTimer.state.collectAsState()
     val active = timerState.active
 
@@ -110,8 +109,8 @@ fun SleepTimerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(cardHeight)
-                    .clip(GlassShape(GlassCardDefaults.CornerRadius))
-                    .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
+                    .clip(RoundedCornerShape(io.github.suqi8.coui.kmp.basic.CardDefaults.CornerRadius))
+                    .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
             ) {
                 Row(
                     modifier = Modifier
@@ -172,14 +171,14 @@ fun SleepTimerSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(GlassShape(GlassCardDefaults.CornerRadius))
-                    .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha))
+                    .clip(RoundedCornerShape(io.github.suqi8.coui.kmp.basic.CardDefaults.CornerRadius))
+                    .background(scheme.cardBackground.copy(alpha = SheetCardAlpha))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "延长到单首歌曲播完",
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                     fontSize = 16.sp,
                     modifier = Modifier.weight(1f),
                 )

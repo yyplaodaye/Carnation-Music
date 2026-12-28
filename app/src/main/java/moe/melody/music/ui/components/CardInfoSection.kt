@@ -19,11 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 fun CardInfoSection(
     icon: ImageVector,
@@ -45,13 +44,13 @@ fun CardInfoSection(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
-                tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                tint = COUITheme.colorScheme.labelTertiary,
             )
             Spacer(Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    color = COUITheme.colorScheme.labelSecondary,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
 
@@ -62,7 +61,7 @@ fun CardInfoSection(
                 Spacer(Modifier.height(5.dp))
                 Text(
                     text = subtitle,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 14.sp,
                 )
             }
@@ -93,10 +92,10 @@ data class CardInfoAction(
 
 @Composable
 private fun CardInfoActionText(action: CardInfoAction) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     Text(
         text = action.label,
-        color = if (action.enabled) scheme.primary else scheme.onSurfaceVariantSummary.copy(alpha = 0.5f),
+        color = if (action.enabled) scheme.primary else scheme.labelSecondaryVariant.copy(alpha = 0.5f),
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier

@@ -10,17 +10,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
-import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDialogButton
-import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.components.GlassDialogButton
+import moe.melody.music.ui.components.GlassDialogButtonRole
+import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 fun ConfirmDialog(
     show: Boolean,
@@ -42,17 +40,15 @@ fun ConfirmDialog(
 
     onDismissFinished: (() -> Unit)? = null,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val haptic = LocalHapticFeedback.current
 
-    GlassDialog(
-        show = show,
+    GlassDialog(show = show,
         onDismissRequest = onDismiss,
         backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
-        material = glassSurfaceMaterial(),
         title = title,
         summary = summary,
-        onDismissFinished = onDismissFinished,
+        onDismissFinished = onDismissFinished
     ) {
         Row(
             modifier = Modifier
@@ -73,7 +69,7 @@ fun ConfirmDialog(
                     GlassDialogButtonRole.Normal
                 },
             ) {
-                Text(cancelText, style = MiuixTheme.textStyles.button)
+                Text(cancelText, style = COUITheme.textStyles.buttonL)
             }
             if (destructive) {
                 GlassDialogButton(
@@ -84,7 +80,7 @@ fun ConfirmDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Destructive,
                 ) {
-                    Text(confirmText, style = MiuixTheme.textStyles.button)
+                    Text(confirmText, style = COUITheme.textStyles.buttonL)
                 }
             } else {
                 TextButton(

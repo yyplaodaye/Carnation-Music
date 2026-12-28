@@ -1,4 +1,4 @@
-﻿package moe.melody.music.ui.screens
+package moe.melody.music.ui.screens
 
 import android.content.Context
 import android.content.Intent
@@ -37,15 +37,15 @@ import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import moe.melody.music.ui.components.MelodyLogo
 import moe.melody.music.ui.effects.glass.AuroraBackground
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.horizontalContentPadding
-import top.yukonga.miuix.kmp.blur.BlendColorEntry
-import top.yukonga.miuix.kmp.blur.BlurBlendMode
-import top.yukonga.miuix.kmp.blur.BlurDefaults
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.textureBlur
+import io.github.suqi8.coui.kmp.blur.BlendColorEntry
+import io.github.suqi8.coui.kmp.blur.BlurBlendMode
+import io.github.suqi8.coui.kmp.blur.BlurDefaults
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
+import io.github.suqi8.coui.kmp.blur.textureBlur
 
 private fun openUrl(context: Context, url: String) {
     val _ = runCatching {

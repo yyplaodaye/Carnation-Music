@@ -2,9 +2,12 @@ package moe.melody.music.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,34 +33,29 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.GridView
+import io.github.suqi8.coui.kmp.icon.extended.Recent
+import io.github.suqi8.coui.kmp.icon.extended.Settings
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import moe.melody.music.ui.GlassCapsule
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.utils.BottomDockInset
 import moe.melody.music.ui.utils.BottomFloatingHeight
 import moe.melody.music.ui.utils.BottomFloatingWidthFraction
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassNavigationBar
-import top.yukonga.miuix.kmp.glass.GlassNavigationItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.MultiSplitScreen
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.icon.symbol.InsuranceFinance
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val BottomNavIconScale = 27f / 25f
-
 private val NavContentPadding = 8.dp
-
 private const val NavContentFadeEnd = 0.5f
-
 private const val CollapsedIconFadeStart = 0.46f
-
 private val CollapsedIconSize = 30.dp
 
 private fun String.unbreakableLabel(): String =
-    if (length <= 1) this else chunked(1).joinToString("\u2060")
+    if (length <= 1) this else chunked(1).joinToString("⁠")
 
 private fun ImageVector.scaledBottomBarIcon(): ImageVector {
     val builder = ImageVector.Builder(
@@ -129,7 +128,6 @@ private fun CollapsedTabIcon(
         stretch.snapTo(0f)
         stretch.animateTo(
             targetValue = 1f,
-
             animationSpec = spring(
                 dampingRatio = 0.72f,
                 stiffness = 324f,
@@ -193,7 +191,6 @@ internal fun HyperBottomBar(
     onExpandCollapsed: () -> Unit = {},
     hyperBackdrop: Backdrop? = null,
     widthFraction: Float = BottomFloatingWidthFraction,
-
     width: Dp? = null,
     expandedWidth: Dp? = null,
     collapse: Float = 0f,
@@ -203,8 +200,6 @@ internal fun HyperBottomBar(
     collapsed: Boolean = false,
     presence: Float = 1f,
 ) {
-    if (hyperBackdrop == null) return
-
     val advancedMaterial = LocalAdvancedMaterialEnabled.current
     val barBackdrop = if (advancedMaterial) hyperBackdrop else null
 
@@ -212,32 +207,22 @@ internal fun HyperBottomBar(
     val tabIcons = remember(melodyIcon) {
         listOf(
             melodyIcon.scaledBottomBarIcon(),
-            MiuixIcons.Symbol.MultiSplitScreen.toImageVector().scaledBottomBarIcon(),
-            MiuixIcons.Symbol.InsuranceFinance.toImageVector().scaledBottomBarIcon(),
-            MiuixIcons.Symbol.Settings.toImageVector().scaledBottomBarIcon(),
+            COUIIcons.GridView.scaledBottomBarIcon(),
+            COUIIcons.Recent.scaledBottomBarIcon(),
+            COUIIcons.Settings.scaledBottomBarIcon(),
         )
     }
-    val allItems = remember(tabIcons) {
-        listOf(
-            GlassNavigationItem(icon = tabIcons[0], label = "首页".unbreakableLabel(), contentDescription = "首页"),
-            GlassNavigationItem(icon = tabIcons[1], label = "曲库".unbreakableLabel(), contentDescription = "曲库"),
-            GlassNavigationItem(icon = tabIcons[2], label = "记录".unbreakableLabel(), contentDescription = "记录"),
-            GlassNavigationItem(icon = tabIcons[3], label = "设置".unbreakableLabel(), contentDescription = "设置"),
-        )
-    }
-    val currentIndex = selectedTab.coerceIn(allItems.indices)
+    val labels = remember { listOf("首页".unbreakableLabel(), "曲库".unbreakableLabel(), "记录".unbreakableLabel(), "设置".unbreakableLabel()) }
+    val currentIndex = selectedTab.coerceIn(labels.indices)
     val p = collapse.coerceIn(0f, 1f)
 
     val slotWidth = if (expandedWidth != null) {
-        ((expandedWidth - NavContentPadding * 2) / allItems.size).coerceAtLeast(0.dp)
+        ((expandedWidth - NavContentPadding * 2) / labels.size).coerceAtLeast(0.dp)
     } else {
         0.dp
     }
-
     val contentAlpha = (1f - p / NavContentFadeEnd).coerceIn(0f, 1f)
-    val shapeAlpha = (p / NavContentFadeEnd).coerceIn(0f, 1f)
     val iconAlpha = ((p - CollapsedIconFadeStart) / (1f - CollapsedIconFadeStart)).coerceIn(0f, 1f)
-
     val collapsing = p > 0.001f
 
     val navShift: Dp = if (width != null && expandedWidth != null && expandedWidth > 0.dp) {
@@ -247,7 +232,8 @@ internal fun HyperBottomBar(
         0.dp
     }
 
-    val collapseShadow = if (shapeAlpha > 0.002f) Modifier.floatingBarShadow() else Modifier
+    val accentColor = COUITheme.colorScheme.primaryText
+    val unselectedColor = COUITheme.colorScheme.labelSecondary
 
     Box(
         modifier = Modifier
@@ -260,91 +246,99 @@ internal fun HyperBottomBar(
             },
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            modifier = Modifier
+                .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth(widthFraction))
+                .height(BottomFloatingHeight)
+                .graphicsLayer {
+                    if (collapsing) {
+                        val presenceValue = presence.coerceIn(0f, 1f)
+                        alpha = presenceValue
+                        val s = 0.82f + 0.18f * presenceValue
+                        scaleX = s
+                        scaleY = s
+                        transformOrigin = TransformOrigin.Center
+                    }
+                }
+                .floatingBarShadow(),
+        ) {
             Box(
                 modifier = Modifier
-                    .then(
-                        if (width != null) {
-                            Modifier.width(width)
-                        } else {
-                            Modifier.fillMaxWidth(widthFraction)
-                        },
-                    )
-                    .height(BottomFloatingHeight)
-                    .graphicsLayer {
-                        if (collapsing) {
-                            val presenceValue = presence.coerceIn(0f, 1f)
-                            alpha = presenceValue
-                            val s = 0.82f + 0.18f * presenceValue
-                            scaleX = s
-                            scaleY = s
-                            transformOrigin = TransformOrigin.Center
+                    .matchParentSize()
+                    .floatingBarGlass(backdrop = barBackdrop, shape = GlassCapsule(), enabled = advancedMaterial),
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .then(if (collapsing) Modifier.clip(GlassCapsule()) else Modifier),
+            ) {
+                if (contentAlpha > 0.002f) {
+                    Row(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .then(if (expandedWidth != null) Modifier.width(expandedWidth) else Modifier.fillMaxWidth())
+                            .offset(x = navShift)
+                            .graphicsLayer { alpha = contentAlpha }
+                            .padding(horizontal = NavContentPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        labels.forEachIndexed { index, label ->
+                            val selected = index == currentIndex
+                            val tint = if (selected) accentColor else unselectedColor
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(percent = 50))
+                                    .background(if (selected) COUITheme.colorScheme.secondaryButton else Color.Transparent)
+                                    .clickable { onTabSelected(index) }
+                                    .padding(vertical = 4.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(
+                                        imageVector = tabIcons[index],
+                                        contentDescription = label,
+                                        modifier = Modifier.size(24.dp),
+                                        tint = tint,
+                                    )
+                                    Text(
+                                        text = label,
+                                        color = tint,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                        trailingAction?.let { action ->
+                            Box(modifier = Modifier.padding(start = 4.dp)) { action() }
                         }
                     }
-                    .then(collapseShadow),
-            ) {
-                if (shapeAlpha > 0.002f) {
+                }
+
+                if (iconAlpha > 0.002f) {
+                    CollapsedTabIcon(
+                        icons = tabIcons,
+                        index = currentIndex,
+                        iconAlpha = iconAlpha,
+                        tint = accentColor,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
+
+                if (contentAlpha <= 0.002f) {
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .graphicsLayer { alpha = shapeAlpha }
-                            .floatingBarGlass(
-                                backdrop = barBackdrop,
-                                shape = GlassCapsule(),
-                                enabled = advancedMaterial,
-                            )
-                            .clip(GlassCapsule()),
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onExpandCollapsed,
+                            ),
                     )
                 }
-
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .then(if (collapsing) Modifier.clip(GlassCapsule()) else Modifier),
-                ) {
-                    if (contentAlpha > 0.002f) {
-                        GlassNavigationBar(
-                            items = allItems,
-                            selectedIndex = currentIndex,
-                            onSelect = onTabSelected,
-                            backdrop = barBackdrop,
-                            modifier = Modifier
-                                .then(
-                                    if (expandedWidth != null) {
-                                        Modifier.width(expandedWidth)
-                                    } else {
-                                        Modifier.fillMaxWidth()
-                                    },
-                                )
-                                .offset(x = navShift)
-                                .graphicsLayer { alpha = contentAlpha },
-                            defaultWindowInsetsPadding = false,
-                            height = BottomFloatingHeight,
-                            trailingAction = trailingAction,
-                        )
-                    }
-
-                    if (iconAlpha > 0.002f) {
-                        CollapsedTabIcon(
-                            icons = tabIcons,
-                            index = currentIndex,
-                            iconAlpha = iconAlpha,
-                            tint = MiuixTheme.colorScheme.onSurfaceContainer,
-                            modifier = Modifier.align(Alignment.Center),
-                        )
-                    }
-
-                    if (contentAlpha <= 0.002f) {
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = onExpandCollapsed,
-                                ),
-                        )
-                    }
-                }
             }
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿package moe.melody.music.music
+package moe.melody.music.music
 
 import android.content.Context
 import android.media.AudioAttributes

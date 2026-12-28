@@ -70,9 +70,9 @@ import moe.melody.music.ui.basic.chipBounce
 import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.components.EmptyHint
 import moe.melody.music.ui.components.TopBarSlotGlassButton
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
-import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.coui.rememberSquircleShape
 import moe.melody.music.ui.components.TopBarIcon
 import moe.melody.music.ui.components.SkeletonBlock
 import moe.melody.music.ui.components.rememberSkeletonAlpha
@@ -80,16 +80,14 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.components.TrackRowTrailingAction
 import moe.melody.music.ui.utils.songColumns
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Album2
-import top.yukonga.miuix.kmp.icon.symbol.Music2
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Search
+import io.github.suqi8.coui.kmp.icon.extended.Music
+import io.github.suqi8.coui.kmp.icon.extended.Album
 internal val ArtistContentInset = MusicDetailContentInset
 private val ArtistTitleInset = MusicDetailHeadingInset
 private val ArtistSectionGap = 12.dp
@@ -205,9 +203,9 @@ fun ArtistScreen(
             trackHeroTitle = true,
             overscrollEnabled = false,
             hideWallpaper = true, activeBackdrop = detailBackdrop, listState = songListState,
-            background = { MusicDetailBackground(colors.surface, detailBackdrop) },
+            background = { MusicDetailBackground(colors.backgroundWithCard, detailBackdrop) },
             endAction = {
-                TopBarSlotGlassButton(onClick = onSearch) { TopBarIcon(MiuixIcons.Symbol.Search, "搜索艺人歌曲") }
+                TopBarSlotGlassButton(onClick = onSearch) { TopBarIcon(COUIIcons.Search, "搜索艺人歌曲") }
             },
             header = {
                 Column(Modifier.fillMaxWidth()) {
@@ -264,7 +262,7 @@ fun ArtistScreen(
                 AnimatedContent(targetState = albumLoading, label = "artistAlbums",
                     transitionSpec = { artistSectionTransition() }) { pending ->
                     if (pending) ArtistAlbumsSkeleton()
-                    else if (albums.isEmpty()) EmptyHint("暂无专辑", icon = MiuixIcons.Symbol.Album2.toImageVector())
+                    else if (albums.isEmpty()) EmptyHint("暂无专辑", icon = COUIIcons.Album)
                     else {
                         LazyRow(contentPadding = PaddingValues(horizontal = ArtistContentInset), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(albums.take(6), key = { "${it.id}\u0000${it.name}" }) { album ->
@@ -290,7 +288,7 @@ private fun ArtistFeaturedAlbumCard(
     destination: MusicContainerDestination.Album = MusicContainerDestination.Album(
         album.name, artistName, album.id, pluginId, album.mid, cover = album.cover),
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = COUITheme.colorScheme
     val shape = rememberSquircleShape(24.dp)
     Card(cornerRadius = 24.dp, insideMargin = PaddingValues(14.dp), colors = cardGlassColors(),
         modifier = Modifier.fillMaxWidth().padding(horizontal = ArtistContentInset)
@@ -302,10 +300,10 @@ private fun ArtistFeaturedAlbumCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             NetCover(album.cover.ifBlank { null }, modifier = Modifier.size(72.dp), corner = 12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(album.year.ifBlank { "专辑" }, color = colors.onSurfaceVariantSummary, fontSize = 12.sp)
-                Text(album.name, color = colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                Text(album.year.ifBlank { "专辑" }, color = colors.labelSecondaryVariant, fontSize = 12.sp)
+                Text(album.name, color = colors.labelPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (album.size > 0) Text("${album.size} 首歌曲", color = colors.onSurfaceSecondary, fontSize = 13.sp)
+                if (album.size > 0) Text("${album.size} 首歌曲", color = colors.labelSecondary, fontSize = 13.sp)
             }
         }
     }
@@ -365,7 +363,7 @@ internal fun ArtistFollowAction(
                 contentDescription = if (liked) "取消收藏艺人" else "收藏艺人",
                 modifier = Modifier.size(24.dp),
                 colorFilter = ColorFilter.tint(
-                    if (liked) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                    if (liked) COUITheme.colorScheme.primary else COUITheme.colorScheme.labelPrimary,
                 ),
             )
         }
@@ -392,7 +390,7 @@ private fun ArtistSongsPreview(
     onMore: (Song) -> Unit,
 ) {
     if (songs.isEmpty()) {
-        EmptyHint("暂无歌曲", icon = MiuixIcons.Symbol.Music2.toImageVector())
+        EmptyHint("暂无歌曲", icon = COUIIcons.Music)
         return
     }
     Column(Modifier.fillMaxWidth()) {
@@ -412,7 +410,7 @@ private fun ArtistSongsPreview(
                     contentPadding = musicDetailTrackPadding(columns),
                 )
             }
-            top.yukonga.miuix.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = ArtistContentInset))
+            io.github.suqi8.coui.kmp.basic.HorizontalDivider(modifier = Modifier.padding(horizontal = ArtistContentInset))
         }
     }
 }
@@ -421,7 +419,7 @@ private fun LazyListScope.infoContent(brief: String) {
     item(key = "artist-info-brief") {
         Text(
             text = brief,
-            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+            color = COUITheme.colorScheme.labelSecondary,
             fontSize = 14.sp,
             lineHeight = 22.sp,
             modifier = Modifier
@@ -465,8 +463,8 @@ internal fun AlbumGridCell(
         Text(
             text = album.name,
             modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.onSurface,
-            style = MiuixTheme.textStyles.body2,
+            color = COUITheme.colorScheme.labelPrimary,
+            style = COUITheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -476,8 +474,8 @@ internal fun AlbumGridCell(
             Text(
                 text = "${album.size}首",
                 modifier = Modifier.padding(top = 2.dp),
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp),
+                color = COUITheme.colorScheme.labelSecondaryVariant,
+                style = COUITheme.textStyles.bodyS.copy(fontSize = 12.sp),
                 maxLines = 1,
             )
         }

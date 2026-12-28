@@ -9,15 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.glass.GlassCard
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.icon.extended.Close
 @Composable
 internal fun CustomizeSheet(
     visible: Boolean,
@@ -39,9 +36,9 @@ internal fun CustomizeSheet(
                 modifier = Modifier.padding(start = 12.dp),
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                    imageVector = COUIIcons.Close,
                     contentDescription = "关闭",
-                    tint = MiuixTheme.colorScheme.onSurface,
+                    tint = COUITheme.colorScheme.labelPrimary,
                 )
             }
         },
@@ -53,16 +50,16 @@ internal fun CustomizeSheet(
                 modifier = Modifier.padding(end = 12.dp),
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
+                    imageVector = COUIIcons.Ok,
                     contentDescription = "确认",
-                    tint = if (confirmEnabled) MiuixTheme.colorScheme.onSurface
-                        else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
+                    tint = if (confirmEnabled) COUITheme.colorScheme.labelPrimary
+                        else COUITheme.colorScheme.disabledNeutral,
                 )
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-            GlassCard(Modifier.fillMaxWidth()) {
+            io.github.suqi8.coui.kmp.basic.Card(Modifier.fillMaxWidth()) {
                 content(padding)
             }
         }

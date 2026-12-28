@@ -44,14 +44,12 @@ import moe.melody.music.music.Song
 import moe.melody.music.music.SongComment
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.components.verticalEdgeFade
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Messages
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Messages
 private const val MAX_COMMENTS = 2000
 
 @Composable
@@ -76,7 +74,7 @@ fun CommentsSheet(
 
 @Composable
 fun CommentsContent(song: Song) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     var comments by remember { mutableStateOf<List<SongComment>>(emptyList()) }
     var page by remember { mutableIntStateOf(1) }
     var loading by remember { mutableStateOf(true) }
@@ -135,8 +133,8 @@ fun CommentsContent(song: Song) {
             Text(
                 text = "评论",
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
-                color = scheme.onSurface,
-                fontSize = MiuixTheme.textStyles.title4.fontSize,
+                color = scheme.labelPrimary,
+                fontSize = COUITheme.textStyles.headlineS.fontSize,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -146,7 +144,7 @@ fun CommentsContent(song: Song) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp)),
+                .background(scheme.cardBackground.copy(alpha = SheetCardAlpha), RoundedCornerShape(20.dp)),
         ) {
         AnimatedContent(
             targetState = state,
@@ -174,7 +172,7 @@ fun CommentsContent(song: Song) {
                     contentAlignment = Alignment.Center,
                 ) {
                     EmptyState(
-                        icon = MiuixIcons.Symbol.Messages.toImageVector(),
+                        icon = COUIIcons.Messages,
                         text = "没有评论",
                     )
                 }
@@ -200,12 +198,12 @@ fun CommentsContent(song: Song) {
                                     if (endReached) {
                                         Text(
                                             text = "没有更多评论",
-                                            color = scheme.onSurfaceVariantSummary,
-                                            style = MiuixTheme.textStyles.footnote1,
+                                            color = scheme.labelSecondaryVariant,
+                                            style = COUITheme.textStyles.bodyS,
                                         )
                                     } else {
                                         InfiniteProgressIndicator(
-                                            color = scheme.onSurfaceSecondary,
+                                            color = scheme.labelSecondary,
                                             size = 20.dp,
                                         )
                                     }
@@ -234,13 +232,13 @@ private fun commentKey(c: SongComment): String =
 
 @Composable
 private fun CommentRow(comment: SongComment) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 26.dp, vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = comment.userName,
-                color = scheme.onSurfaceVariantSummary,
-                style = MiuixTheme.textStyles.footnote1,
+                color = scheme.labelSecondaryVariant,
+                style = COUITheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -249,8 +247,8 @@ private fun CommentRow(comment: SongComment) {
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = comment.location,
-                    color = scheme.onSurfaceVariantSummary,
-                    style = MiuixTheme.textStyles.footnote1,
+                    color = scheme.labelSecondaryVariant,
+                    style = COUITheme.textStyles.bodyS,
                     maxLines = 1,
                 )
             }
@@ -258,15 +256,15 @@ private fun CommentRow(comment: SongComment) {
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = comment.dateText,
-                    color = scheme.onSurfaceVariantSummary,
-                    style = MiuixTheme.textStyles.footnote1,
+                    color = scheme.labelSecondaryVariant,
+                    style = COUITheme.textStyles.bodyS,
                 )
             }
         }
         Spacer(Modifier.height(10.dp))
         Text(
             text = comment.content,
-            color = scheme.onSurface,
+            color = scheme.labelPrimary,
             fontSize = 16.sp,
             lineHeight = 25.sp,
         )

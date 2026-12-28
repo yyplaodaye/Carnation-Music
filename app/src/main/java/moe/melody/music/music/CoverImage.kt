@@ -33,12 +33,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.melody.music.ui.utils.rememberSetting
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Album
 private class CoverDecodeLimiter {
     private val lock = Any()
     private val waiting = ArrayDeque<Request>()
@@ -330,7 +328,7 @@ fun NetCover(
     placeholder: Boolean = true,
     fallbackUrl: String? = null,
     fadeIn: Boolean = true,
-    placeholderIcon: ImageVector = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
+    placeholderIcon: ImageVector = COUIIcons.Album,
     onImageState: ((ImageBitmap?, Float) -> Unit)? = null,
     onLoadedImage: ((String?, ImageBitmap?) -> Unit)? = null,
     contentScale: ContentScale = ContentScale.Crop,
@@ -390,7 +388,7 @@ fun NetCover(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(radius))
-            .background(MiuixTheme.colorScheme.secondaryContainer),
+            .background(COUITheme.colorScheme.secondaryContainer),
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         if (placeholder) {
@@ -400,7 +398,7 @@ fun NetCover(
                 modifier = Modifier
                     .fillMaxSize(0.46f)
                     .graphicsLayer { alpha = if (visibleImage == null) 1f else 1f - coverAlpha.value },
-                tint = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f),
+                tint = COUITheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
             )
         }
         visibleImage?.let {

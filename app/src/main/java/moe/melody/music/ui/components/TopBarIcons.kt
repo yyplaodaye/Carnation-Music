@@ -28,20 +28,19 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.glass.GlassIconButton
-import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.symbol.VariableSymbol
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.LocalContentColor
+import io.github.suqi8.coui.kmp.basic.Icon
+import moe.melody.music.ui.coui.GlassIconButton
+import io.github.suqi8.coui.kmp.theme.LocalContentColor
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 object TopBarIconDefaults {
     val Size: Dp = 28.dp
     val Weight: Float = 300f
 }
 
-fun VariableSymbol.toTopBarVector(): ImageVector = toImageVector(TopBarIconDefaults.Weight)
+fun ImageVector.toTopBarVector(): ImageVector = this
+
+
 
 @Immutable
 data class TopBarSlotFx(
@@ -57,21 +56,6 @@ internal fun topBarContentColor(background: Color): Color =
 
 @Composable
 fun topBarSlotAlpha(): Float = LocalTopBarSlotFx.current.alpha
-
-@Composable
-fun TopBarIcon(
-    symbol: VariableSymbol,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    tint: Color = LocalContentColor.current,
-) {
-    Icon(
-        imageVector = symbol.toTopBarVector(),
-        contentDescription = contentDescription,
-        modifier = Modifier.size(TopBarIconDefaults.Size).topBarSlotGlyph(modifier),
-        tint = LocalTopBarContentColor.current?.copy(alpha = tint.alpha) ?: tint,
-    )
-}
 
 @Composable
 fun TopBarIcon(
@@ -104,9 +88,9 @@ fun TopBarGlassAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = if (enabled) {
-        MiuixTheme.colorScheme.onSurface
+        COUITheme.colorScheme.labelPrimary
     } else {
-        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+        COUITheme.colorScheme.disabledNeutral
     },
 ) {
     GlassIconButton(
@@ -115,31 +99,6 @@ fun TopBarGlassAction(
     ) {
         TopBarIcon(
             imageVector = imageVector,
-            contentDescription = description,
-            tint = tint,
-        )
-    }
-}
-
-@Composable
-fun TopBarGlassAction(
-    symbol: VariableSymbol,
-    description: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    tint: Color = if (enabled) {
-        MiuixTheme.colorScheme.onSurface
-    } else {
-        MiuixTheme.colorScheme.disabledOnSecondaryVariant
-    },
-) {
-    GlassIconButton(
-        onClick = { if (enabled) onClick() },
-        modifier = modifier,
-    ) {
-        TopBarIcon(
-            symbol = symbol,
             contentDescription = description,
             tint = tint,
         )
@@ -168,15 +127,10 @@ internal fun TopBarSlotGlassButton(
     ) else null
     SideEffect { appearanceState.confirm(candidate) }
     val appearance = fixedAppearance ?: appearanceState.confirmed ?: candidate
-        ?: ArtworkButtonAppearance(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
-    val material = remember(appearance) { appearance.material() }
-    GlassIconButton(
-        onClick = onClick,
+        ?: ArtworkButtonAppearance(COUITheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
+    GlassIconButton(onClick = onClick,
         inheritTopBarMaterial = false,
-        material = material,
         fill = appearance.fill,
-        stroke = GlassEdgeStrokes.forTheme(appearance.lightIcons,
-            GlassEdgeStrokes.SmallLight, GlassEdgeStrokes.SmallDark),
         modifier = modifier.then(if (fixedAppearance == null) Modifier.onGloballyPositioned { coordinates ->
             buttonCoordinates = coordinates
             bounds = contrast?.buttonBounds(coordinates) ?: Rect.Zero
@@ -186,7 +140,7 @@ internal fun TopBarSlotGlassButton(
             CompositionLocalProvider(LocalTopBarContentColor provides appearance.iconColor) {
                 content()
             }
-        },
+        }
     )
 }
 

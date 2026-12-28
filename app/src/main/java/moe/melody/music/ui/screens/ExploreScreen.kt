@@ -88,7 +88,7 @@ import moe.melody.music.R
 import moe.melody.music.music.FollowedArtist
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.Song
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -108,7 +108,7 @@ import moe.melody.music.ui.components.SongPairRow
 import moe.melody.music.ui.components.TrackRow
 import moe.melody.music.ui.components.trackRowPressFeedback
 import moe.melody.music.ui.basic.chipBounce
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.search.SearchSourceFabReserve
 import moe.melody.music.ui.basic.rememberChipBounce
 import kotlin.math.roundToInt
@@ -121,25 +121,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.IconButton
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Add
-import top.yukonga.miuix.kmp.icon.symbol.Album2
-import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.Item
-import top.yukonga.miuix.kmp.icon.symbol.Music2
-import top.yukonga.miuix.kmp.icon.symbol.Album1
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Play
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.basic.Icon
 import moe.melody.music.music.CoverSize
 import moe.melody.music.music.CoverOverrideStore
 import androidx.compose.ui.text.font.FontWeight
@@ -152,7 +140,7 @@ import moe.melody.music.music.StreamApi.SearchPlaylist
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.squircle.squircleClip
+import io.github.suqi8.coui.kmp.squircle.squircleClip
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -161,7 +149,7 @@ import moe.melody.music.music.StreamApi
 import moe.melody.music.music.SongRecommender
 import moe.melody.music.ui.utils.contentFraction
 import moe.melody.music.ui.utils.songColumns
-import top.yukonga.miuix.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -169,7 +157,7 @@ import moe.melody.music.ui.components.CardInfoAction
 import moe.melody.music.ui.components.CardInfoSection
 import moe.melody.music.ui.components.SectionArrowHeading
 import moe.melody.music.music.HomeModule
-import top.yukonga.miuix.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextButton
 import moe.melody.music.ui.components.SectionHeading
 import moe.melody.music.ui.components.SectionSpacing
 import moe.melody.music.ui.components.MusicContainerDestination
@@ -179,9 +167,19 @@ import moe.melody.music.music.ArtworkColorCache
 import moe.melody.music.music.trackKey
 import moe.melody.music.ui.theme.artworkCardFallback
 import moe.melody.music.ui.theme.artworkCardSurface
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
-import moe.melody.music.ui.effects.miuix.rememberSquircleShape
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.ListView
+import io.github.suqi8.coui.kmp.icon.extended.Play
+import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Add
+import io.github.suqi8.coui.kmp.icon.extended.Music
+import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.More
 
 internal val PlayBarTopReserve = 133.dp
 
@@ -228,7 +226,7 @@ fun ExploreScreen(
     contentEndInset: Dp = 0.dp,
     onBackgroundChanged: (Brush?) -> Unit = {},
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val history by MusicLibrary.history.collectAsState()
     val playlists by MusicLibrary.playlists.collectAsState()
     val favorites by MusicLibrary.favorites.collectAsState()
@@ -458,11 +456,11 @@ fun ExploreScreen(
             fun colorAt(index: Int): Color = recommendCovers[recommendSongs[index].trackKey]
                 ?.let { recommendColors[it] } ?: recommendFallback
             val color = lerp(colorAt(from), colorAt(to), position - from)
-            val strength = if (scheme.surface.luminance() > 0.5f) 0.48f else 0.34f
+            val strength = if (scheme.backgroundWithCard.luminance() > 0.5f) 0.48f else 0.34f
             Brush.verticalGradient(
-                0f to lerp(scheme.surface, color, strength),
-                0.6f to lerp(scheme.surface, color, strength * 0.78f),
-                1f to lerp(scheme.surface, color, strength * 0.35f),
+                0f to lerp(scheme.backgroundWithCard, color, strength),
+                0.6f to lerp(scheme.backgroundWithCard, color, strength * 0.78f),
+                1f to lerp(scheme.backgroundWithCard, color, strength * 0.35f),
             )
         }
     }
@@ -530,7 +528,7 @@ fun ExploreScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (pinContent) Modifier.cancelRefreshPush(fullHeightPx) else Modifier)
-                    .overScrollVertical(onOffsetChanged = { offset -> scrollBehavior?.state?.overscrollOffset = offset }),
+                    .overScrollVertical(),
                 contentPadding = PaddingValues(
                     start = contentStartInset,
                     end = contentEndInset,
@@ -582,7 +580,7 @@ fun ExploreScreen(
                                     colors = cardColors,
                                 ) {
                                     CardInfoSection(
-                                        icon = MiuixIcons.Symbol.Album1.toImageVector(),
+                                        icon = COUIIcons.Album,
                                         title = "还没有推荐歌曲",
                                         subtitle = if (enabledSourceKey.isBlank()) "添加音源，或播放、收藏一些歌曲后再来看看"
                                             else "暂时没有符合条件的歌曲，可以先播放、收藏歌曲或关注艺人",
@@ -858,7 +856,7 @@ internal fun SearchResults(
                 EmptyHint(
                     text = if (sourceMissing) "请先选择音源" else "没有找到相关歌手",
                     centered = true,
-                    icon = MiuixIcons.Symbol.ContactsCircle.toImageVector(),
+                    icon = COUIIcons.ContactsCircle,
                 )
             } else {
                 LazyColumn(
@@ -880,7 +878,7 @@ internal fun SearchResults(
                 EmptyHint(
                     text = if (sourceMissing) "请先选择音源" else "没有找到相关专辑",
                     centered = true,
-                    icon = MiuixIcons.Symbol.Album2.toImageVector(),
+                    icon = COUIIcons.Album,
                 )
             } else {
                 LazyColumn(
@@ -898,7 +896,7 @@ internal fun SearchResults(
                 EmptyHint(
                     text = if (sourceMissing) "请先选择音源" else "没有找到相关歌单",
                     centered = true,
-                    icon = MiuixIcons.Symbol.Item.toImageVector(),
+                    icon = COUIIcons.ListView,
                 )
             } else {
                 LazyColumn(
@@ -947,7 +945,7 @@ internal fun SongResultList(
         EmptyHint(
             text = emptyText,
             centered = true,
-            icon = MiuixIcons.Symbol.Music2.toImageVector(),
+            icon = COUIIcons.Music,
         )
     } else {
         LazyColumn(
@@ -996,7 +994,7 @@ internal fun ArtistResultRow(
     pluginId: String,
     onClick: () -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val followedArtists by MusicLibrary.followedArtists.collectAsState()
     val isFollowed = followedArtists.any { it.name == artist.name && it.pluginId == pluginId }
@@ -1020,7 +1018,7 @@ internal fun ArtistResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = artist.name,
-                color = scheme.onSurface,
+                color = scheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -1030,7 +1028,7 @@ internal fun ArtistResultRow(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = "${artist.songCount} 首歌曲",
-                    color = scheme.onSurfaceVariantSummary,
+                    color = scheme.labelSecondaryVariant,
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1056,7 +1054,7 @@ internal fun ArtistResultRow(
 
 @Composable
 internal fun AlbumResultRow(album: SearchAlbum, onClick: () -> Unit) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1077,7 +1075,7 @@ internal fun AlbumResultRow(album: SearchAlbum, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = album.name,
-                color = scheme.onSurface,
+                color = scheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -1089,7 +1087,7 @@ internal fun AlbumResultRow(album: SearchAlbum, onClick: () -> Unit) {
                     append(album.artist.ifBlank { "未知艺人" })
                     if (album.size > 0) append(" · ${album.size} 首歌曲")
                 },
-                color = scheme.onSurfaceVariantSummary,
+                color = scheme.labelSecondaryVariant,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1105,7 +1103,7 @@ internal fun PlaylistResultRow(
     onClick: () -> Unit,
     onAdd: () -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     var fallbackCover by remember(playlist.id) { mutableStateOf("") }
     LaunchedEffect(playlist.id, playlist.cover) {
         fallbackCover = if (playlist.cover.isBlank()) {
@@ -1141,7 +1139,7 @@ internal fun PlaylistResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = playlist.name,
-                color = scheme.onSurface,
+                color = scheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -1153,7 +1151,7 @@ internal fun PlaylistResultRow(
                     append(playlist.creator.ifBlank { "网易云音乐" })
                     if (playlist.trackCount > 0) append(" · ${playlist.trackCount} 首")
                 },
-                color = scheme.onSurfaceVariantSummary,
+                color = scheme.labelSecondaryVariant,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1172,10 +1170,10 @@ internal fun PlaylistResultRow(
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                imageVector = COUIIcons.Add,
                 contentDescription = "添加到歌单",
                 modifier = Modifier.size(24.dp).graphicsLayer { alpha = if (adding) 0.35f else 1f },
-                colorFilter = ColorFilter.tint(scheme.onSurface),
+                colorFilter = ColorFilter.tint(scheme.labelPrimary),
             )
         }
     }
@@ -1185,7 +1183,7 @@ internal fun PlaylistResultRow(
 private fun RecommendCardSkeleton(compact: Boolean, active: Boolean, modifier: Modifier = Modifier) {
     val alpha = rememberSkeletonAlpha(active)
     val shape = rememberSquircleShape(28.dp)
-    val background = artworkCardFallback(MiuixTheme.colorScheme.primary)
+    val background = artworkCardFallback(COUITheme.colorScheme.primary)
     Card(
         modifier = modifier.border(1.dp, RecommendCardOutline, shape)
             .semantics { contentDescription = "正在加载推荐歌曲" },
@@ -1366,7 +1364,7 @@ private fun RecommendCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Symbol.Play.toImageVector(),
+                            imageVector = COUIIcons.Play,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = Color(0xFF181819),
@@ -1390,7 +1388,7 @@ private fun RecommendCard(
                     backgroundColor = foreground.copy(alpha = 0.06f),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Symbol.More.toImageVector(),
+                        imageVector = COUIIcons.More,
                         contentDescription = "${song.name}更多操作",
                         modifier = Modifier.size(18.dp),
                         tint = foreground,
@@ -1548,11 +1546,11 @@ internal fun SearchHistorySection(
     }
     if (!present) return
 
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
 
-    val chipBg = scheme.surfaceContainerHigh
+    val chipBg = scheme.cardPressed
 
-    val headerColor = scheme.onSurface
+    val headerColor = scheme.labelPrimary
     val hPad = 16.dp
     val headerPad = 16.dp
 
@@ -1597,7 +1595,7 @@ internal fun SearchHistorySection(
             Spacer(Modifier.weight(1f))
             val clearInteraction = remember { MutableInteractionSource() }
             Icon(
-                imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
+                imageVector = COUIIcons.Delete,
                 contentDescription = "清除搜索历史",
                 tint = headerColor,
                 modifier = Modifier
@@ -1652,7 +1650,7 @@ internal fun HistoryChip(
     onLongClick: () -> Unit,
     onGone: () -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(removing) {
@@ -1692,7 +1690,7 @@ internal fun HistoryChip(
             ) {
                 Text(
                     text = keyword,
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                     fontSize = 15.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

@@ -39,15 +39,14 @@ import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.components.EmptyHint
 import moe.melody.music.ui.components.RefreshIndicator
 import moe.melody.music.ui.utils.artistAlbumColumns
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.InsuranceFinance
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Recent
 
 @Composable
 fun RankingScreen(
@@ -94,7 +93,7 @@ fun RankingScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     EmptyHint(
                         text = if (boards.failed) "榜单加载失败" else "暂无榜单",
-                        icon = MiuixIcons.Symbol.InsuranceFinance.toImageVector(),
+                        icon = COUIIcons.Recent,
                     )
                     TextButton("重试", onClick = boards::retry)
                 }
@@ -105,9 +104,7 @@ fun RankingScreen(
                 columns = GridCells.Fixed(columns),
                 modifier = Modifier
                     .fillMaxSize()
-                    .overScrollVertical(onOffsetChanged = { offset ->
-                        scrollBehavior?.state?.overscrollOffset = offset
-                    })
+                    .overScrollVertical()
                     .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier)
                     .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                 contentPadding = contentPadding,
@@ -134,7 +131,7 @@ internal fun RankingCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val coverShape = remember { RoundedCornerShape(18.dp) }
     val interactionSource = remember { MutableInteractionSource() }
     val bounce = rememberChipBounce(interactionSource)
@@ -164,7 +161,7 @@ internal fun RankingCard(
                     previewCover = cover,
                 )
                 .clip(coverShape)
-                .background(scheme.surfaceContainer),
+                .background(scheme.cardBackground),
             contentAlignment = Alignment.Center,
         ) {
             NetCover(
@@ -181,8 +178,8 @@ internal fun RankingCard(
         Text(
             text = item.name,
             modifier = Modifier.padding(horizontal = 6.dp),
-            color = scheme.onSurface,
-            style = MiuixTheme.textStyles.body2,
+            color = scheme.labelPrimary,
+            style = COUITheme.textStyles.bodyM,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

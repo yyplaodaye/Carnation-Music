@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.MusicSettings
 import moe.melody.music.music.PlaybackController
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 
 @Composable
 fun PlaybackSettingsScreen(

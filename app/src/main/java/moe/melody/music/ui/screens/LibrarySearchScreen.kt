@@ -1,4 +1,4 @@
-﻿package moe.melody.music.ui.screens
+package moe.melody.music.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -51,12 +51,11 @@ import moe.melody.music.ui.search.SearchTabRowGap
 import moe.melody.music.ui.utils.globalTabRowWidth
 import moe.melody.music.ui.utils.isTabRowWidthLimited
 import moe.melody.music.ui.utils.searchTopInsets
-import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
-import top.yukonga.miuix.kmp.glass.GlassTabRow
-import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
-import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import moe.melody.music.ui.coui.GlassNavigationRailDefaults
+import moe.melody.music.ui.coui.GlassTabRow
+import moe.melody.music.ui.coui.GlassTabRowDefaults
+import moe.melody.music.ui.coui.GlassTopAppBarDefaults
+import io.github.suqi8.coui.kmp.theme.COUITheme
 private enum class LibrarySearchStage { Idle, Results }
 
 private fun Song.matchesKeyword(keyword: String): Boolean =
@@ -191,7 +190,7 @@ fun ColumnScope.LibrarySearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .matchParentSize()
-                                        .background(MiuixTheme.colorScheme.surface),
+                                        .background(COUITheme.colorScheme.backgroundWithCard),
                                 )
                             }
                         }

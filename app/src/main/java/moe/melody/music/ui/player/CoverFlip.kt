@@ -35,12 +35,10 @@ import kotlin.math.sin
 import moe.melody.music.music.CoverLoader
 import moe.melody.music.music.CoverSize
 import moe.melody.music.music.NetCover
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Album
 private const val FlipDurationMs = 400
 private const val FlipOvershoot = 1.04f
 private const val BlurEdgeFraction = 0.08f
@@ -257,14 +255,14 @@ private fun CoverPlaceholderFace(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(corner))
-            .background(MiuixTheme.colorScheme.secondaryContainer),
+            .background(COUITheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
+            imageVector = COUIIcons.Album,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(iconFraction),
-            tint = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f),
+            tint = COUITheme.colorScheme.labelSecondary.copy(alpha = 0.6f),
         )
     }
 }

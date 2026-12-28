@@ -123,8 +123,7 @@ android {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
 
-            // Temporarily disabled during the phased COUI component migration.
-            allWarningsAsErrors.set(false)
+                    allWarningsAsErrors.set(false)
             suppressWarnings.set(false)
         }
     }
@@ -163,14 +162,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.miuix.ui)
-    implementation(libs.miuix.material)
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.squircle)
-    implementation(libs.miuix.preference)
-    implementation(libs.miuix.glass)
-    implementation(libs.miuix.icons.symbol)
-    implementation(project(":miuix-nav"))
+    implementation(project(":coui-nav"))
 
     // COUI (ColorOS 17 component kit) - target UI library for this port.
     implementation(libs.coui.ui)
@@ -207,9 +199,4 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
-}
-
-// The patched Android runtime supplies these same upstream navigation classes.
-configurations.configureEach {
-    exclude(group = "top.yukonga.miuix.kmp", module = "miuix-nav-android")
 }

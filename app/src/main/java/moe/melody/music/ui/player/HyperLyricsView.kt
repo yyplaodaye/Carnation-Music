@@ -53,7 +53,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import moe.melody.music.music.LyricLine
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.PlaybackController
-import top.yukonga.miuix.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.Text
 
 private val LyricsInnerPadding = 8.dp
 private val LyricsKeepAliveZone = 100.dp

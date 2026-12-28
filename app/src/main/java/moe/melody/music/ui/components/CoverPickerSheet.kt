@@ -47,13 +47,11 @@ import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.Song
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.screens.LibraryEmptyState
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.OverseasMusic
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Album
+import io.github.suqi8.coui.kmp.icon.extended.Close
 private val CoverPickerRowHeight = 60.dp
 private val CoverPickerLoadingHeight = 220.dp
 private val CoverPickerEmptyHeight = 120.dp
@@ -68,7 +66,7 @@ fun CoverPickerSheet(
     if (song != null) lastSong = song
     val target = lastSong ?: return
     val haptic = LocalHapticFeedback.current
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val listState = rememberLazyListState()
     var candidates by remember(target.id) { mutableStateOf<List<StreamApi.CoverCandidate>>(emptyList()) }
     var loading by remember(target.id) { mutableStateOf(true) }
@@ -90,11 +88,11 @@ fun CoverPickerSheet(
         progressiveBlur = true,
         startAction = {
             TopBarGlassAction(
-                symbol = MiuixIcons.Symbol.Close1,
-                description = "关闭",
-                onClick = onDismiss,
-                modifier = Modifier.padding(start = 12.dp),
-            )
+                imageVector = COUIIcons.Close,
+        description = "关闭",
+        onClick = onDismiss,
+        modifier = Modifier.padding(start = 12.dp)
+    )
         },
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -127,7 +125,7 @@ fun CoverPickerSheet(
                             RefreshIndicator(text = "正在搜索封面")
                         }
                         candidates.isEmpty() -> LibraryEmptyState(
-                            icon = MiuixIcons.Symbol.OverseasMusic.toImageVector(),
+                            icon = COUIIcons.Album,
                             text = "没有可选封面",
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -135,7 +133,7 @@ fun CoverPickerSheet(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(scheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
+                                .background(scheme.cardBackground.copy(alpha = SheetCardAlpha)),
                         ) {
                             LazyColumn(
                                 state = listState,
@@ -187,7 +185,7 @@ fun CoverPickerSheet(
                                         ) {
                                             Text(
                                                 text = candidate.song.name,
-                                                color = scheme.onSurface,
+                                                color = scheme.labelPrimary,
                                                 fontSize = 17.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
@@ -195,7 +193,7 @@ fun CoverPickerSheet(
                                             )
                                             Text(
                                                 text = "${candidate.song.artistText} - ${candidate.song.albumText}",
-                                                color = scheme.onSurfaceVariantSummary,
+                                                color = scheme.labelSecondaryVariant,
                                                 fontSize = 13.sp,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

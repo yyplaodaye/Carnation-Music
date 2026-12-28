@@ -23,8 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.melody.music.ui.player.AlbumPaletteExtractor
 import moe.melody.music.ui.player.ImmersiveCoverPaletteExtractor
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.theme.COUITheme
 internal data class AlbumShelfBackgroundColors(val top: Color, val bottom: Color) {
     fun wallAt(y: Float): Color = lerp(
         lerp(top, Color.Black, 0.10f),
@@ -48,7 +47,7 @@ private const val ShelfGradientStops = 65
 
 @Composable
 internal fun rememberAlbumShelfBackground(image: ImageBitmap?): AlbumShelfBackgroundColors {
-    val fallback = MiuixTheme.colorScheme.surface
+    val fallback = COUITheme.colorScheme.backgroundWithCard
     var sampled by remember { mutableStateOf(AlbumShelfBackgroundColors(fallback, fallback)) }
     LaunchedEffect(image) {
         val artwork = image ?: return@LaunchedEffect

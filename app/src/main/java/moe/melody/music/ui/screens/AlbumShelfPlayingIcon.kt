@@ -18,10 +18,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
-internal fun AlbumShelfPlayingIcon(playing: Boolean, color: Color = MiuixTheme.colorScheme.onSurface) {
+internal fun AlbumShelfPlayingIcon(playing: Boolean, color: Color = COUITheme.colorScheme.labelPrimary) {
     val phase = if (playing) rememberInfiniteTransition(label = "albumPlaying").animateFloat(
         initialValue = 0f, targetValue = (PI * 2).toFloat(),
         animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),

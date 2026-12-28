@@ -48,12 +48,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 internal enum class ListeningChartRange { DAY, WEEK, MONTH, YEAR }
 
@@ -76,12 +76,12 @@ internal fun ListeningStatisticsChart(
     promptLabel: (String) -> String,
     modifier: Modifier = Modifier,
 ) {
-    val color = MiuixTheme.colorScheme
-    val axisStyle = MiuixTheme.textStyles.footnote2
+    val color = COUITheme.colorScheme
+    val axisStyle = COUITheme.textStyles.bodyXS
     val darkSurface = color.surface.luminance() < 0.5f
     val promptNeutral = if (darkSurface) Color.White else Color.Black
-    val promptDateStyle = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium)
-    val promptValueStyle = MiuixTheme.textStyles.main.copy(fontWeight = FontWeight.Medium)
+    val promptDateStyle = COUITheme.textStyles.bodyM.copy(fontWeight = FontWeight.Medium)
+    val promptValueStyle = COUITheme.textStyles.bodyXL.copy(fontWeight = FontWeight.Medium)
     val text = rememberTextMeasurer()
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -297,7 +297,7 @@ internal fun ListeningStatisticsChart(
         fun barHeight(value: Long) = height.coerceAtLeast(0f) *
             (value.toDouble() / maxValue).toFloat() * barProgress
         val grid = if (darkSurface) Color(0x33FFFFFF) else Color(0x1A000000)
-        val axis = if (darkSurface) color.onSurfaceVariantSummary else color.onSurfaceVariantActions
+        val axis = if (darkSurface) color.labelSecondaryVariant else color.labelTertiary
         val gridStroke = 0.5.dp.toPx()
         val verticalGrid = if (darkSurface) Color(0x33FFFFFF) else Color(0x4D000000)
         for (boundary in 0..values.size) {
@@ -339,7 +339,7 @@ internal fun ListeningStatisticsChart(
             val labelX = if (rtl) left - 8.dp.toPx() - averageText.size.width else right + 8.dp.toPx()
             drawText(
                 averageText,
-                color = if (darkSurface) axis else color.onSurface,
+                color = if (darkSurface) axis else color.labelPrimary,
                 topLeft = Offset(labelX, averageY - averageText.size.height / 2f),
             )
         }
@@ -389,7 +389,7 @@ internal fun ListeningStatisticsChart(
             )
             val labelY = promptY + verticalInset
             val textX = if (rtl) promptX + promptWidth - horizontalInset else promptX + horizontalInset
-            val promptDateColor = if (darkSurface) color.onSurfaceVariantSummary
+            val promptDateColor = if (darkSurface) color.labelSecondaryVariant
             else promptNeutral.copy(alpha = 102f / 255f)
             drawText(
                 label,

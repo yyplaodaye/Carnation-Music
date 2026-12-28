@@ -3,80 +3,63 @@ package moe.melody.music.ui.screens
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardDefaults
+import io.github.suqi8.coui.kmp.basic.DropdownEntry
+import io.github.suqi8.coui.kmp.basic.DropdownItem
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import moe.melody.music.music.AudioQuality
+import moe.melody.music.music.MusicLibrary
 import moe.melody.music.music.MusicSettings
 import moe.melody.music.music.PlaybackController
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
-import androidx.compose.foundation.shape.RoundedCornerShape
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.DropdownEntry
-import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-// Legacy Miuix group container kept for settings pages that have not been migrated to COUI yet.
+/** Plain COUI Card container accepting ordinary ColumnScope rows (non-CardListGroup callers). */
 @Composable
 internal fun SettingsSection(
     title: String? = null,
     footnote: String? = null,
-    titleTrailing: (@Composable () -> Unit)? = null,
+    titleTrailing: (@Composable (() -> Unit))? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title != null) {
-            Row(
+            SmallTitle(
+                text = title,
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SmallTitle(
-                    text = title,
-                    modifier = Modifier
-                        .weight(1f)
-                        .offset(x = (-12).dp),
-                )
-                titleTrailing?.invoke()
-            }
-        }
-        Card(
-            cornerRadius = 20.dp,
-            modifier = Modifier.fillMaxWidth().cardGlass(RoundedCornerShape(20.dp)),
-            insideMargin = PaddingValues(0.dp),
-            colors = cardGlassColors(),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                content = content,
+                insideMargin = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp),
             )
+        }
+        titleTrailing?.invoke()
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            insideMargin = PaddingValues(0.dp),
+            colors = CardDefaults.defaultColors(),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), content = content)
         }
         if (footnote != null) {
             Text(
                 text = footnote,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, end = 12.dp, top = 12.dp),
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.7f),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                color = COUITheme.colorScheme.labelSecondaryVariant,
+                style = COUITheme.textStyles.bodyS,
             )
         }
     }
 }
 
-// Legacy Miuix dropdown model used by PlaybackSettingsSheet (still Miuix).
 @Composable
 internal fun qualityDropdownEntry(
     musicSettings: MusicSettings,
@@ -94,9 +77,9 @@ internal fun qualityDropdownEntry(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         if (isDownload) {
-                            moe.melody.music.music.MusicLibrary.setDownloadQuality(quality)
+                            MusicLibrary.setDownloadQuality(quality)
                         } else {
-                            moe.melody.music.music.MusicLibrary.setQuality(quality)
+                            MusicLibrary.setQuality(quality)
                             PlaybackController.reloadCurrent()
                         }
                     },

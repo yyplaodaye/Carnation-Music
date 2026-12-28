@@ -1,4 +1,4 @@
-﻿package moe.melody.music.ui.components
+package moe.melody.music.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -20,9 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
 object EmptyStateSpec {
     val IconSize = 56.dp
 
@@ -50,7 +49,7 @@ fun EmptyStateIcon(
         imageVector = icon,
         contentDescription = null,
         modifier = modifier.size(size),
-        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.disabledOnSecondaryVariant),
+        colorFilter = ColorFilter.tint(COUITheme.colorScheme.disabledNeutral),
     )
 }
 
@@ -59,7 +58,7 @@ fun EmptyStateText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier,
-        color = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = EmptyStateSpec.TextAlpha),
+        color = COUITheme.colorScheme.labelSecondary.copy(alpha = EmptyStateSpec.TextAlpha),
         fontSize = EmptyStateSpec.TextSize,
         fontWeight = EmptyStateSpec.TextWeight,
         textAlign = TextAlign.Center,

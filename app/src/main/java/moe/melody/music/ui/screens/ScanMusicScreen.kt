@@ -50,20 +50,18 @@ import moe.melody.music.music.LocalLibrary
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.ui.components.AppTooltipIconButton
 import moe.melody.music.ui.components.ConfirmDialog
-import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Folder
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SliderPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Button
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.SliderPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Folder
 @Composable
 fun ScanMusicScreen(
     onBack: () -> Unit,
@@ -162,13 +160,13 @@ fun ScanMusicScreen(
                             songs.isNotEmpty() -> "共${songs.size}首本地歌曲"
                             else -> "还没有扫描过本地音乐"
                         },
-                        color = MiuixTheme.colorScheme.onSurface,
+                        color = COUITheme.colorScheme.labelPrimary,
                         fontSize = 16.sp,
                     )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = scanSummary(songs.size, lastScanAt),
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            color = COUITheme.colorScheme.labelSecondaryVariant,
                             fontSize = 13.sp,
                         )
                         Spacer(Modifier.height(14.dp))
@@ -290,10 +288,10 @@ private fun ScanFolderRow(
         startAction = {
             Box(modifier = Modifier.padding(end = 8.dp)) {
                 Image(
-                    imageVector = MiuixIcons.Symbol.Folder.toImageVector(),
+                    imageVector = COUIIcons.Folder,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
+                    colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
                 )
             }
         },
@@ -302,7 +300,7 @@ private fun ScanFolderRow(
             Text(
                 text = name,
                 modifier = Modifier.weight(1f),
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -312,7 +310,7 @@ private fun ScanFolderRow(
         }
         Text(
             text = path,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            color = COUITheme.colorScheme.labelSecondaryVariant,
             fontSize = 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

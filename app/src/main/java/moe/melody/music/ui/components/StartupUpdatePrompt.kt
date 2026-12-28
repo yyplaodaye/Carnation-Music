@@ -26,16 +26,14 @@ import moe.melody.music.music.UpdateChecker
 import moe.melody.music.music.UpdateDownload
 import moe.melody.music.music.UpdateInfo
 import moe.melody.music.ui.viewmodels.StartupUpdateViewModel
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDialogButton
-import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.components.GlassDialogButton
+import moe.melody.music.ui.components.GlassDialogButtonRole
+import io.github.suqi8.coui.kmp.theme.COUITheme
 @Composable
 internal fun StartupUpdatePrompt(
     backdrop: Backdrop,
@@ -71,16 +69,14 @@ internal fun StartupUpdatePrompt(
 
     val info = state.info
     val sizeText = info?.apkSizeBytes?.takeIf { it > 0 }?.let { " · %.1f MB".format(it / (1024f * 1024f)) }.orEmpty()
-    GlassDialog(
-        show = state.visible && canShow && lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
+    GlassDialog(show = state.visible && canShow && lifecycleState.isAtLeast(Lifecycle.State.RESUMED),
         title = "发现新版本",
         summary = info?.let {
             if (UpdateChecker.isFlowTest()) "Melody ${it.version}$sizeText\n测试更新流程：下载真实安装包，完成后不会自动安装。"
             else "Melody ${it.version}$sizeText\n现在下载并更新应用？"
         },
         onDismissRequest = model::dismiss,
-        backdrop = backdrop.takeIf { LocalAdvancedMaterialEnabled.current },
-        material = glassSurfaceMaterial(),
+        backdrop = backdrop.takeIf { LocalAdvancedMaterialEnabled.current }
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -97,7 +93,7 @@ internal fun StartupUpdatePrompt(
                     onClick = model::dismiss,
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
-                ) { Text("稍后", style = MiuixTheme.textStyles.button) }
+                ) { Text("稍后", style = COUITheme.textStyles.buttonL) }
                 GlassDialogButton(
                     onClick = {
                         UpdateChecker.setStartupPromptEnabled(context, false)
@@ -105,7 +101,7 @@ internal fun StartupUpdatePrompt(
                     },
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
-                ) { Text("永不提示", style = MiuixTheme.textStyles.button) }
+                ) { Text("永不提示", style = COUITheme.textStyles.buttonL) }
             }
         }
     }

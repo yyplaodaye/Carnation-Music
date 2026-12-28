@@ -18,12 +18,12 @@ import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import moe.melody.music.ui.utils.isAppDarkTheme
-import top.yukonga.miuix.kmp.material.RuntimeShader
-import top.yukonga.miuix.kmp.material.asBrush
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.shader.RuntimeShader
+import io.github.suqi8.coui.kmp.shader.asBrush
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 private const val AURORA_FRAG = """
     uniform vec2 uResolution;
@@ -111,7 +111,7 @@ fun AuroraBackground(
     cardStyle: Boolean = false,
     baseColor: Color? = null,
 ) {
-    val surface = MiuixTheme.colorScheme.surface
+    val surface = COUITheme.colorScheme.backgroundWithCard
     val darkTarget = if (isAppDarkTheme()) 1f else 0f
     val mix by animateFloatAsState(
         targetValue = darkTarget,

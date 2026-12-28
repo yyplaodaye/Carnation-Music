@@ -96,8 +96,7 @@ import moe.melody.music.music.SavedAlbum
 import moe.melody.music.music.StreamApi
 import moe.melody.music.ui.components.MusicContainerDestination
 import moe.melody.music.ui.components.musicContainerSource
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.theme.COUITheme
 // CoverFlowMotion: mass 1, stiffness 225, damping 30; 400 ms easeOutSine.
 private val ClassipodSnap = spring<Float>(dampingRatio = 1f, stiffness = 225f)
 private val ClassipodPageMotion = tween<Float>(400, easing = Easing {
@@ -476,7 +475,7 @@ private fun rememberClassipodArtwork(cover: String?, active: Boolean): ImageBitm
 
 @Composable
 private fun ClassipodReflection(artwork: ImageBitmap?, height: Dp, corner: Dp, modifier: Modifier = Modifier) {
-    val dark = MiuixTheme.colorScheme.onSurface.luminance() > 0.5f
+    val dark = COUITheme.colorScheme.labelPrimary.luminance() > 0.5f
     val artworkAlpha by animateFloatAsState(if (artwork == null) 0f else 1f,
         animationSpec = tween(300, easing = CubicBezierEasing(0.42f, 0f, 1f, 1f)),
         label = "classipodReflectionArtwork")

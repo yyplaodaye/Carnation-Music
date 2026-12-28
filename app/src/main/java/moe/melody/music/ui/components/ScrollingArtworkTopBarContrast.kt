@@ -11,9 +11,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import kotlin.math.min
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 internal data class ArtworkTopBarSampleLayout(
     val statusBarHeight: Float,
@@ -75,7 +75,7 @@ internal fun rememberScrollingArtworkTopBarAppearance(
     bandStrength: () -> Float,
     advancedMaterial: Boolean,
 ): ArtworkButtonAppearance {
-    val fallback = ArtworkButtonAppearance(MiuixTheme.colorScheme.surface.luminance() <= 0.179f)
+    val fallback = ArtworkButtonAppearance(COUITheme.colorScheme.backgroundWithCard.luminance() <= 0.179f)
     val state = remember(contrast, contrast.sourceKey) {
         ScrollingArtworkTopBarAppearanceState(fallback)
     }

@@ -129,8 +129,6 @@ import moe.melody.music.music.ListenMoeController
 import moe.melody.music.music.LyricLine
 import moe.melody.music.music.MusicLibrary
 import moe.melody.music.ui.utils.WindowFocusState
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
 import moe.melody.music.music.MusicSettings
 import moe.melody.music.music.PlaybackController
 import moe.melody.music.music.PlayMode
@@ -141,7 +139,7 @@ import moe.melody.music.ui.components.CoverPickerSheet
 import moe.melody.music.ui.components.HyperSheet
 import moe.melody.music.ui.components.LyricPickerSheet
 import moe.melody.music.ui.components.SheetCardAlpha
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
 import moe.melody.music.ui.screens.LyricsFontRows
 import moe.melody.music.ui.screens.LyricsHighlightRows
 import moe.melody.music.ui.screens.LyricsPositionRows
@@ -159,19 +157,18 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Audio
-import top.yukonga.miuix.kmp.icon.symbol.EditSubtitle
-import top.yukonga.miuix.kmp.icon.symbol.Forward
-import top.yukonga.miuix.kmp.icon.symbol.More
-import top.yukonga.miuix.kmp.icon.symbol.Playlist
-import top.yukonga.miuix.kmp.icon.symbol.Translate
-import top.yukonga.miuix.kmp.symbol.SymbolWeights
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import moe.melody.music.ui.coui.PagerNavigationSpringSpec
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.VolumeUp
+import io.github.suqi8.coui.kmp.icon.extended.Favorites
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import io.github.suqi8.coui.kmp.icon.extended.Translate
+import io.github.suqi8.coui.kmp.icon.extended.FavoritesFill
+import io.github.suqi8.coui.kmp.icon.extended.Forward
+import io.github.suqi8.coui.kmp.icon.extended.More
 
 internal object PlayerPagePalette {
     val primary: Color = Color.White
@@ -672,7 +669,7 @@ private fun LyricsSheetCard(content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = SheetCardAlpha)),
+            .background(COUITheme.colorScheme.cardBackground.copy(alpha = SheetCardAlpha)),
     ) {
         content()
     }
@@ -1297,7 +1294,7 @@ private fun ImmersiveLyricsHeader(
             Text(
                 text = track.artist,
                 color = Color.White.copy(alpha = 0.66f),
-                style = MiuixTheme.textStyles.footnote1,
+                style = COUITheme.textStyles.bodyS,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
@@ -1886,12 +1883,12 @@ private fun PlayerTransport(
                     Text(
                         text = formatDuration(if (radioMode) radioPosition else state.positionMs),
                         color = PageTextSecondary,
-                        style = MiuixTheme.textStyles.footnote1,
+                        style = COUITheme.textStyles.bodyS,
                     )
                     Text(
                         text = formatDuration(progressDurationMs),
                         color = PageTextSecondary,
-                        style = MiuixTheme.textStyles.footnote1,
+                        style = COUITheme.textStyles.bodyS,
                     )
                 }
 
@@ -2008,9 +2005,9 @@ private fun PlayerTransport(
                                     ) { liked ->
                                         Image(
                                             imageVector = if (liked) {
-                                                MiuixIcons.Symbol.FavoritesFill.toImageVector(SymbolWeights.Demibold)
+                                                COUIIcons.FavoritesFill
                                             } else {
-                                                MiuixIcons.Symbol.Favorites.toImageVector(SymbolWeights.Demibold)
+                                                COUIIcons.Favorites
                                             },
                                             contentDescription = if (liked) "取消收藏" else "加入收藏",
                                             modifier = Modifier.size(fnIcon),
@@ -2030,7 +2027,7 @@ private fun PlayerTransport(
                             )
                             if (playingSong != null) {
                                 PageIconButton(
-                                    imageVector = MiuixIcons.Symbol.Audio.toImageVector(SymbolWeights.Demibold),
+                                    imageVector = COUIIcons.VolumeUp,
                                     description = "播放设置",
                                     iconSize = 24.dp,
                                     tint = ControlTintDim,
@@ -2045,7 +2042,7 @@ private fun PlayerTransport(
                                 Spacer(Modifier.size(fnBox))
                             }
                             PageIconButton(
-                                imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
+                                imageVector = COUIIcons.Playlist,
                                 description = "播放列表",
                                 iconSize = 24.dp,
                                 tint = ControlTintDim,
@@ -2057,7 +2054,7 @@ private fun PlayerTransport(
                                 },
                             )
                             PageIconButton(
-                                imageVector = MiuixIcons.Symbol.More.toImageVector(SymbolWeights.Demibold),
+                                imageVector = COUIIcons.More,
                                 description = "更多",
                                 iconSize = 22.dp,
                                 tint = ControlTintDim,
@@ -2090,7 +2087,7 @@ private fun RadioActionsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PageIconButton(
-            imageVector = MiuixIcons.Symbol.Playlist.toImageVector(SymbolWeights.Demibold),
+            imageVector = COUIIcons.Playlist,
             description = "播放队列",
             iconSize = 22.dp,
             tint = ControlTintDim,
@@ -2102,7 +2099,7 @@ private fun RadioActionsRow(
         )
         Spacer(Modifier.width(14.dp))
         PageIconButton(
-            imageVector = MiuixIcons.Symbol.Forward.toImageVector(SymbolWeights.Demibold),
+            imageVector = COUIIcons.Forward,
             description = "从音源中搜索对应歌曲",
             iconSize = 22.dp,
             tint = if (fetching) ControlTintDim.copy(alpha = 0.35f) else ControlTintDim,
@@ -2161,7 +2158,7 @@ private fun PlayerTitle(
     val density = LocalDensity.current
     val titleFontSize = with(density) { (23.sp.toPx() - 2f).toSp() } * textScale
     val artistFontSize = with(density) {
-        val base = MiuixTheme.textStyles.footnote1.fontSize
+        val base = COUITheme.textStyles.bodyS.fontSize
         if (base == TextUnit.Unspecified) 13.sp else (base.toPx() + 2f).toSp()
     } * textScale
 
@@ -2259,7 +2256,7 @@ private fun PlayerTitle(
                         Text(
                             text = target.artist,
                             color = PageTextSecondary,
-                            style = MiuixTheme.textStyles.footnote1,
+                            style = COUITheme.textStyles.bodyS,
                             fontSize = artistFontSize,
                             textAlign = TextAlign.Start,
                             maxLines = 1,
@@ -2417,7 +2414,7 @@ private fun LyricsActionsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PageIconButton(
-            imageVector = MiuixIcons.Symbol.EditSubtitle.toImageVector(SymbolWeights.Demibold),
+            imageVector = COUIIcons.Translate,
             description = "歌词设置",
             iconSize = 26.dp,
             tint = ControlTintDim,
@@ -2437,7 +2434,7 @@ private fun LyricsActionsRow(
                     label = "lyricsTranslationFeedback",
                 ) { translationOn ->
                     Image(
-                        imageVector = MiuixIcons.Symbol.Translate.toImageVector(SymbolWeights.Demibold),
+                        imageVector = COUIIcons.Translate,
                         contentDescription = "歌词翻译",
                         modifier = Modifier.size(26.dp),
                         colorFilter = ColorFilter.tint(

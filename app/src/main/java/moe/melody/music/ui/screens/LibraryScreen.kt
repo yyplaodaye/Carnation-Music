@@ -71,29 +71,28 @@ import moe.melody.music.ui.utils.IndexedSongs
 import moe.melody.music.ui.utils.LibrarySortKey
 import moe.melody.music.ui.utils.hasAlphabetSections
 import moe.melody.music.ui.utils.songColumns
-import moe.melody.music.ui.effects.miuix.cardGlass
-import moe.melody.music.ui.effects.miuix.cardGlassColors
-import moe.melody.music.ui.effects.miuix.rememberPopupBackdrop
-import moe.melody.music.ui.effects.miuix.rememberSquircleShape
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardColors
-import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.PullToRefresh
-import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.AddCircle
-import top.yukonga.miuix.kmp.icon.symbol.CloudFill
-import top.yukonga.miuix.kmp.icon.symbol.Delete
-import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
-import top.yukonga.miuix.kmp.icon.symbol.FolderFill
-import top.yukonga.miuix.kmp.icon.symbol.Hide
-import top.yukonga.miuix.kmp.icon.symbol.Playlist
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.overScrollVertical
-import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import moe.melody.music.ui.effects.coui.cardGlass
+import moe.melody.music.ui.effects.coui.cardGlassColors
+import moe.melody.music.ui.effects.coui.rememberPopupBackdrop
+import moe.melody.music.ui.effects.coui.rememberSquircleShape
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardColors
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Playlist
+import io.github.suqi8.coui.kmp.icon.extended.AddCircle
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.FileDownloads
+import io.github.suqi8.coui.kmp.icon.extended.FolderFill
+import io.github.suqi8.coui.kmp.icon.extended.Hide
+import io.github.suqi8.coui.kmp.icon.extended.CloudFill
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 
 private val LibraryBottomGap = 12.dp
 
@@ -176,7 +175,7 @@ fun LibraryScreen(
     scrollBehavior: ScrollBehavior? = null,
 ) {
     val context = LocalContext.current
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val haptic = LocalHapticFeedback.current
 
     var tab by remember { mutableIntStateOf(selectedTab) }
@@ -308,14 +307,14 @@ fun LibraryScreen(
                     add(
                         SelectionAction(
                             label = "添加到",
-                            icon = MiuixIcons.Symbol.AddCircle.toImageVector(),
+                            icon = COUIIcons.AddCircle,
                             enabled = hasPicked,
                         ) { onBatchAddToPlaylist(picked) },
                     )
                     add(
                         SelectionAction(
                             label = "加入队列",
-                            icon = MiuixIcons.Symbol.Playlist.toImageVector(),
+                            icon = COUIIcons.Playlist,
                             enabled = hasPicked,
                         ) {
                             onBatchAddToQueue(picked)
@@ -327,7 +326,7 @@ fun LibraryScreen(
                         add(
                             SelectionAction(
                                 label = "隐藏",
-                                icon = MiuixIcons.Symbol.Hide.toImageVector(),
+                                icon = COUIIcons.Hide,
                                 enabled = hasPicked,
                             ) { confirmHideSongs = true },
                         )
@@ -335,7 +334,7 @@ fun LibraryScreen(
                     add(
                         SelectionAction(
                             label = "删除",
-                            icon = MiuixIcons.Symbol.Delete.toImageVector(),
+                            icon = COUIIcons.Delete,
                             tint = scheme.error,
                             enabled = hasPicked,
                         ) { confirmDelete = true },
@@ -398,7 +397,7 @@ fun LibraryScreen(
         backdrop = rememberPopupBackdrop(),
     )
 
-    val ownScrollBehavior = MiuixScrollBehavior()
+    val ownScrollBehavior = COUIScrollBehavior()
     val resolvedScrollBehavior = scrollBehavior ?: ownScrollBehavior
 
     val pageFade = rememberContentFade(emptyList<Song>())
@@ -510,9 +509,7 @@ fun LibraryScreen(
                             state = pageListState,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .overScrollVertical(onOffsetChanged = { offset ->
-                                    resolvedScrollBehavior.state.overscrollOffset = offset
-                                })
+                                .overScrollVertical()
                                 .nestedScroll(resolvedScrollBehavior.nestedScrollConnection)
                                 .scrollEndHaptic(hapticFeedbackType = HapticFeedbackType.TextHandleMove),
                             contentPadding = PaddingValues(
@@ -609,9 +606,9 @@ fun LibraryScreen(
                     ) {
                         LibraryEmptyState(
                             icon = when (page) {
-                                0 -> MiuixIcons.Symbol.FileDownloads.toImageVector()
-                                1 -> MiuixIcons.Symbol.CloudFill.toImageVector()
-                                else -> MiuixIcons.Symbol.FolderFill.toImageVector()
+                                0 -> COUIIcons.FileDownloads
+                                1 -> COUIIcons.CloudFill
+                                else -> COUIIcons.FolderFill
                             },
                             text = when (page) {
                                 0 -> "没有本地歌曲"
@@ -716,13 +713,13 @@ private fun LazyListScope.folderPage(
                 startAction = {
                     Image(
                         imageVector = when {
-                            entry.isCloud -> MiuixIcons.Symbol.CloudFill.toImageVector()
-                            entry.isDownload -> MiuixIcons.Symbol.FileDownloads.toImageVector()
-                            else -> MiuixIcons.Symbol.FolderFill.toImageVector()
+                            entry.isCloud -> COUIIcons.CloudFill
+                            entry.isDownload -> COUIIcons.FileDownloads
+                            else -> COUIIcons.FolderFill
                         },
                         contentDescription = null,
                         modifier = Modifier.padding(end = 10.dp).size(24.dp),
-                        colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurface),
+                        colorFilter = ColorFilter.tint(COUITheme.colorScheme.labelPrimary),
                     )
                 },
             )

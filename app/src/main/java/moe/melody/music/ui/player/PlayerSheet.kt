@@ -1,4 +1,4 @@
-﻿package moe.melody.music.ui.player
+package moe.melody.music.ui.player
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 

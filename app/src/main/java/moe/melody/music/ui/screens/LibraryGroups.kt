@@ -34,12 +34,10 @@ import moe.melody.music.ui.basic.rememberChipBounce
 import moe.melody.music.ui.components.MusicContainerDestination
 import moe.melody.music.ui.components.musicContainerSource
 import moe.melody.music.ui.utils.LibrarySortKey
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.ContactsCircle
 internal fun List<LibraryAlbum>.sortedLibraryAlbums(key: LibrarySortKey, descending: Boolean): List<LibraryAlbum> {
     val collator = Collator.getInstance(Locale.CHINA)
     val comparator: Comparator<LibraryAlbum> = when (key) {
@@ -82,7 +80,7 @@ internal fun LibraryAlbumGridCell(album: LibraryAlbum, onClick: () -> Unit, modi
             ),
         )
         Text(album.name, modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            color = MiuixTheme.colorScheme.onSurface, fontSize = 17.sp, lineHeight = 22.sp,
+            color = COUITheme.colorScheme.labelPrimary, fontSize = 17.sp, lineHeight = 22.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -100,11 +98,11 @@ internal fun LibraryArtistRow(artist: LibraryArtist, onClick: () -> Unit) {
             .musicContainerSource(MusicContainerDestination.Artist(artist.name, librarySongs = artist.songs,
                 avatar = avatar.orEmpty()), sourceKey = "library-artist:${artist.name}",
                 cornerRadius = 30.dp, shape = CircleShape, previewCover = avatar), corner = 30.dp,
-            contentDescription = artist.name, placeholderIcon = MiuixIcons.Symbol.ContactsCircle.toImageVector())
+            contentDescription = artist.name, placeholderIcon = COUIIcons.ContactsCircle)
         Column(modifier = Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(artist.name, color = MiuixTheme.colorScheme.onSurface, fontSize = 17.sp,
+            Text(artist.name, color = COUITheme.colorScheme.labelPrimary, fontSize = 17.sp,
                 fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${artist.songs.size} 首歌曲", color = MiuixTheme.colorScheme.onSurfaceSecondary, fontSize = 13.sp)
+            Text("${artist.songs.size} 首歌曲", color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
         }
     }
 }

@@ -51,16 +51,14 @@ import moe.melody.music.music.LyricoRuntime
 import moe.melody.music.music.LyricResult
 import moe.melody.music.music.Song
 import moe.melody.music.ui.effects.ContentFadeMillis
-import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
-import top.yukonga.miuix.kmp.icon.symbol.NotesFill
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.coui.GlassScrollableTabRow
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.NotesFill
+import io.github.suqi8.coui.kmp.icon.extended.Close
 private val PickerRowStart = 20.dp
 private val PickerRowEnd = 16.dp
 private val PickerRowVertical = 10.dp
@@ -130,7 +128,7 @@ fun LyricPickerSheet(
         title = "选择歌词",
         startAction = {
             TopBarGlassAction(
-                imageVector = MiuixIcons.Symbol.Close1.toTopBarVector(),
+                imageVector = COUIIcons.Close.toTopBarVector(),
                 description = "关闭",
                 onClick = onDismiss,
                 modifier = Modifier.padding(start = 12.dp),
@@ -163,7 +161,7 @@ fun LyricPickerSheet(
             if (plugin == null) {
                 EmptyHint(
                     text = "未导入歌词插件，请在设置中导入",
-                    icon = MiuixIcons.Symbol.NotesFill.toImageVector(),
+                    icon = COUIIcons.NotesFill,
                     centered = true,
                     modifier = Modifier.fillMaxWidth().height(boxHeight),
                 )
@@ -250,7 +248,7 @@ private fun LyricPluginPage(
             items.isEmpty() -> PickerFade(reveal) {
                 EmptyHint(
                     text = "无搜索结果",
-                    icon = MiuixIcons.Symbol.NotesFill.toImageVector(),
+                    icon = COUIIcons.NotesFill,
                     centered = true,
                     modifier = Modifier.fillMaxWidth().height(boxHeight),
                 )
@@ -313,7 +311,7 @@ private fun PickerRow(
     candidate: LyricoCandidate,
     onClick: () -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     BasicComponent(
         modifier = Modifier.fillMaxWidth(),
         insideMargin = PaddingValues(
@@ -327,7 +325,7 @@ private fun PickerRow(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = candidate.title,
-                color = scheme.onSurface,
+                color = scheme.labelPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -336,7 +334,7 @@ private fun PickerRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = candidate.subtitle,
-                color = scheme.onSurfaceVariantSummary,
+                color = scheme.labelSecondaryVariant,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

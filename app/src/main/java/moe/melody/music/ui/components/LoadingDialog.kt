@@ -3,6 +3,7 @@ package moe.melody.music.ui.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,26 +16,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.window.WindowDialog
 
 @Composable
 fun LoadingDialog(show: Boolean, text: String) {
     var label by remember { mutableStateOf(text) }
     if (text.isNotBlank() && text != label) label = text
 
-    OverlayDialog(
+    WindowDialog(
         show = show,
-        backgroundColor = MiuixTheme.colorScheme.surface,
-
+        backgroundColor = COUITheme.colorScheme.backgroundWithCard,
         enableWindowDim = true,
         onDismissRequest = {},
-        renderInRootScaffold = true,
-
         insideMargin = DpSize(22.dp, 18.dp),
-
         cornerRadius = 29.dp,
         content = {
             Row(
@@ -42,15 +39,15 @@ fun LoadingDialog(show: Boolean, text: String) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 InfiniteProgressIndicator(
-                    color = MiuixTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(23.dp),
+                    color = COUITheme.colorScheme.primary,
                     size = 23.dp,
                     strokeWidth = 2.3.dp,
-                    orbitingDotSize = 2.3.dp,
                 )
                 Spacer(Modifier.width(18.dp))
                 Text(
                     text = label,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                 )

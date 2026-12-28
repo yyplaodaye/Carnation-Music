@@ -1,4 +1,4 @@
-﻿package moe.melody.music.ui.components
+package moe.melody.music.ui.components
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -24,27 +24,24 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moe.melody.music.ui.effects.miuix.glassSurfaceMaterial
-import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import moe.melody.music.ui.effects.coui.LocalAdvancedMaterialEnabled
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import moe.melody.music.ui.basic.AutoFocusImeEffect
 import moe.melody.music.ui.basic.DialogTextField
 import moe.melody.music.ui.basic.rememberNativeTextFieldHandle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDialogButton
-import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassPopupAnchor
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.glass.GlassTransformPopup
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Edit
-import top.yukonga.miuix.kmp.icon.symbol.Install
-import top.yukonga.miuix.kmp.icon.symbol.Link
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.PopupLayout
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import moe.melody.music.ui.components.GlassDialogButton
+import moe.melody.music.ui.components.GlassDialogButtonRole
+import moe.melody.music.ui.coui.GlassPopupAnchor
+import moe.melody.music.ui.coui.GlassPopupItem
+import moe.melody.music.ui.coui.GlassTransformPopup
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Import
+import io.github.suqi8.coui.kmp.icon.extended.Edit
+import io.github.suqi8.coui.kmp.icon.extended.Link
 
 @Composable
 internal fun PlaylistAddMenuPopup(
@@ -57,90 +54,39 @@ internal fun PlaylistAddMenuPopup(
     onImportJson: () -> Unit,
     onCreate: () -> Unit,
 ) {
-    val mounted = rememberPopupMounted(expanded)
-    if (!mounted.value) return
-
-    val advanced = LocalAdvancedMaterialEnabled.current
-
-    PopupLayout(
-        visible = mounted,
-        enableWindowDim = false,
-        enableBackHandler = false,
-        enterTransition = EnterTransition.None,
-        exitTransition = ExitTransition.None,
-        renderInRootScaffold = true,
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            PlaylistAddTransformContent(
-                expanded = expanded,
-                anchor = anchor,
-                anchorContent = anchorContent,
-                backdrop = backdrop?.takeIf { advanced },
-                onDismiss = onDismiss,
-                onImportLink = onImportLink,
-                onImportJson = onImportJson,
-                onCreate = onCreate,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BoxScope.PlaylistAddTransformContent(
-    expanded: Boolean,
-    anchor: GlassPopupAnchor,
-    anchorContent: @Composable () -> Unit,
-    backdrop: Backdrop?,
-    onDismiss: () -> Unit,
-    onImportLink: () -> Unit,
-    onImportJson: () -> Unit,
-    onCreate: () -> Unit,
-) {
-    val haptic = LocalHapticFeedback.current
-    val show = remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        show.value = true
-    }
-    LaunchedEffect(expanded) {
-        if (!expanded) show.value = false
-    }
-
-    GlassTransformPopup(
-        show = show.value,
-        onDismissRequest = onDismiss,
-        anchor = anchor,
-        backdrop = backdrop,
-        anchorContent = anchorContent,
-    ) {
-        GlassPopupItem(
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    moe.melody.music.ui.coui.CouiAnchorMenuPopup(anchor = anchor, show = expanded, onDismiss = onDismiss) {
+        moe.melody.music.ui.coui.GlassPopupItem(
             text = "链接导入",
-            icon = MiuixIcons.Symbol.Link.toImageVector(),
+            icon = io.github.suqi8.coui.kmp.icon.COUIIcons.Link,
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
                 onDismiss()
                 onImportLink()
             },
         )
-        GlassPopupItem(
+        moe.melody.music.ui.coui.GlassPopupItem(
             text = "JSON 导入",
-            icon = MiuixIcons.Symbol.Install.toImageVector(),
+            icon = io.github.suqi8.coui.kmp.icon.COUIIcons.Import,
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
                 onDismiss()
                 onImportJson()
             },
         )
-        GlassPopupItem(
+        moe.melody.music.ui.coui.GlassPopupItem(
             text = "手动创建",
-            icon = MiuixIcons.Symbol.Edit.toImageVector(),
+            icon = io.github.suqi8.coui.kmp.icon.COUIIcons.Edit,
             onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.Confirm)
                 onDismiss()
                 onCreate()
             },
         )
     }
 }
+
+
 
 @Composable
 internal fun PlaylistLinkImportDialog(
@@ -151,7 +97,7 @@ internal fun PlaylistLinkImportDialog(
     onDismiss: () -> Unit,
     onImport: (String) -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = COUITheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -179,12 +125,10 @@ internal fun PlaylistLinkImportDialog(
         onDismiss()
     }
 
-    GlassDialog(
-        title = "链接导入",
+    GlassDialog(title = "链接导入",
         show = show,
         onDismissRequest = { if (!busy) dismiss() },
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
-        material = glassSurfaceMaterial(),
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             DialogTextField(
@@ -193,7 +137,7 @@ internal fun PlaylistLinkImportDialog(
                 hint = "粘贴歌单链接…",
                 textStyle = TextStyle(
                     fontSize = 16.sp,
-                    color = scheme.onSurface,
+                    color = scheme.labelPrimary,
                 ),
                 handle = fieldHandle,
             )
@@ -213,7 +157,7 @@ internal fun PlaylistLinkImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+                    Text("取消", style = COUITheme.textStyles.buttonL)
                 }
                 TextButton(
                     text = if (busy) "导入中…" else "导入",
@@ -242,12 +186,10 @@ internal fun PlaylistJsonImportDialog(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    GlassDialog(
-        title = "JSON 导入",
+    GlassDialog(title = "JSON 导入",
         show = show,
         onDismissRequest = { if (!busy) onDismiss() },
-        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current },
-        material = glassSurfaceMaterial(),
+        backdrop = backdrop?.takeIf { LocalAdvancedMaterialEnabled.current }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -262,7 +204,7 @@ internal fun PlaylistJsonImportDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Normal,
                 ) {
-                    Text(if (busy) "取消" else "关闭", style = MiuixTheme.textStyles.button)
+                    Text(if (busy) "取消" else "关闭", style = COUITheme.textStyles.buttonL)
                 }
             }
         }
