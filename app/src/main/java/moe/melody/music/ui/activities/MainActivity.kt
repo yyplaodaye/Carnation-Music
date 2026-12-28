@@ -126,6 +126,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -503,7 +505,13 @@ class MainActivity : ComponentActivity() {
         if (uris.isNotEmpty()) pendingOpenUris.value = uris
     }
 
+    override fun onResume() {
+        super.onResume()
+        AnimationBooster.setForeground(true, window)
+    }
+
     override fun onStop() {
+        AnimationBooster.setForeground(false, null)
         PlaybackController.saveSession()
         super.onStop()
     }
@@ -550,8 +558,13 @@ fun MelodyApp() {
             }
         }
     }
-    val keepScreenOn = MusicLibrary.settings.collectAsState().value.keepScreenOn &&
-        PlaybackController.state.collectAsState().value.isPlaying
+    val keepScreenOnPref by remember {
+        MusicLibrary.settings.map { it.keepScreenOn }.distinctUntilChanged()
+    }.collectAsState(initial = MusicLibrary.settings.value.keepScreenOn)
+    val playingForKeepScreenOn by remember {
+        PlaybackController.state.map { it.isPlaying }.distinctUntilChanged()
+    }.collectAsState(initial = PlaybackController.state.value.isPlaying)
+    val keepScreenOn = keepScreenOnPref && playingForKeepScreenOn
     DisposableEffect(screenView, keepScreenOn) {
         val window = (screenView.context as? Activity)?.window
         window?.let {
@@ -1329,7 +1342,9 @@ fun MelodyApp() {
         if (incoming.isNotEmpty()) playList(incoming, 0, hapticFeedback = false)
     }
 
-    val predictiveBack = MusicLibrary.settings.collectAsState().value.predictiveBack
+    val predictiveBack by remember {
+        MusicLibrary.settings.map { it.predictiveBack }.distinctUntilChanged()
+    }.collectAsState(initial = MusicLibrary.settings.value.predictiveBack)
 
     BackHandler(enabled = selectionActive) { exitSelection() }
 

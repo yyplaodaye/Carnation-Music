@@ -234,7 +234,7 @@ private fun ProfilePage(tab: ProfileTab, today: LocalDate, stats: ListeningStats
                     if (failed) {
                         Text("记录加载失败", fontSize = 14.sp)
                         TextButton("重试", onClick = { reload++; ListeningStatsStore.refresh() })
-                    } else RefreshIndicator(text = "正在整理听歌足迹")
+                    } else RefreshIndicator(text = "正在整理听歌足迹", animated = loadActive)
                 }
             } else when (tab) {
                 ProfileTab.CALENDAR -> {
@@ -372,7 +372,7 @@ private fun ProfileDaySheet(date: LocalDate?, stats: ListeningStats, active: Boo
                     else if (!activityFailed) Column(Modifier.heightIn(min = 280.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("${listeningDuration(knownDay?.durationMs ?: 0L)} · ${knownDay?.plays ?: 0L} 次播放", fontSize = 14.sp)
-                        RefreshIndicator(text = "正在整理这一天的听歌足迹")
+                        RefreshIndicator(text = "正在整理这一天的听歌足迹", animated = active)
                     }
                     if (activityFailed) {
                         Text("听歌时段加载失败", fontSize = 14.sp)
@@ -389,7 +389,7 @@ private fun ProfileDaySheet(date: LocalDate?, stats: ListeningStats, active: Boo
                 ProfileDaySongRow(track, active = active && date != null,
                     onClick = { PlaybackController.playSongs(tracks.map { it.song }, index) })
             }
-            if (loading) item(key = "loading", contentType = "loading") { RefreshIndicator(text = "正在读取听歌记录") }
+            if (loading) item(key = "loading", contentType = "loading") { RefreshIndicator(text = "正在读取听歌记录", animated = active) }
             else if (failed) item(key = "retry", contentType = "retry") {
                 Text("记录加载失败", fontSize = 14.sp)
                 TextButton("重试", onClick = { reload++ })

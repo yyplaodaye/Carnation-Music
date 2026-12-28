@@ -36,3 +36,8 @@
 -keep class top.yukonga.miuix.kmp.glass.internal.GlassHeaderContextKt {
     public static androidx.compose.runtime.ProvidableCompositionLocal getLocalGlassHeaderContext();
 }
+
+# WebView JS bridge methods for MusicFree / LX / Lyrico plugins
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}

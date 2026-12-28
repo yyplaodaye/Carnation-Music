@@ -1420,6 +1420,9 @@ internal fun PlaylistCard(
     val coverUrl = remember(item.cover) {
         StreamApi.sizedCover(item.cover, CoverSize.MEDIUM.request).ifBlank { null }
     }
+    val blurCoverUrl = remember(item.cover) {
+        StreamApi.sizedCover(item.cover, CoverSize.SMALL.request).ifBlank { coverUrl }
+    }
     val highlightAlpha by animateFloatAsState(
         targetValue = if (pressed) 0.12f else 0f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 600f),
@@ -1469,13 +1472,14 @@ internal fun PlaylistCard(
                     },
             ) {
                 NetCover(
-                    url = coverUrl,
+                    url = blurCoverUrl,
                     modifier = Modifier.fillMaxSize(),
                     corner = 0.dp,
-                    maxSize = CoverSize.MEDIUM.decode,
+                    maxSize = CoverSize.SMALL.decode,
                     pinned = true,
                     placeholder = false,
                     active = active,
+                    fadeIn = false,
                 )
             }
         }
