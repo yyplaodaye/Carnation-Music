@@ -192,6 +192,8 @@ data class MusicSettings(
     val audioFade: Boolean = true,
 
     val nativePreviousSwitch: Boolean = false,
+    val preloadNextEnabled: Boolean = true,
+    val preloadNextWifiOnly: Boolean = false,
     val coverCornerRadius: Float = 12f,
 
     val coverCircular: Boolean = false,

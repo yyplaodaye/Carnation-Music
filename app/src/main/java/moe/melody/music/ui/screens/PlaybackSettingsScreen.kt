@@ -25,6 +25,8 @@ import moe.melody.music.music.PlaybackController
 import moe.melody.music.ui.basic.OverlayDropdownMenu
 import moe.melody.music.ui.effects.miuix.LocalAdvancedMaterialEnabled
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SliderPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -142,6 +144,47 @@ fun PlaybackSettingsScreen(
                             MusicLibrary.setNativePreviousSwitch(it)
                         },
                     )
+                    SwitchPreference(
+                        title = "预加载下一首",
+                        summary = "提前缓存下一首前几秒音频，切歌更快且不会整首下载",
+                        checked = musicSettings.preloadNextEnabled,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            MusicLibrary.setPreloadNextEnabled(it)
+                        },
+                    )
+                    AnimatedVisibility(
+                        visible = musicSettings.preloadNextEnabled,
+                        modifier = Modifier.fillMaxWidth(),
+                        enter = fadeIn(tween(200)) + expandVertically(tween(240), expandFrom = Alignment.Top),
+                        exit = fadeOut(tween(140)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
+                    ) {
+                        OverlayDropdownMenu(
+                            title = "预加载网络",
+                            summary = "每首仅预取前几秒（约 0.3～1.5 MB）",
+                            entry = DropdownEntry(
+                                items = listOf(
+                                    DropdownItem(
+                                        text = "Wi-Fi 和移动网络",
+                                        selected = !musicSettings.preloadNextWifiOnly,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                            MusicLibrary.setPreloadNextWifiOnly(false)
+                                        },
+                                    ),
+                                    DropdownItem(
+                                        text = "仅 Wi-Fi",
+                                        selected = musicSettings.preloadNextWifiOnly,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                            MusicLibrary.setPreloadNextWifiOnly(true)
+                                        },
+                                    ),
+                                ),
+                            ),
+                            backdrop = dropdownBackdrop,
+                        )
+                    }
                     SwitchPreference(
                         title = "启动应用时恢复播放",
                         checked = musicSettings.autoResume,

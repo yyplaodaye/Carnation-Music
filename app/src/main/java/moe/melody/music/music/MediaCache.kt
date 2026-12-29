@@ -21,9 +21,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import moe.melody.music.MelodyApp
 
 object MediaCache {
@@ -84,6 +87,47 @@ object MediaCache {
             total -= span.length
         }
     }
+
+    /**
+     * Pre-reads up to [maxBytes] bytes from the start of [uri] into the shared SimpleCache.
+     * Keeps DataSpec.length unset so CacheDataSource records the real file length and later
+     * playback seamlessly continues from the first uncached byte.
+     */
+    suspend fun preloadHead(context: Context, uri: String, maxBytes: Long): Long =
+        withContext(Dispatchers.IO) {
+            val app = context.applicationContext
+            if (uri.isBlank() || maxBytes <= 0L || isSuspect(app, uri)) return@withContext 0L
+            val simpleCache = cache(app)
+            val alreadyCached = runCatching {
+                simpleCache.getCachedLength(uri, 0L, maxBytes)
+            }.getOrDefault(0L)
+            if (alreadyCached >= maxBytes * 0.9) return@withContext 0L
+
+            val ds = dataSourceFactory(app).createDataSource()
+            var readTotal = 0L
+            try {
+                val spec = DataSpec.Builder()
+                    .setUri(android.net.Uri.parse(uri))
+                    .setPosition(0L)
+                    .build()
+                if (ds.open(spec) == 0L) return@withContext 0L
+                val buffer = ByteArray(64 * 1024)
+                while (readTotal < maxBytes) {
+                    currentCoroutineContext().ensureActive()
+                    val toRead = minOf(buffer.size.toLong(), maxBytes - readTotal).toInt()
+                    val n = ds.read(buffer, 0, toRead)
+                    if (n <= 0) break
+                    readTotal += n
+                }
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                android.util.Log.e("MediaPreload", "preloadHead stopped at $readTotal: ${t.message}")
+            } finally {
+                val _ = runCatching { ds.close() }
+            }
+            readTotal
+        }
 
     fun dataSourceFactory(context: Context): DataSource.Factory {
         ensureContext(context)

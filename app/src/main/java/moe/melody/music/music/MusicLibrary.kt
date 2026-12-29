@@ -89,6 +89,8 @@ object MusicLibrary {
     private const val KEY_AUTO_RESUME = "auto_resume"
     private const val KEY_AUDIO_FADE = "audio_fade"
     private const val KEY_NATIVE_PREVIOUS = "native_previous_switch"
+    private const val KEY_PRELOAD_NEXT_ENABLED = "preload_next_enabled"
+    private const val KEY_PRELOAD_NEXT_WIFI_ONLY = "preload_next_wifi_only"
     private const val KEY_SHOW_LYRIC_ROMAN = "show_lyric_roman"
     private const val KEY_LYRIC_ROMAN_MODE = "lyric_roman_mode"
     private const val KEY_SEARCH_PLUGIN_ID = "search_plugin_id"
@@ -399,6 +401,8 @@ object MusicLibrary {
             ?: prefs.getString(KEY_LIBRARY_MODULES, null)),
         audioFade = prefs.getBoolean(KEY_AUDIO_FADE, true),
         nativePreviousSwitch = prefs.getBoolean(KEY_NATIVE_PREVIOUS, false),
+        preloadNextEnabled = prefs.getBoolean(KEY_PRELOAD_NEXT_ENABLED, true),
+        preloadNextWifiOnly = prefs.getBoolean(KEY_PRELOAD_NEXT_WIFI_ONLY, false),
         showLyricRoman = prefs.getBoolean(KEY_SHOW_LYRIC_ROMAN, false),
         lyricRomanMode = prefs.getString(KEY_LYRIC_ROMAN_MODE, "replace") ?: "replace",
         searchPluginId = prefs.getString(KEY_SEARCH_PLUGIN_ID, null).orEmpty(),
@@ -777,6 +781,16 @@ object MusicLibrary {
     fun setNativePreviousSwitch(enabled: Boolean) {
         _settings.value = _settings.value.copy(nativePreviousSwitch = enabled)
         prefs.edit().putBoolean(KEY_NATIVE_PREVIOUS, enabled).apply()
+    }
+
+    fun setPreloadNextEnabled(enabled: Boolean) {
+        _settings.value = _settings.value.copy(preloadNextEnabled = enabled)
+        prefs.edit().putBoolean(KEY_PRELOAD_NEXT_ENABLED, enabled).apply()
+    }
+
+    fun setPreloadNextWifiOnly(enabled: Boolean) {
+        _settings.value = _settings.value.copy(preloadNextWifiOnly = enabled)
+        prefs.edit().putBoolean(KEY_PRELOAD_NEXT_WIFI_ONLY, enabled).apply()
     }
 
     fun setShowLyricRoman(enabled: Boolean) {

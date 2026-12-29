@@ -174,6 +174,7 @@ object PlaybackController {
             val current = _state.value.song
             if (previous?.id != current?.id ||
                 reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) resetRecovery()
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) prefetchNext()
             ListeningStatsStore.updatePlayback(_state.value.song, player?.isPlaying == true,
                 newSession = reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)
             _state.value.song?.let { warmShare(it) }
@@ -579,18 +580,40 @@ object PlaybackController {
 
     private val currentBr: Int get() = MusicLibrary.settings.value.quality.br
 
+    private var nextPreloadJob: Job? = null
+
     private fun prefetchNext() {
+        nextPreloadJob?.cancel()
         if (radioActive) return
         val p = player ?: return
         if (queue.isEmpty()) return
         val next = p.nextMediaItemIndex
         if (next !in queue.indices) return
-        val song = queue[next]
+        val nextMediaId = runCatching { p.getMediaItemAt(next).mediaId }.getOrNull()
+        val song = queue.firstOrNull { it.id == nextMediaId } ?: queue[next]
         if (song.isLocal || song.isCloud) return
-        launchPlayback {
-            StreamApi.prefetch(song, currentBr)
+        val br = currentBr
+        val uri = song.streamUri(br)
+        nextPreloadJob = launchPlayback {
+            StreamApi.prefetch(song, br)
+            val s = MusicLibrary.settings.value
+            if (!s.preloadNextEnabled) return@launchPlayback
+            if (s.preloadNextWifiOnly && !isOnWifiNetwork()) return@launchPlayback
+            // Let the current track's own buffering settle first, then cache only the first few seconds.
+            kotlinx.coroutines.delay(2500L)
+            val kbps = if (br >= 999) 1200 else br.coerceIn(96, 512)
+            val maxBytes = (kbps * 1000L / 8L * 8L).coerceIn(256_000L, 1_600_000L)
+            val loaded = MediaCache.preloadHead(MelodyApp.instance, uri, maxBytes)
+            android.util.Log.i("MediaPreload", "next=${song.id} target=$maxBytes loaded=$loaded")
         }
     }
+
+    private fun isOnWifiNetwork(): Boolean = runCatching {
+        val cm = MelodyApp.instance.getSystemService(android.net.ConnectivityManager::class.java)
+            ?: return@runCatching false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching false
+        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+    }.getOrDefault(false)
 
     private fun warmShare(song: Song) {
         if (song.isLocal || song.isCloud || song.isRadio || song.id.isBlank()) return
@@ -1202,13 +1225,13 @@ object PlaybackController {
 
     fun currentSong(): Song? = _state.value.song
 
-    private fun Song.toMediaItem(br: Int): MediaItem {
+    private fun Song.streamUri(br: Int): String {
         val song = if (isCloud) {
             CloudTags.read(MelodyApp.instance, remotePath)?.let { CloudTags.apply(this, it) } ?: this
         } else {
             this
         }
-        val uri: String = when {
+        return when {
             song.isCloud -> WebDavApi.streamUrl(song)
             song.isLocal -> song.localUri
             else -> StreamApi.streamEndpoint(
@@ -1221,6 +1244,15 @@ object PlaybackController {
                 preferredPlugin = if (song.isMusicFree) queuePreferredPlugin else "",
             )
         }
+    }
+
+    private fun Song.toMediaItem(br: Int): MediaItem {
+        val song = if (isCloud) {
+            CloudTags.read(MelodyApp.instance, remotePath)?.let { CloudTags.apply(this, it) } ?: this
+        } else {
+            this
+        }
+        val uri: String = song.streamUri(br)
         val artwork = ArtworkProvider.artworkUri(song, CoverSize.LARGE.request)
         return MediaItem.Builder()
             .setMediaId(song.id)
