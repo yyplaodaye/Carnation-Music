@@ -106,7 +106,7 @@ internal fun LyricRow(
         targetValue = if (!blurEnabled || isCurrent) {
             0.dp
         } else {
-            (distance * 1.6f).coerceAtMost(5.5f).dp
+            (distance * 0.8f).coerceAtMost(2.5f).dp
         },
         animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
         label = "lyricRowBlur",

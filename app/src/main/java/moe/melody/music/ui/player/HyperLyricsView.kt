@@ -148,7 +148,7 @@ fun HyperLyricsView(
     val topInsetPx = with(density) { viewportTopInset.toPx() }
     val visibleHeightPx = (viewportHeightPx - topInsetPx -
         with(density) { viewportBottomInset.toPx() }).coerceAtLeast(0f)
-    val followTopPx = topInsetPx + minOf(with(density) { 40.dp.toPx() }, visibleHeightPx * 0.18f)
+    val followTopPx = topInsetPx + visibleHeightPx * 0.5f
     val followCenterOffsetPx = followTopPx - viewportHeightPx / 2f
     val trailingSpacePx = (-followCenterOffsetPx).coerceAtLeast(0f).roundToInt()
 
@@ -245,7 +245,7 @@ fun HyperLyricsView(
                     if (item != null) {
                         val d = lyricCenterScrollDelta(
                             itemOffset = item.offset,
-                            anchorFromItemTopPx = 0f,
+                            anchorFromItemTopPx = item.size / 2f,
                             viewportStartOffset = info.viewportStartOffset,
                             viewportEndOffset = info.viewportEndOffset,
                             centerOffsetPx = followCenterOffsetPx,
@@ -277,7 +277,7 @@ fun HyperLyricsView(
                 ?.roundToInt()
                 ?: with(density) { 64.dp.roundToPx() }
             val itemSize = targetItem?.size ?: estimatedItemSize
-            val anchor = 0f
+            val anchor = itemSize / 2f
             val measuredScrollDelta = targetItem?.let { visibleTarget ->
                 lyricCenterScrollDelta(
                     itemOffset = visibleTarget.offset,
@@ -366,7 +366,7 @@ fun HyperLyricsView(
                 val centeredLayoutInfo = listState.layoutInfo
                 val correction = lyricCenterScrollDelta(
                     itemOffset = centeredItem.offset,
-                    anchorFromItemTopPx = 0f,
+                    anchorFromItemTopPx = centeredItem.size / 2f,
                     viewportStartOffset = centeredLayoutInfo.viewportStartOffset,
                     viewportEndOffset = centeredLayoutInfo.viewportEndOffset,
                     centerOffsetPx = followCenterOffsetPx,
@@ -375,7 +375,7 @@ fun HyperLyricsView(
                     listState.scrollToItem(
                         index = currentIndex,
                         scrollOffset = lyricTargetScrollOffset(
-                            anchorFromItemTopPx = 0f,
+                            anchorFromItemTopPx = centeredItem.size / 2f,
                             viewportStartOffset = centeredLayoutInfo.viewportStartOffset,
                             viewportEndOffset = centeredLayoutInfo.viewportEndOffset,
                             centerOffsetPx = followCenterOffsetPx,
