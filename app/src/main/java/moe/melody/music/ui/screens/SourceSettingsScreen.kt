@@ -144,6 +144,7 @@ fun SourceSettingsScreen(
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var mutating by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
+    var showBuiltinCatalog by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     var jsImporting by remember { mutableStateOf(false) }
     val addAnchor = rememberGlassPopupAnchor()
@@ -423,6 +424,10 @@ fun SourceSettingsScreen(
         expanded = addExpanded, anchor = addAnchor, backdrop = popupBackdrop,
         anchorContent = { TopBarIcon(MiuixIcons.Symbol.Add, null) }, onDismiss = { addExpanded = false },
         sections = listOf(GlassMenuSection(listOf(
+            GlassMenuOption("内置音源库", icon = MiuixIcons.Symbol.Playlist.toImageVector()) {
+                addExpanded = false
+                if (busy) toast("请等待当前操作完成") else showBuiltinCatalog = true
+            },
             GlassMenuOption("链接导入", icon = MiuixIcons.Symbol.Link.toImageVector()) {
                 addExpanded = false
                 if (busy) toast("请等待当前操作完成") else showImport = true
@@ -509,6 +514,10 @@ fun SourceSettingsScreen(
             Text("知道了", style = MiuixTheme.textStyles.button)
         }
     }
+    BuiltInSourceCatalogDialog(
+        show = showBuiltinCatalog, backdrop = popupBackdrop,
+        onDismiss = { showBuiltinCatalog = false },
+    )
     SourceImportDialog(
         show = showImport, busy = importing, backdrop = popupBackdrop, onDismiss = { showImport = false },
         onLoad = { raw ->
@@ -877,7 +886,7 @@ private fun RenameSourceDialog(
     }
 }
 
-private class ImportTally {
+internal class ImportTally {
     var installed = 0
         private set
     var failed = 0
@@ -905,7 +914,7 @@ private suspend fun importSource(url: String, tally: ImportTally): Boolean {
     return withContext(Dispatchers.IO) { parseAndInstallRepository(body, url, tally) }
 }
 
-private suspend fun parseAndInstallRepository(
+internal suspend fun parseAndInstallRepository(
     body: String,
     srcUrl: String,
     tally: ImportTally,
