@@ -612,6 +612,7 @@ fun ExploreScreen(
                                         (recommendMaxHeight - cardChrome + 28.dp).coerceAtLeast(minOf(220.dp, naturalCardWidth)),
                                     )
                                     val sidePadding = (maxWidth - cardWidth) / 2
+                                    val wideFlatCards = maxWidth >= 600.dp
                                     if (section == RecommendSectionState.Loading) {
                                         Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
                                             RecommendCardSkeleton(compact, active,
@@ -621,9 +622,13 @@ fun ExploreScreen(
                                     HorizontalPager(
                                         state = recommendPagerState,
                                         pageSize = PageSize.Fixed(cardWidth),
-                                        pageSpacing = RecommendCardGap,
-                                        contentPadding = PaddingValues(horizontal = sidePadding, vertical = 10.dp),
-                                        beyondViewportPageCount = 1,
+                                        pageSpacing = if (wideFlatCards) 24.dp else RecommendCardGap,
+                                        contentPadding = if (wideFlatCards) {
+                                            PaddingValues(start = titlePad, end = titlePad, top = 10.dp, bottom = 10.dp)
+                                        } else {
+                                            PaddingValues(horizontal = sidePadding, vertical = 10.dp)
+                                        },
+                                        beyondViewportPageCount = if (wideFlatCards) 2 else 1,
                                         key = { recommendPages.keyAt(it) },
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.fillMaxWidth().wrapContentHeight(),
@@ -637,6 +642,7 @@ fun ExploreScreen(
                                             }
                                         }
                                         fun performCardAction(action: () -> Unit) {
+                                            if (wideFlatCards) { action(); return }
                                             if (recommendPagerState.isScrollInProgress) return
                                             val offset = (recommendPagerState.currentPage - index) +
                                                 recommendPagerState.currentPageOffsetFraction
@@ -652,7 +658,7 @@ fun ExploreScreen(
                                             coverUrl = coverUrl,
                                             background = coverUrl?.let { recommendColors[it] } ?: recommendFallback,
                                             active = active,
-                                            motionEnabled = recommendationMotion,
+                                            motionEnabled = recommendationMotion && !wideFlatCards,
                                             pageOffset = {
                                                 (recommendPagerState.currentPage - index) +
                                                     recommendPagerState.currentPageOffsetFraction
