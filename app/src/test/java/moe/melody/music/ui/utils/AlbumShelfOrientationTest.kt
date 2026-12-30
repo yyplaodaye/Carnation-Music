@@ -21,9 +21,16 @@ class AlbumShelfOrientationTest {
     }
 
     @Test fun explicitOrientationPolicyIsPreserved() {
-        listOf(ActivityInfo.SCREEN_ORIENTATION_USER, ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR,
+        listOf(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR,
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE).forEach {
             assertEquals(it, albumShelfRestoreOrientation(it, Surface.ROTATION_0, true))
         }
+    }
+
+    @Test fun userOrientationUnderRotationLockRestoresLockedRotationDirection() {
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+            albumShelfRestoreOrientation(ActivityInfo.SCREEN_ORIENTATION_USER, Surface.ROTATION_0, true))
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+            albumShelfRestoreOrientation(ActivityInfo.SCREEN_ORIENTATION_USER, Surface.ROTATION_90, true))
     }
 }

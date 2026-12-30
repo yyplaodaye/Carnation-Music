@@ -49,7 +49,8 @@ temp_*/
 _local/
 
 # --- 内部文档（本地资料，不入库） ---
-docs/
+docs/internal/
+/design/
 
 # --- 参考源码（Melox，仅本地对照实现，不入库）---
 Melox-main/

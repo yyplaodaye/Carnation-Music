@@ -19,7 +19,7 @@ import okhttp3.Request
 /** Validates a staged APK before publishing it to Downloads. Progress runs on IO. */
 internal object UpdatePackageDownloader {
     private const val DOWNLOAD_MIRROR = "https://v4.gh-proxy.com/"
-    private const val USER_AGENT = "Melody-Android"
+    private const val USER_AGENT = "Carnation-Android"
     private val downloadClient by lazy { HttpClient.clientFor(readMs = 30_000, writeMs = 30_000) }
 
     suspend fun download(

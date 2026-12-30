@@ -182,13 +182,13 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                         ArrowPreference(
                             title = "项目主页",
                             onClick = {
-                                openUrl(context, "https://github.com/Haif-07/Melody")
+                                openUrl(context, "https://github.com/yyplaodaye/Carnation-Music")
                             },
                         )
                         ArrowPreference(
                             title = "问题反馈",
                             onClick = {
-                                openUrl(context, "https://github.com/Haif-07/Melody/issues")
+                                openUrl(context, "https://github.com/yyplaodaye/Carnation-Music/issues")
                             },
                         )
                     }
@@ -226,6 +226,13 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.padding(horizontal = horizontalPadding)) {
                     AboutSection(title = "致谢", backdrop = auroraBackdrop) {
+                        ArrowPreference(
+                            title = "Melody · Haif-07",
+                            summary = "本项目的直接上游，感谢原作者及贡献者",
+                            onClick = {
+                                openUrl(context, "https://github.com/Haif-07/Melody")
+                            },
+                        )
                         ArrowPreference(
                             title = "Megurine · misaka10902",
                             summary = "本项目的 fork 来源，感谢原作者及贡献者",
@@ -287,7 +294,7 @@ fun AboutAppScreen(onBack: () -> Unit, backdrop: LayerBackdrop) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "Melody 基于 Megurine 独立维护\n感谢上游作者与开源社区",
+                        text = "Carnation 基于 Melody 与 Megurine 开源项目\n感谢上游作者与开源社区",
                         modifier = Modifier.fillMaxWidth(),
                         color = scheme.onBackgroundVariant,
                         style = MiuixTheme.textStyles.subtitle,

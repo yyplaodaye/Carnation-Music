@@ -1,0 +1,19 @@
+name: 功能建议
+description: 提出新功能或改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题？
+      placeholder: 清晰描述当前使用中的痛点或场景
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 建议的实现方式
+      placeholder: 描述你期望的功能形态（尽量贴合现有 Miuix 原版组件风格）
+    validations:
+      required: true

@@ -1,0 +1,41 @@
+name: Bug 反馈
+description: 报告播放、音源、歌词或界面问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: 设备型号与系统
+      placeholder: 例：小米平板 5（HyperOS 1.0）/ 一加 PLG110（ColorOS 16）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Carnation 版本
+      placeholder: 例：3.2 (88)
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 当前音源与测试情况
+      description: 请说明启用的音源名称（洛雪 LX 还是 MusicFree），以及「测试音源」是否显示可用
+    validations:
+      required: false
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 设置 -> 在线音源 ...
+        2. 点击 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果与实际结果
+    validations:
+      required: true

@@ -53,8 +53,8 @@ private data class AppVersion(
 
 object UpdateChecker {
     private const val RELEASES_API =
-        "https://api.github.com/repos/Haif-07/Melody/releases?per_page=10"
-    private const val USER_AGENT = "Melody-Android"
+        "https://api.github.com/repos/yyplaodaye/Carnation-Music/releases?per_page=10"
+    private const val USER_AGENT = "Carnation-Android"
     private const val PREFS_NAME = "music_prefs"
     private const val KEY_INCLUDE_PRERELEASE = "update_include_prerelease"
     private const val KEY_STARTUP_PROMPT = "update_startup_prompt"
